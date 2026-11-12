@@ -1,0 +1,6 @@
+.PHONY: check
+# The one gate: formatting, vet (which also builds), tests.
+check:
+	@test -z "$$(gofmt -l .)" || (echo "gofmt needed:"; gofmt -l .; exit 1)
+	go vet ./...
+	go test ./...

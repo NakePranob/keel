@@ -1,0 +1,14 @@
+{
+  "name": "keel",
+  "description": "Skills that keep a codebase built one way, for any stack.",
+  "owner": {
+    "name": "Pranob Onphaeng"
+  },
+  "plugins": [
+    {
+      "name": "keel",
+      "source": "./",
+      "description": "Agree conventions, prove checks, add and change units the project's way."
+    }
+  ]
+}
