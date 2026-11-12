@@ -50,4 +50,7 @@ code, _ = prove(d); assert code == 0
 rules = json.load(open(f"{d}/.conventions/rules.json")); rules["rules"] = [good]
 json.dump(rules, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d, "--verify"); assert code == 1 and "differs" in out, out
+# open: listed, not failed, not caught
+d = project([good, {"id": "audit", "open": "QUESTIONS.md Q2"}])
+code, out = prove(d); assert code == 0 and "audit: open: QUESTIONS.md Q2" in out, out
 print("ok")

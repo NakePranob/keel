@@ -98,7 +98,8 @@ rewrite. Write each answer to `.conventions/interview.md` as it is given.
 
 If the owner is unreachable, append each question (options and
 recommendation) to `QUESTIONS.md`, continue as if the recommendation was
-accepted, and leave that decision `proposed`.
+accepted, and leave that decision `proposed`. A topic you could not
+recommend on at all goes in `rules.json` as `open`, not `notApplicable`.
 
 When a term is ambiguous ("account" = customer or user?), that is a domain
 question, not a convention: suggest grill-with-docs, or resolve it with the
@@ -148,7 +149,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/prove.py --root .
 It copies the project to a scratch directory and, for every rule: the clean
 tree passes; each violation file from step 2 makes the check fail naming the
 rule id and the file; each legal file passes. A rule with no violation needs
-a `notApplicable` reason. It writes `.conventions/coverage.json`; add
+a `notApplicable` reason or an `open` question. It writes `.conventions/coverage.json`; add
 `prove.py --verify` to CI (copy the script into the project, e.g.
 `.conventions/prove.py`) so dropping or loosening a rule shows up as a diff.
 

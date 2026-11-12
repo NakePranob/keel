@@ -11,12 +11,14 @@ Reads .conventions/rules.json:
       "enforcer": {"tool": "...", "version": "...", "docs": "...", "at": "..."},
       "violation": [{"path": "services/a/x.go", "content": "..."}],   # each must fail
       "legal":     [{"path": "services/a/y.go", "content": "..."}]},  # each must pass
-     {"id": "...", "notApplicable": "why, and the ADR that says so"}]}
+     {"id": "...", "notApplicable": "why, and the ADR that says so"},
+     {"id": "...", "open": "undecided: QUESTIONS.md Q3"}]}
 
 For each rule, in a scratch copy of the project: the clean tree passes; each
 violation file, written alone, makes the check exit non-zero with output
 naming the rule id and the file; each legal file, written alone, passes.
-A rule with no violation and no notApplicable reason fails. Results go to
+A rule with no violation, no notApplicable reason and no open question fails;
+open rules are listed as open, never as caught. Results go to
 .conventions/coverage.json; --verify fails if a fresh run differs from it.
 
   prove.py [--root DIR] [--rule ID] [--verify]
@@ -83,6 +85,9 @@ def prove(root, only=None):
                 continue
             if r.get("notApplicable"):
                 result["rules"][rid] = "not applicable: " + r["notApplicable"]
+                continue
+            if r.get("open") and not r.get("violation"):
+                result["rules"][rid] = "open: " + r["open"]  # undecided, not enforced: listed, never passed off as done
                 continue
             if not r.get("violation"):
                 result["rules"][rid] = "FAIL: no violation example and no notApplicable reason"

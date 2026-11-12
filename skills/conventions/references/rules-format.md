@@ -30,7 +30,8 @@ the project may add what its own checks read.
       ],
       "exceptions": [{"path": "services/legacy/", "reason": "ADR-0007, removed by 2027-Q1"}]
     },
-    {"id": "tenant-filter", "notApplicable": "single company, ADR-0001"}
+    {"id": "tenant-filter", "notApplicable": "single company, ADR-0001"},
+    {"id": "audit", "open": "who changed what is undecided: QUESTIONS.md Q2"}
   ]
 }
 ```
@@ -43,4 +44,8 @@ the project may add what its own checks read.
 - `exceptions`: existing code the owner chose to keep; each needs a reason
   that points to an ADR. A rule turned off has `notApplicable`, never a
   silent skip.
+- `notApplicable` means the decision does not apply to this project (no
+  tenants, no audit trail by design). `open` means it applies but is not
+  decided yet; prove.py lists it as open, and the report names it. Never put
+  an undecided topic under `notApplicable`.
 - Bump `version` only when a key changes meaning.
