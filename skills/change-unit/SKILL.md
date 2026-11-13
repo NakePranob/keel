@@ -58,4 +58,6 @@ or one file carries most of it. Recommend the move; do not do it unasked.
 ## 5. Check
 
 Run the project's `check`; it must pass. Fix the code, never the rule.
-Report what changed and the check result.
+Then read each `proseOnly` rule in `rules.json` against the diff — no check
+can see these — and say, per rule, whether the change keeps it. Report what
+changed, the check result and the `proseOnly` verdicts.

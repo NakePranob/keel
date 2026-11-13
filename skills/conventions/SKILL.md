@@ -136,6 +136,15 @@ owner and leave `CONTEXT.md` to domain-modeling. This skill never writes
   and the ADRs it names." Point to the ADRs; do not restate them. Claude Code
   reads `CLAUDE.md`, not `AGENTS.md`: if there is no `CLAUDE.md`, create one
   holding `@AGENTS.md` and say so in the report.
+- **Read first**: in the same section, list every place step 1 found that
+  holds a decision an agent must read before working, each with one line on
+  what it holds and where it was found — the glossary, the ADR log, each
+  `.conventions/`, other agent docs, spec folders. List only paths that exist;
+  never point to a file that is not there. In a monorepo, root `AGENTS.md`
+  holds only this map (which half reads which `AGENTS.md`, where the shared
+  ADRs are); each half's `AGENTS.md` holds its own Guidance, with a
+  `CLAUDE.md` beside it holding `@AGENTS.md`, since a nested `CLAUDE.md` loads
+  only when the agent works in that folder.
 
 ## 5. Build the checks
 

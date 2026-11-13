@@ -61,4 +61,7 @@ registration). Wire it in at `units.wiring`.
 
 Run the project's `check`. It must pass. If it fails on a rule, fix the unit,
 never the rule; if the rule itself seems wrong, say so and leave it to
-conventions. Report what was created, what was wired, and the check result.
+conventions. Then read each `proseOnly` rule in `rules.json` against the new
+unit — no check can see these — and say, per rule, whether the unit keeps it.
+Report what was created, what was wired, the check result and the `proseOnly`
+verdicts.
