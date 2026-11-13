@@ -11,5 +11,9 @@
  {"query": "set up conventions for this repo so agents stop putting files in the wrong place", "should_trigger": false},
  {"query": "rename the cart feature to basket everywhere", "should_trigger": false},
  {"query": "write tests for the catalog feature", "should_trigger": false},
- {"query": "add lodash as a dependency", "should_trigger": false}
+ {"query": "add lodash as a dependency", "should_trigger": false},
+ {"query": "เพิ่มระบบจองคิว ให้ลูกค้าเลือกบริการ เลือกช่าง เลือกเวลา", "should_trigger": true},
+ {"query": "we need a booking system so customers can reserve a time slot", "should_trigger": true},
+ {"query": "add a notifications feature that emails customers when their order ships", "should_trigger": true},
+ {"query": "ลูกค้าต้องยกเลิกคิวได้ ไม่ทันเวลาก็ปฏิเสธ", "should_trigger": false}
 ]

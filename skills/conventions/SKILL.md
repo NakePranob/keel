@@ -85,6 +85,14 @@ against the packs that apply (`references/packs/<type>.md`: `api`, `web`,
 pack is a list of questions, never answers. A pack item that does not apply
 goes under `notApplicable` with the reason, unasked.
 
+Read the README for the shape of the domain, not just the stack: a thing that
+can be claimed by one party at a time (a slot, a seat, stock, a username)
+makes "invariants the database must hold" a question; a thing that moves
+through stages (booked, cancelled, shipped) makes "state" and "deleting" one;
+any rule about "within N hours" or "today" makes "time" and its injectable
+clock one. These are where the second unit differs from the first, so they are
+asked even when the owner has not mentioned them.
+
 For each open decision, one question at a time, waiting for the answer (the
 next question often depends on it):
 
@@ -116,10 +124,18 @@ owner and leave `CONTEXT.md` to domain-modeling. This skill never writes
   decision, why. Add `Status: proposed|accepted` and, when the decision rests
   on a tool, `Tools: <name> <version>, checked <YYYY-MM-DD> from <source>`.
 - **`.conventions/rules.json`**: the machine-readable form, in
-  `references/rules-format.md`. Every rule names its ADR.
+  `references/rules-format.md`. Every rule names its ADR, and every decision
+  an ADR makes has an entry: enforced, `deferred` (decided to wait, with what
+  makes it due), `proseOnly` (no check can see it, with why), `notApplicable`
+  or `open`. Never leave a decision only in an ADR's prose.
 - **Guidance**: a short section in `AGENTS.md` saying where units go, that
-  new units come from `.conventions/templates/`, and that `<check command>`
-  must pass. Point to the ADRs; do not restate them.
+  `<check command>` must pass, and — the agent only reads what is loaded, and
+  skills are chosen by guess — these lines, adapted to the project's words:
+  "Add a unit: `/keel:add-unit`. Change a unit, even slightly:
+  `/keel:change-unit`. Before editing a unit, read `.conventions/rules.json`
+  and the ADRs it names." Point to the ADRs; do not restate them. Claude Code
+  reads `CLAUDE.md`, not `AGENTS.md`: if there is no `CLAUDE.md`, create one
+  holding `@AGENTS.md` and say so in the report.
 
 ## 5. Build the checks
 
@@ -152,7 +168,10 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/prove.py --root .
 It copies the project to a scratch directory and, for every rule: the clean
 tree passes; each violation file from step 2 makes the check fail naming the
 rule id and the file; each legal file passes. A rule with no violation needs
-a `notApplicable` reason or an `open` question. It writes `.conventions/coverage.json`; add
+a `notApplicable`, `deferred` or `proseOnly` reason or an `open` question.
+When a rule rests on data rather than imports (a table that must never be
+deleted from, a column every query filters on), a short test over the code or
+schema is the check, and its probe is the offending line. It writes `.conventions/coverage.json`; add
 `prove.py --verify` to CI (copy the script into the project, e.g.
 `.conventions/prove.py`) so dropping or loosening a rule shows up as a diff.
 

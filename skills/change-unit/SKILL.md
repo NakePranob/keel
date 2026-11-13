@@ -3,7 +3,9 @@ name: change-unit
 description: >-
   Change a unit that already exists — a module, feature, route, screen or job —
   the way that unit already does it, and say when it has outgrown its shape.
-  Use it for every change to what an existing feature does, however small:
+  Use it for every change to what an existing feature does, however small
+  (even when the request is one sentence of business rule, like "cancel at
+  least 2 hours before"):
   a new function, field, endpoint, rule, limit, validation, search, filter or
   state, even a one-liner, because a small change is where a second way of
   doing things slips in. Use it too when the user asks whether a unit is too
@@ -21,8 +23,12 @@ description: >-
 
 ## 1. Read the record and the unit
 
-Read `.conventions/rules.json`, the ADRs it names, `AGENTS.md`, `CONTEXT.md`
-if present, and the whole unit being changed. If there is no `.conventions/`,
+Read `.conventions/rules.json`, every ADR it names that touches the change
+(deletes, time, money, errors, auth, data ownership), `QUESTIONS.md` if
+present, `AGENTS.md`, `CONTEXT.md` if present, and the whole unit being
+changed. A change that looks like a small sibling can still cross an ADR: a
+"cancel" that hard-deletes in a project that decided to keep history is the
+common one. Follow the ADR, not the sibling. If there is no `.conventions/`,
 follow the unit's own existing pattern and say that nothing records it.
 
 If the change needs a decision the conventions do not make (the first soft

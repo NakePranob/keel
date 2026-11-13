@@ -8,7 +8,8 @@ description: >-
   for a new feature area, page, screen, module, domain or job — "add
   suppliers", "we need a settings screen", "create a module for invoices",
   "เพิ่ม module", "ทำหน้าใหม่", "ทำ feature ใหม่", "สร้าง domain" — even when
-  they only describe what it does. Not for changing a unit that exists
+  they only describe what it does, including "build the booking part" or
+  "add a system for X" when X is a new area of the project. Not for changing a unit that exists
   (change-unit) or for deciding conventions (conventions).
 ---
 
@@ -20,8 +21,12 @@ then make it real.
 
 ## 1. Read the record
 
-Read `.conventions/rules.json` (`units`, `templates`, `check`), the ADRs it
-names, `AGENTS.md` and `CONTEXT.md` if present.
+Read `.conventions/rules.json` (`units`, `templates`, `check`), then every
+ADR it names that touches what this unit will do (deletes, time, money,
+errors, auth, data it owns), `QUESTIONS.md` if present, `AGENTS.md` and
+`CONTEXT.md` if present. The template shows the shape; the ADRs hold the
+decisions the template cannot show. A request that crosses one ("cancel" vs
+a soft-delete decision) follows the ADR.
 
 - No `.conventions/` → stop and say so: the project has not decided what a
   unit is. Offer the conventions skill. Do not invent a layout.

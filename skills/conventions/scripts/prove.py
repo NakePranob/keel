@@ -12,13 +12,16 @@ Reads .conventions/rules.json:
       "violation": [{"path": "services/a/x.go", "content": "..."}],   # each must fail
       "legal":     [{"path": "services/a/y.go", "content": "..."}]},  # each must pass
      {"id": "...", "notApplicable": "why, and the ADR that says so"},
+     {"id": "...", "deferred": "decided to wait; revisit when X, ADR-0005"},
+     {"id": "...", "proseOnly": "decided, no check can see it, ADR-0003"},
      {"id": "...", "open": "undecided: QUESTIONS.md Q3"}]}
 
 For each rule, in a scratch copy of the project: the clean tree passes; each
 violation file, written alone, makes the check exit non-zero with output
 naming the rule id and the file; each legal file, written alone, passes.
-A rule with no violation, no notApplicable reason and no open question fails;
-open rules are listed as open, never as caught. Results go to
+A rule with no violation, no notApplicable/deferred/proseOnly reason and no open
+question fails; open, deferred and proseOnly rules are listed as such, never
+as caught. Results go to
 .conventions/coverage.json; --verify fails if a fresh run differs from it.
 
   prove.py [--root DIR] [--rule ID] [--verify]
@@ -86,11 +89,17 @@ def prove(root, only=None):
             if r.get("notApplicable"):
                 result["rules"][rid] = "not applicable: " + r["notApplicable"]
                 continue
+            if r.get("deferred"):
+                result["rules"][rid] = "deferred: " + r["deferred"]  # decided to wait; names when to revisit
+                continue
+            if r.get("proseOnly"):
+                result["rules"][rid] = "prose only: " + r["proseOnly"]  # decided, no check can enforce it; listed, never "caught"
+                continue
             if r.get("open") and not r.get("violation"):
                 result["rules"][rid] = "open: " + r["open"]  # undecided, not enforced: listed, never passed off as done
                 continue
             if not r.get("violation"):
-                result["rules"][rid] = "FAIL: no violation example and no notApplicable reason"
+                result["rules"][rid] = "FAIL: no violation example and no notApplicable, deferred, proseOnly or open reason"
                 continue
             fails = []
             for p in r["violation"]:

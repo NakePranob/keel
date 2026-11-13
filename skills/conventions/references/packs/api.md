@@ -19,3 +19,7 @@
 - **Deleting and concurrent edits.** Soft or hard delete; optimistic locking.
 - **Idempotency and retries.** Which writes may be retried; keys.
 - **Versioning.** URL, header, or never-break; what counts as breaking.
+- **Invariants the database must hold.** What may never be true across rows
+  (two bookings for one resource at one time, a negative balance): enforce it
+  with a constraint or a transaction, not only a read-then-write in code, or
+  a second process breaks it.

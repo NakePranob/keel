@@ -22,3 +22,11 @@ already answer it.
 - **Naming.** Terms come from `CONTEXT.md` when it exists; file and symbol
   naming rules.
 - **Templates.** Which existing unit is the best to copy from.
+- **Time.** Zone of the business (not the server), where "now" comes from
+  (an injectable clock, so a time rule can be tested), what a date-only value
+  means.
+- **State.** Does an entity move through states (booked, cancelled, done)?
+  Which moves are legal, who may make them, and is the history kept?
+- **Domain rules.** Rules about the business, not the code (opening hours,
+  limits, who may do what) belong to the domain, not here: name them and send
+  them to domain-modeling or the owner; do not decide them as conventions.
