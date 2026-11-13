@@ -62,9 +62,11 @@ def run_one(query, name, desc, fixture, max_turns, timeout):
             if ev.get("type") != "assistant":
                 continue
             for c in ev["message"].get("content", []):
-                if c.get("type") == "tool_use" and c.get("name") == "Skill" \
-                        and tag in json.dumps(c.get("input", {})):
-                    return True
+                if c.get("type") == "tool_use" and c.get("name") == "Skill":
+                    called = str(c.get("input", {}).get("skill", ""))
+                    # the injected copy, or the installed plugin's own skill (keel:<name>)
+                    if tag in called or called.split(":")[-1] == name:
+                        return True
         return False
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -73,7 +75,7 @@ def run_one(query, name, desc, fixture, max_turns, timeout):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("skill")
-    ap.add_argument("--fixture", default=os.path.join(ROOT, "fixtures", "go-shop"))
+    ap.add_argument("--fixture", default=os.path.join(ROOT, "evals", "add-unit-wishlist", "files"))
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--max-turns", type=int, default=8)

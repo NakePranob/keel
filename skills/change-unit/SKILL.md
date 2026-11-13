@@ -1,15 +1,20 @@
 ---
 name: change-unit
 description: >-
-  Change a unit that already exists — add an endpoint, field, rule, state,
-  screen element or job step — the way that unit already does it, and say
-  when the unit has outgrown its shape. Works in any language or project
-  type. Use whenever the user asks to change what an existing feature does —
-  "add a cancel endpoint to orders", "customers need a phone number",
-  "refuse an order over the limit", "เพิ่ม endpoint", "เพิ่ม field",
-  "เพิ่มเงื่อนไข", "แก้ให้ยกเลิกได้" — or asks whether a unit needs
-  refactoring ("module นี้ควร refactor ไหม"). Not for a brand-new unit
-  (add-unit) or for deciding conventions (conventions).
+  Change a unit that already exists — a module, feature, route, screen or job —
+  the way that unit already does it, and say when it has outgrown its shape.
+  Use it for every change to what an existing feature does, however small:
+  a new function, field, endpoint, rule, limit, validation, search, filter or
+  state, even a one-liner, because a small change is where a second way of
+  doing things slips in. Use it too when the user asks whether a unit is too
+  big or needs refactoring or splitting. Works in any language or project
+  type. Triggers include "add a cancel endpoint to orders", "customers need a
+  phone number", "refuse an order over the limit", "add removeLine to the
+  cart", "let catalog search by name", "is this module getting too big",
+  "เพิ่ม endpoint", "เพิ่ม field", "เพิ่มเงื่อนไข", "แก้ให้ค้นหาได้",
+  "module นี้ควร refactor ไหม". Not for a brand-new unit (add-unit), for
+  deciding conventions (conventions), or for fixing a bug where behaviour
+  should stay as specified.
 ---
 
 # Change a unit
