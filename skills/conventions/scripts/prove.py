@@ -14,15 +14,18 @@ Reads .conventions/rules.json:
      {"id": "...", "notApplicable": "why, and the ADR that says so"},
      {"id": "...", "deferred": "decided to wait; revisit when X, ADR-0005"},
      {"id": "...", "proseOnly": "decided, no check can see it, ADR-0003"},
-     {"id": "...", "open": "undecided: QUESTIONS.md Q3"}]}
+     {"id": "...", "open": "undecided: QUESTIONS.md Q3"}],
+   "templates": [{"name": "module", "dir": ".conventions/templates/module",
+                  "sample": "internal/module"}]}   # copied there in scratch when no real unit exists
 
 For each rule, in a scratch copy of the project: the clean tree passes; each
 violation file, written alone, makes the check exit non-zero with output
 naming the rule id and the file; each legal file, written alone, passes.
 A rule with no violation, no notApplicable/deferred/proseOnly reason and no open
 question fails; open, deferred and proseOnly rules are listed as such, never
-as caught. Results go to
-.conventions/coverage.json; --verify fails if a fresh run differs from it.
+as caught. A rule with its own "check" must name the file that "runs" it on
+real input (a hook, a CI step); a "proposed" rule is marked unconfirmed. Results go to
+.conventions/coverage.json (--rule updates only that rule); --verify fails if a fresh run differs from it.
 
   prove.py [--root DIR] [--rule ID] [--verify]
 """
@@ -33,14 +36,23 @@ HEAVY = {"node_modules", "vendor", ".venv", "venv", "target", "build", ".gradle"
 
 def scratch(root):
     dst = tempfile.mkdtemp(prefix="prove-")
+    tmp = os.path.realpath(os.path.dirname(dst))  # a TMPDIR inside the project is never copied into itself
+
+    def skip(d, names):
+        return [n for n in names if n in HEAVY or os.path.realpath(os.path.join(d, n)) == tmp]
+
     for name in os.listdir(root):
         src, out = os.path.join(root, name), os.path.join(dst, name)
-        if name == ".git":
+        if name == ".git" or os.path.realpath(src) == tmp:
             continue
         if name in HEAVY:  # ponytail: shared, not copied; probes never write there
             os.symlink(src, out)
-        elif os.path.isdir(src):
-            shutil.copytree(src, out, symlinks=True)
+        elif os.path.isdir(src):  # nested node_modules etc. are linked too, not copied
+            shutil.copytree(src, out, symlinks=True, ignore=skip)
+            for d, dirs, _ in os.walk(src):
+                for n in [n for n in dirs if n in HEAVY]:
+                    os.symlink(os.path.join(d, n), os.path.join(out, os.path.relpath(d, src), n))
+                dirs[:] = [n for n in dirs if n not in HEAVY]
         else:
             shutil.copy2(src, out)
     return dst
@@ -55,6 +67,9 @@ def with_file(base, probe, cmd):
     path = os.path.join(base, probe["path"])
     existed = os.path.exists(path)
     old = open(path, "rb").read() if existed else None
+    made, d = [], os.path.dirname(path)
+    while not os.path.exists(d):
+        made.append(d); d = os.path.dirname(d)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         f.write(probe["content"])
@@ -65,6 +80,8 @@ def with_file(base, probe, cmd):
             open(path, "wb").write(old)
         else:
             os.remove(path)
+            for d in made:  # deepest first; an empty folder left behind trips later probes
+                os.rmdir(d)
 
 
 def prove(root, only=None):
@@ -76,6 +93,10 @@ def prove(root, only=None):
     if not cmd:
         sys.exit("rules.json has no \"check\" command")
     base = scratch(root)
+    for t in rules.get("templates", []):
+        dst = t.get("sample") and os.path.join(base, t["sample"])
+        if dst and not os.path.exists(dst):  # no real unit yet: legal probes land in a copy of the template, in scratch only
+            shutil.copytree(os.path.join(base, t["dir"]), dst)
     try:
         code, out = run(cmd, base)
         result = {"clean": "pass" if code == 0 else "FAIL", "rules": {}}
@@ -86,6 +107,7 @@ def prove(root, only=None):
             rid = r["id"]
             if only and rid != only:
                 continue
+            print(f"proving {rid} ...", file=sys.stderr, flush=True)
             if r.get("notApplicable"):
                 result["rules"][rid] = "not applicable: " + r["notApplicable"]
                 continue
@@ -101,18 +123,30 @@ def prove(root, only=None):
             if not r.get("violation"):
                 result["rules"][rid] = "FAIL: no violation example and no notApplicable, deferred, proseOnly or open reason"
                 continue
+            if not r.get("legal"):
+                result["rules"][rid] = "FAIL: no legal example: without one, a check that crashes on every input looks caught"
+                continue
+            runs = r.get("runs")
+            if r.get("check") and not (runs and os.path.exists(os.path.join(base, runs))):
+                result["rules"][rid] = "FAIL: has its own check, but no \"runs\" file in the tree (hook or CI step) runs it on real input"
+                continue
+            rcmd = r.get("check", cmd)  # a rule with its own command, e.g. a commit-msg linter run on a probe message
             fails = []
             for p in r["violation"]:
-                code, out = with_file(base, p, cmd)
+                code, out = with_file(base, p, rcmd)
                 if code == 0:
                     fails.append(f"{p['path']} passed the check")
                 elif rid not in out or os.path.basename(p["path"]) not in out:
                     fails.append(f"{p['path']} failed, but the output does not name both '{rid}' and the file")
             for p in r.get("legal", []):
-                code, out = with_file(base, p, cmd)
+                code, out = with_file(base, p, rcmd)
                 if code:
                     fails.append(f"legal {p['path']} was refused: {out.strip()[-300:]}")
             result["rules"][rid] = "FAIL: " + "; ".join(fails) if fails else "caught"
+        for r in rules.get("rules", []):  # unconfirmed decisions say so, whatever their status
+            v = result["rules"].get(r["id"])
+            if r.get("proposed") and v and not v.startswith("FAIL"):
+                result["rules"][r["id"]] = v + " (proposed, owner has not confirmed: " + r["proposed"] + ")"
         return result
     finally:
         shutil.rmtree(base, ignore_errors=True)
@@ -133,10 +167,15 @@ def main():
     manifest = os.path.join(root, ".conventions/coverage.json")
     if a.verify:
         old = json.load(open(manifest)) if os.path.exists(manifest) else None
+        if old and a.rule:  # one rule: compare its line only
+            old = {"clean": old.get("clean"), "rules": {k: v for k, v in old["rules"].items() if k == a.rule}}
         if old != res:
             print("coverage.json differs from this run: a rule was added, dropped or stopped being caught")
             bad = True
-    elif not a.rule:
+    else:
+        if a.rule and os.path.exists(manifest):  # one rule: update its line, keep the rest
+            old = json.load(open(manifest))
+            old["rules"].update(res["rules"]); old["clean"] = res["clean"]; res = old
         json.dump(res, open(manifest, "w"), indent=2, sort_keys=True)
         open(manifest, "a").write("\n")
     sys.exit(1 if bad else 0)

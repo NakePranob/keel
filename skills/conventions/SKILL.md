@@ -41,7 +41,10 @@ check the real thing before relying on it.
   Resume from it; do not re-ask what it records as answered.
 - A monorepo: one `.conventions/` per independently built half (`api/`,
   `web/`, `mobile/`). What the halves share (error body, money, ids, time) is
-  decided once at the root and each half points to it.
+  decided once at the root and each half points to it. The root also holds
+  `interview.md`, `QUESTIONS.md`, the `prove.py` copy, and a
+  `.conventions/rules.json` of its own for what belongs to no half (commit
+  format, root layout).
 
 ## 1. Read
 
@@ -49,12 +52,24 @@ Read, before asking anything: the request itself; `AGENTS.md`/`CLAUDE.md`;
 `CONTEXT.md` and `docs/adr/` (a domain glossary and decisions may already
 exist — from grill-with-docs/domain-modeling or by hand — and what they decide
 is not asked again); README, lint and build config, CI files, the dependency
-manifest, and enough of the code to see how units are actually built. Note
+manifest, and enough of the code to see how units are actually built. For
+Git: the last 30 commit subjects, commit hooks (`.githooks/`, `.husky/`,
+commitlint config), PR templates, CI that checks PR titles or branch names,
+and any Git section already in `AGENTS.md`; what these settle is not asked. Note
 where the code does one thing two ways: an agent copies whichever side it
 reads first, so these contradictions matter more than anything else here.
 
-On a project with no code, note what the request already decides (language,
-framework, database) so it is not asked again.
+On a project with no code, note what the request already decides, then ask
+what it does not, one at a time and in this order, since each answer shapes
+the next: workload; which parts the system has (API, customer web, back
+office, mobile, worker) and whether they share one repo; the stack of each
+part (language, framework, database); how code is split into units (by
+business area or by technical layer); what is inside a unit (flat, layered,
+clean/hexagonal; one shape or a lean and a full one). Then state what a unit
+is for each part, in the owner's words, and carry it into step 2. Each
+question carries a recommendation drawn from the answers before it; the
+names of frameworks and styles are choices to offer, never knowledge to
+apply — their real shape comes from the sources in step 5.
 
 ## 2. Confirm the structure in one message
 
@@ -67,23 +82,62 @@ owner can answer with "yes" or by correcting a line:
 - which unit may use which, and through what (a public file, a port, nothing);
 - the check command the project already has (`make check`, `npm run lint &&
   npm test`, `./gradlew check`), or that it has none;
+- each place as a folder, not a file (`src/db/`, not `src/db/schema.ts`),
+  so whoever writes probes knows where a new file may go;
 - for each boundary, one file that must be refused and one that must pass —
-  concrete paths and contents. These become the probes in step 6, so they are
+  concrete paths and contents. Structure counts as a boundary: a file outside
+  every known place (`known-places`) and a folder inside a unit that its
+  template does not have (`unit-shape`) each get a probe too, unless the owner
+  says the project does not want that rule (then `notApplicable`, with why).
+  These become the probes in step 6, so they are
   fixed by the owner now, before any check exists: the agent that writes a
-  check does not also get to write the exam for it.
+  check does not also get to write the exam for it. If the owner is
+  unreachable, a fresh subagent that has seen neither this conversation nor
+  any check writes them, from the structure statement alone, including one
+  disguised violation per boundary (an aliased import, SQL built from a
+  string); they are frozen from then on and listed in `QUESTIONS.md` for the
+  owner to confirm. If no subagent can be started, write them yourself before
+  any check exists and say so in `QUESTIONS.md`.
+- the names shared code will export (the clock, the error type, the db
+  handle), so a legal probe can import them and compile.
+
+A probe adds a file wherever it can. One that replaces an existing file
+(wiring, a shared module) freezes a copy of it, and the copy breaks every
+later unit that adds a line there; when a rule is about such a file, keep
+the replacement to the smallest content that shows the rule. Replacing a file
+in the template's `sample` copy is fine: it exists only in prove's scratch.
+A rule about a folder or a missing file still names a file in its failure
+(each file of the offending folder), since that is what prove looks for.
 
 Ask a structure question on its own only where the code does two things, or
 where there is no code to read. Never create a directory the project does not
-have just because an example elsewhere uses it.
+have just because an example elsewhere uses it; the folders a chosen
+template needs (shared code, wiring) come with that decision.
 
 ## 3. Ask what the code does not answer
 
 List the decisions every later unit will depend on — ask of each "if this is
 not agreed now, will the second unit differ from the first?". Check the list
 against the packs that apply (`references/packs/<type>.md`: `api`, `web`,
-`mobile`, `worker`, plus `common` always), so nothing usual is forgotten. A
-pack is a list of questions, never answers. A pack item that does not apply
-goes under `notApplicable` with the reason, unasked.
+`mobile`, `worker`, `library`, plus `common` always), so nothing usual is
+forgotten. A pack is a list of questions, never answers. A pack item that
+does not apply, or would not make the second unit differ, is skipped: no
+question, no entry. `notApplicable` is for a rule someone would expect here
+(a structure rule, a decision an ADR makes) that the project declines. Two
+things are never skipped: every decision an ADR makes gets a `rules.json`
+entry, however small (a status code, a parameter case, "no background
+jobs"); and every business rule the README implies (opening hours, cutoffs,
+no-shows, what a term means) goes to `QUESTIONS.md` for the owner or
+domain-modeling, so it is not decided by whoever writes the first unit.
+
+Decide now whatever the first unit needs in order to run (the "First unit
+runs" item in `common`): a rule deferred to "the first unit" lands on
+add-unit, which may not change conventions. `deferred` is for what no unit
+needs yet.
+
+A README that rules something out ("no dependencies", "no ORM") is the
+owner's decision; what it leaves unclear (dev tools?) is a question, not a
+reading.
 
 Read the README for the shape of the domain, not just the stack: a thing that
 can be claimed by one party at a time (a slot, a seat, stock, a username)
@@ -93,8 +147,9 @@ any rule about "within N hours" or "today" makes "time" and its injectable
 clock one. These are where the second unit differs from the first, so they are
 asked even when the owner has not mentioned them.
 
-For each open decision, one question at a time, waiting for the answer (the
-next question often depends on it):
+For each open decision, waiting for the answer: one question at a time when
+the next depends on it; questions on one topic that do not depend on each
+other (field naming, dates, money) go together in one message. Each carries:
 
 - what the code does today;
 - the options — at least two, each with what it costs later;
@@ -105,12 +160,19 @@ Before recommending a tool, version or default, check it against the real
 thing (`--version`, `--help`, release notes, official docs); if it cannot be
 run here, use its official docs and name the source. Where the owner keeps
 existing code that breaks a new rule, record it as an exception, not a
-rewrite. Write each answer to `.conventions/interview.md` as it is given.
+rewrite. Write each answer to `.conventions/interview.md` as it is given:
+that file holds answers only, and is what a later session resumes from.
 
 If the owner is unreachable, append each question (options and
-recommendation) to `QUESTIONS.md`, continue as if the recommendation was
-accepted, and leave that decision `proposed`. A topic you could not
-recommend on at all goes in `rules.json` as `open`, not `notApplicable`.
+recommendation) to `QUESTIONS.md`, which holds only what still awaits the
+owner, and continue as if the recommendation was accepted: the ADR says
+`Status: proposed` and each of its rules carries `"proposed": "QUESTIONS.md
+Q<n>"`. When the owner answers, the question moves to `interview.md` and the
+marks come off. A topic you could not recommend on at all goes in
+`rules.json` as `open`, not `notApplicable`. Create `interview.md` even when
+nothing was answered: list what the request and README settled, and point to
+`QUESTIONS.md`, so a later session knows this record is complete but
+unconfirmed.
 
 When a term is ambiguous ("account" = customer or user?), that is a domain
 question, not a convention: suggest grill-with-docs, or resolve it with the
@@ -135,7 +197,8 @@ owner and leave `CONTEXT.md` to domain-modeling. This skill never writes
   `/keel:change-unit`. Before editing a unit, read `.conventions/rules.json`
   and the ADRs it names." Point to the ADRs; do not restate them. Claude Code
   reads `CLAUDE.md`, not `AGENTS.md`: if there is no `CLAUDE.md`, create one
-  holding `@AGENTS.md` and say so in the report.
+  holding `@AGENTS.md` and say so in the report. Add a "Run locally" line.
+  An `AGENTS.md` a generator wrote may make claims; keep only what is true.
 - **Read first**: in the same section, list every place step 1 found that
   holds a decision an agent must read before working, each with one line on
   what it holds and where it was found — the glossary, the ADR log, each
@@ -148,7 +211,8 @@ owner and leave `CONTEXT.md` to domain-modeling. This skill never writes
 
 ## 5. Build the checks
 
-For each rule, pick the enforcer by the first rung that holds:
+For each rule, pick the enforcer by the first rung that can catch its
+violation probes:
 
 1. a tool the project already runs (its linter, its test runner);
 2. what the language or build already enforces (Go `internal/`, Gradle or
@@ -161,12 +225,53 @@ For each rule, pick the enforcer by the first rung that holds:
 Some rules have no off-the-shelf tool anywhere (which module owns which
 table, a tenant filter on every query, migration pairs); a short test is
 normal for those. Every check prints the rule id and the offending file when
-it fails, so a failure leads back to the decision. Wire it all into the one
-check command CI already runs; if there is none, add one and tell the owner.
+it fails, so a failure leads back to the decision. The check command runs
+every step and fails at the end, not `a && b && c`: a compiler that stops
+first never prints a rule id, and the probe looks uncaught. It includes the
+build, not only the type-check, and gives tests a timeout, so a hung test
+fails instead of hanging CI. Wire it all into the one check command CI
+already runs; if there is none, add one and tell the owner.
+
+A check that lists unit names or their tables (tables never deleted from,
+modules that may call out) goes stale with the next unit; derive the list
+from the code (every table with a status column, every folder under
+`units.at`) instead.
+
+Build one rule at a time: write its check, then run
+`prove.py --root . --rule <id>` before starting the next. A failure then has
+one cause; fixing several broken checks at once turns into guessing.
+
+`unit-shape` reads the template, not a list in the check: each unit's folders
+are compared with its template's, so changing the template changes the rule.
 
 Templates (`.conventions/templates/<name>/`) are copied from the best real
 unit, and the check builds and tests them like any code, so a template that
-stops compiling fails CI. Hints per ecosystem: `references/tool-hints.md`.
+stops compiling fails CI. When no real unit fits — a project with no code, or
+a pattern the owner chose that the code does not have yet — the template is
+not written from memory. Get its shape, in this order, from: a skill already
+installed for that stack or pattern (in the project's skill folders or the
+session's skill list); a subagent that reads the framework's or pattern's
+current official docs and returns the file layout with sources; a registry
+search for a skill, only with the owner's yes, since that installs outside
+code. What comes back is a proposal: show the owner the layout, and where it
+disagrees with what the owner decided, the owner's decision wins. Record the
+source in the ADR (`Template from: <skill or URL>, checked <YYYY-MM-DD>`).
+Sources often show only the outer layout, rarely what goes inside a unit;
+for the part no source covers, propose it, record `Template from:
+proposal` for that part, and keep it `proposed` until the owner confirms.
+With no real unit yet, give the template a `sample` path (`rules.json`) so
+legal probes have a unit to land in.
+
+A template is what every later unit copies, so it shows each kind of thing a
+unit does here (the "Template shows" item in each pack), not only its file
+layout: what it leaves out, each unit invents differently. Its tests run
+it, not only compile it, a few times over, since a flaky template makes
+every copy flaky. Then read it against the ADRs: a template that
+contradicts one (names, column case, error codes) is copied faithfully into
+every unit, and shared code that does not do what an ADR promises is
+patched by every unit's author.
+From then on the template is the project's own; later units copy it, never
+the source. Hints per ecosystem: `references/tool-hints.md`.
 
 ## 6. Prove
 
@@ -185,15 +290,18 @@ schema is the check, and its probe is the offending line. It writes `.convention
 `.conventions/prove.py`) so dropping or loosening a rule shows up as a diff.
 
 A probe that is not caught means the check is wrong, not the probe: fix the
-check and run again. Also try one disguised violation per boundary (an
-aliased import, SQL built from a string) and add it to `violation` if it
-slips through and gets fixed. Never weaken a probe to make it pass.
+check and run again. Disguised violations come with the probes from step 2,
+never from whoever wrote the check. Never weaken a probe to make it pass.
 
 ## 7. Report
 
 What was decided (by whom: the code, the request, the owner, or proposed),
 what enforces each rule and the prove result, the contradictions found, what
 is still open, and anything that needs the owner's yes (a CI change, a hook).
+Name too what this skill does not decide and who should: business rules
+(domain-modeling or the owner), look and feel (design), deploy, infra and
+CI/CD pipelines, monitoring and alerting, backups and recovery, cost. List
+any of these the project has no answer for yet; do not answer them here.
 
 ## Changing a convention
 
@@ -201,4 +309,5 @@ A new ADR that supersedes the old; update `rules.json` (and its probes),
 the enforcer, the templates and the guidance; run `prove.py`; then list the
 existing units that now break the rule and ask whether to fix them now or
 record them as exceptions. Never edit a rule's probes and its check in the
-same step without the owner seeing the new probes first.
+same step without the owner seeing the new probes first; if the owner is
+unreachable, a fresh subagent writes the new probes, as in step 2.

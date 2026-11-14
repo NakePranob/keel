@@ -2,7 +2,7 @@
 
 Starting points, not instructions. Tools change: read the current docs and
 `--version` before writing any config, and record what you checked in the
-ADR. Written 2026-11 from tool knowledge; nothing below was re-checked live.
+ADR. Written 2026-11; the bullets below come from eval runs on 2026-11-14.
 
 | Rule | Go | TS / Next | Python / Django | Kotlin / Android | Swift / iOS |
 |---|---|---|---|---|---|
@@ -16,3 +16,26 @@ ADR. Written 2026-11 from tool knowledge; nothing below was re-checked live.
 
 semgrep covers most rows in every language, but it is a new tool: use it only
 when the project already runs it.
+
+- Dot folders: templates live in `.conventions/templates/`, and many tools
+  skip dot folders silently: Go's `./...`, `**` globs in ESLint,
+  eslint-plugin-boundaries and dependency-cruiser. A rule then matches
+  nothing there and still passes. Build and lint the template through its
+  `sample` copy, or name its path explicitly.
+- Commit-msg hooks: prove's scratch copy has no `.git`, so `commitlint
+  --edit <file>` fails there; pass the message on stdin
+  (`commitlint < "$1"`) so the same hook works in both.
+- pnpm 11 checks dependencies before each script and may try to reinstall
+  over prove's linked `node_modules`; set `verifyDepsBeforeRun: false` in
+  `pnpm-workspace.yaml`, or run the check through `npm run`.
+- typescript-eslint caps the TypeScript version it supports; the newest
+  TypeScript may be outside it. Check its peer range before picking.
+- eslint-plugin-boundaries 7 reports nothing for `.ts` files until
+  `import/resolver` is configured; a probe shows this at once.
+- `nest new` 12 sets up oxlint, which has no `no-restricted-syntax` or
+  `no-restricted-paths`; restricted syntax needs ESLint or a short test.
+- Generators (`nest new`, `create-next-app`, `create-nuxt`) may write
+  `AGENTS.md` or config with claims about the project; read them, keep what
+  is true.
+- The first `next build` rewrites `tsconfig.json`; run it once during setup
+  and commit the result, or every fresh clone shows a diff.

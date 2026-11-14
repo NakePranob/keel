@@ -57,4 +57,61 @@ code, out = prove(d); assert code == 0 and "paging: deferred: revisit" in out an
 # open: listed, not failed, not caught
 d = project([good, {"id": "audit", "open": "QUESTIONS.md Q2"}])
 code, out = prove(d); assert code == 0 and "audit: open: QUESTIONS.md Q2" in out, out
+
+# a rule with its own check: a commit-msg linter run on a probe message
+MSG = 'import sys; m = open("zz_probe_msg").read(); ok = m.startswith("feat: "); print("" if ok else "commit-format: zz_probe_msg"); sys.exit(0 if ok else 1)\n'
+cf = {"id": "commit-format", "check": [sys.executable, "msg.py"],
+      "violation": [{"path": "zz_probe_msg", "content": "added stuff\n"}],
+      "legal": [{"path": "zz_probe_msg", "content": "feat: add stuff\n"}]}
+d = project([good, cf])
+open(f"{d}/msg.py", "w").write(MSG)
+code, out = prove(d); assert code == 1 and "no \"runs\" file" in out, out  # linter bites, but nothing runs it on commits
+d = project([good, {**cf, "runs": "hook"}]); open(f"{d}/hook", "w").write("msg.py\n")
+open(f"{d}/msg.py", "w").write(MSG)
+code, out = prove(d); assert code == 0 and "commit-format: caught" in out, out
+
+# proposed: caught, but marked unconfirmed
+d = project([{**good, "proposed": "QUESTIONS.md Q1"}])
+code, out = prove(d); assert code == 0 and "caught (proposed" in out, out
+
+# --rule updates only that rule's line in coverage.json
+d = project([good, {"id": "tenant", "notApplicable": "x"}])
+prove(d); code, _ = prove(d, "--rule", "tenant"); assert code == 0
+assert "no-cross-import" in json.load(open(f"{d}/.conventions/coverage.json"))["rules"]
+
+# greenfield: legal probe lands in a sample copy of the template (scratch only)
+d = project([{**good, "legal": [{"path": "src/sample/public.txt", "content": "import other\n"}]}])
+os.makedirs(f"{d}/.conventions/templates/m"); open(f"{d}/.conventions/templates/m/a.txt", "w").write("x\n")
+open(f"{d}/check.py", "w").write(CHECK + 'sys.exit(0 if os.path.exists("src/sample/a.txt") else 1)\n')
+r = json.load(open(f"{d}/.conventions/rules.json")); r["templates"] = [{"name": "m", "dir": ".conventions/templates/m", "sample": "src/sample"}]
+json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
+code, out = prove(d); assert code == 0 and "caught" in out, out
+assert not os.path.exists(f"{d}/src/sample"), "sample left in the real project"
+# no legal probe: refused
+d = project([{**good, "legal": []}])
+code, out = prove(d); assert code == 1 and "no legal example" in out, out
+
+# proposed shows on non-enforced statuses too
+d = project([good, {"id": "paging", "deferred": "later", "proposed": "QUESTIONS.md Q2"}])
+code, out = prove(d); assert code == 0 and "paging: deferred: later (proposed" in out, out
+
+# --verify with --rule compares that rule only
+d = project([good, {"id": "tenant", "notApplicable": "x"}])
+prove(d); code, out = prove(d, "--rule", "tenant", "--verify"); assert code == 0, out
+
+# a probe in a new folder leaves no empty folder behind for the next probe
+EMPTY = 'import os, sys\nbad = [d for d, ds, fs in os.walk("src") if not ds and not fs]\nfor b in bad: print("no-empty:", b)\nsys.exit(1 if bad else 0)\n'
+d = project([{"id": "no-empty", "check": [sys.executable, "e.py"], "runs": "e.py",
+              "violation": [{"path": "src/a/x.txt", "content": "import other\n"}],
+              "legal": [{"path": "src/new/deep/y.txt", "content": "ok\n"}]},
+             {"id": "no-empty-2", "check": [sys.executable, "e.py"], "runs": "e.py",
+              "violation": [{"path": "src/a/x.txt", "content": "import other\n"}],
+              "legal": [{"path": "src/a/z.txt", "content": "ok\n"}]}])
+open(f"{d}/e.py", "w").write(EMPTY)
+code, out = prove(d)  # the violation is not caught by e.py (fine); legal of the 2nd rule must not see src/new/deep
+assert "legal src/a/z.txt was refused" not in out, out
+# TMPDIR inside the project is not copied into the scratch copy
+d = project([good]); os.makedirs(f"{d}/tmp")
+r = subprocess.run([sys.executable, f"{HERE}/prove.py", "--root", d], capture_output=True, text=True, env={**os.environ, "TMPDIR": f"{d}/tmp"})
+assert r.returncode == 0 and "caught" in r.stdout, r.stdout + r.stderr
 print("ok")
