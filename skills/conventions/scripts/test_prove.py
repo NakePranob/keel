@@ -114,4 +114,21 @@ assert "legal src/a/z.txt was refused" not in out, out
 d = project([good]); os.makedirs(f"{d}/tmp")
 r = subprocess.run([sys.executable, f"{HERE}/prove.py", "--root", d], capture_output=True, text=True, env={**os.environ, "TMPDIR": f"{d}/tmp"})
 assert r.returncode == 0 and "caught" in r.stdout, r.stdout + r.stderr
+# a probe that differs from an existing folder only by case is reported, not miscounted
+d = project([{**good, "violation": [{"path": "src/A/x.txt", "content": "import other\n"}]}])
+code, out = prove(d)
+import platform
+if platform.system() == "Darwin":
+    assert code == 1 and "differ only by case" in out, out
+# a reporter that prints the rule id on every run (passing test names) does not count as caught
+ECHO = 'import os, sys\nprint("ok - no-cross-import x.txt")\nbad = [f for d, _, fs in os.walk("src") for f in fs if "import other" in open(os.path.join(d, f)).read() and "public" not in f]\nsys.exit(1 if bad else 0)\n'
+d = project([good]); open(f"{d}/check.py", "w").write(ECHO)
+code, out = prove(d); assert code == 1 and "does not name both" in out, out
+# a sample entry may place one part of the template elsewhere
+d = project([{**good, "legal": [{"path": "src/mig/public.txt", "content": "import other\n"}]}])
+os.makedirs(f"{d}/.conventions/templates/m/migrations"); open(f"{d}/.conventions/templates/m/migrations/1.sql", "w").write("x\n")
+open(f"{d}/check.py", "w").write(CHECK + 'sys.exit(0 if os.path.exists("src/mig/1.sql") else 1)\n')
+r = json.load(open(f"{d}/.conventions/rules.json")); r["templates"] = [{"name": "m", "dir": ".conventions/templates/m", "sample": [{"from": "migrations", "to": "src/mig"}]}]
+json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
+code, out = prove(d); assert code == 0 and "caught" in out, out
 print("ok")

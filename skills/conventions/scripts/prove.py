@@ -63,7 +63,22 @@ def run(cmd, cwd):
     return r.returncode, r.stdout + r.stderr
 
 
+def case_clash(base, rel):
+    """On a case-insensitive disk (macOS default), Dto/ lands inside dto/: name it instead of a false result."""
+    d = base
+    for part in rel.split("/"):
+        names = os.listdir(d) if os.path.isdir(d) else []
+        clash = [n for n in names if n.lower() == part.lower() and n != part]
+        if clash and os.path.exists(os.path.join(d, part)):  # only a disk that ignores case finds the other name
+            return f"{rel}: '{part}' and existing '{clash[0]}' differ only by case; this disk ignores case, run on a case-sensitive one (Linux CI)"
+        d = os.path.join(d, part)
+    return None
+
+
 def with_file(base, probe, cmd):
+    clash = case_clash(base, probe["path"])
+    if clash:
+        return 0, "CASE: " + clash
     path = os.path.join(base, probe["path"])
     existed = os.path.exists(path)
     old = open(path, "rb").read() if existed else None
@@ -84,6 +99,11 @@ def with_file(base, probe, cmd):
                 os.rmdir(d)
 
 
+def names(rid, path, new):
+    """The failure names both the rule and the file, on lines a passing run does not print."""
+    return rid in new and os.path.basename(path) in new
+
+
 def prove(root, only=None):
     path = os.path.join(root, ".conventions/rules.json")
     if not os.path.exists(path):
@@ -94,12 +114,16 @@ def prove(root, only=None):
         sys.exit("rules.json has no \"check\" command")
     base = scratch(root)
     for t in rules.get("templates", []):
-        dst = t.get("sample") and os.path.join(base, t["sample"])
-        if dst and not os.path.exists(dst):  # no real unit yet: legal probes land in a copy of the template, in scratch only
-            shutil.copytree(os.path.join(base, t["dir"]), dst)
+        samples = t.get("sample") or []
+        for sp in [samples] if isinstance(samples, (str, dict)) else samples:  # two samples let a probe cross units
+            src = os.path.join(base, t["dir"], sp.get("from", "")) if isinstance(sp, dict) else os.path.join(base, t["dir"])
+            dst = os.path.join(base, sp["to"] if isinstance(sp, dict) else sp)
+            if not os.path.exists(dst):  # no real unit yet: legal probes land in a copy of the template, in scratch only
+                shutil.copytree(src, dst)
     try:
         code, out = run(cmd, base)
         result = {"clean": "pass" if code == 0 else "FAIL", "rules": {}}
+        clean_out = {json.dumps(cmd): set(out.splitlines())}  # what a passing run prints; a test reporter may echo rule ids there
         if code:
             print(out[-3000:])
             return result
@@ -131,16 +155,23 @@ def prove(root, only=None):
                 result["rules"][rid] = "FAIL: has its own check, but no \"runs\" file in the tree (hook or CI step) runs it on real input"
                 continue
             rcmd = r.get("check", cmd)  # a rule with its own command, e.g. a commit-msg linter run on a probe message
+            key = json.dumps(rcmd)
+            if key not in clean_out:
+                clean_out[key] = set(run(rcmd, base)[1].splitlines())
             fails = []
             for p in r["violation"]:
                 code, out = with_file(base, p, rcmd)
-                if code == 0:
+                if out.startswith("CASE: "):
+                    fails.append(out[6:])
+                elif code == 0:
                     fails.append(f"{p['path']} passed the check")
-                elif rid not in out or os.path.basename(p["path"]) not in out:
+                elif not names(rid, p["path"], "\n".join(l for l in out.splitlines() if l not in clean_out[key])):
                     fails.append(f"{p['path']} failed, but the output does not name both '{rid}' and the file")
             for p in r.get("legal", []):
                 code, out = with_file(base, p, rcmd)
-                if code:
+                if out.startswith("CASE: "):
+                    fails.append(out[6:])
+                elif code:
                     fails.append(f"legal {p['path']} was refused: {out.strip()[-300:]}")
             result["rules"][rid] = "FAIL: " + "; ".join(fails) if fails else "caught"
         for r in rules.get("rules", []):  # unconfirmed decisions say so, whatever their status

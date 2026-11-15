@@ -5,7 +5,7 @@ description: >-
   the way that unit already does it, and say when it has outgrown its shape.
   Use it for every change to what an existing feature does, however small
   (even when the request is one sentence of business rule, like "cancel at
-  least 2 hours before"):
+  least 2 hours before" or "customers can cancel unless it has shipped"):
   a new function, field, endpoint, rule, limit, validation, search, filter or
   state, even a one-liner, because a small change is where a second way of
   doing things slips in. Use it too when the user asks whether a unit is too
@@ -33,7 +33,11 @@ follow the unit's own existing pattern and say that nothing records it.
 
 If the change needs a decision the conventions do not make (the first soft
 delete, the first public route, a new shared value), stop on that point and
-hand it to conventions.
+hand it to conventions. If the owner cannot be asked, do not stop the whole change: take the
+narrowest local choice (a plain error inside the unit, no new shared type),
+mark it with a comment naming the missing decision, and list it in the
+report for conventions. A rule that points to a file that does not exist
+(`QUESTIONS.md Q1`) is reported, not guessed around.
 
 ## 2. Find the pattern
 
@@ -41,7 +45,9 @@ Find the closest thing the unit already does (an existing endpoint, field,
 rule) and follow its path through every layer it touches. The change should
 look like a sibling of it. If the unit does the same thing two ways, follow
 the way the ADRs or rules name; if neither does, ask which, and suggest
-recording the answer through conventions.
+recording the answer through conventions. If the unit has nothing like the
+change yet (its first validation, its first error), follow the template and
+the ADRs; with neither, it is a missing decision (step 1).
 
 ## 3. Change
 
@@ -58,6 +64,7 @@ or one file carries most of it. Recommend the move; do not do it unasked.
 ## 5. Check
 
 Run the project's `check`; it must pass. Fix the code, never the rule.
-Then read each `proseOnly` rule in `rules.json` against the diff — no check
-can see these — and say, per rule, whether the change keeps it. Report what
-changed, the check result and the `proseOnly` verdicts.
+Then read each rule that no check enforces (`proseOnly`, `open`,
+`deferred`, and anything marked `proposed`) against the diff and say, per
+rule, whether the change keeps it. Report what changed, the check result,
+those verdicts, and every choice the record did not settle.

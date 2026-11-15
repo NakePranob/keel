@@ -97,7 +97,8 @@ owner can answer with "yes" or by correcting a line:
   disguised violation per boundary (an aliased import, SQL built from a
   string); they are frozen from then on and listed in `QUESTIONS.md` for the
   owner to confirm. If no subagent can be started, write them yourself before
-  any check exists and say so in `QUESTIONS.md`.
+  any check exists and say so in `QUESTIONS.md`. A probe that reads a rule more
+  strictly than the statement says is kept and listed for the owner too.
 - the names shared code will export (the clock, the error type, the db
   handle), so a legal probe can import them and compile.
 
@@ -260,13 +261,14 @@ Sources often show only the outer layout, rarely what goes inside a unit;
 for the part no source covers, propose it, record `Template from:
 proposal` for that part, and keep it `proposed` until the owner confirms.
 With no real unit yet, give the template a `sample` path (`rules.json`) so
-legal probes have a unit to land in.
+legal probes have a unit to land in; a check that every unit is wired or
+registered exempts the sample paths, which exist only in prove's scratch.
 
 A template is what every later unit copies, so it shows each kind of thing a
 unit does here (the "Template shows" item in each pack), not only its file
 layout: what it leaves out, each unit invents differently. Its tests run
-it, not only compile it, a few times over, since a flaky template makes
-every copy flaky. Then read it against the ADRs: a template that
+it, not only compile it; while building it, run them five times in a row,
+since a flaky template makes every copy flaky. Then read it against the ADRs: a template that
 contradicts one (names, column case, error codes) is copied faithfully into
 every unit, and shared code that does not do what an ADR promises is
 patched by every unit's author.
@@ -278,6 +280,10 @@ the source. Hints per ecosystem: `references/tool-hints.md`.
 ```bash
 python3 ${CLAUDE_SKILL_DIR}/scripts/prove.py --root .
 ```
+
+Before proving, follow the "Run locally" line yourself once: start the
+project, sign in the local way, and call one route of the template's
+sample. Every check can pass on a project nobody can start.
 
 It copies the project to a scratch directory and, for every rule: the clean
 tree passes; each violation file from step 2 makes the check fail naming the

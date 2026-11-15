@@ -46,7 +46,14 @@ the project may add what its own checks read.
   crashes on every input looks like it catches everything. Written by the owner's confirmation in step 2, each
   file alone into a scratch copy. Use a probe-looking name (`zz_probe`) so a
   leftover is obvious.
-- `templates[].sample`: only while no real unit exists. prove.py copies the
+- `templates[].placeholder`: the name used inside the template
+  (`sample-item`); add-unit renames every case form of it. `dir` is the
+  unit folder itself, or a folder that mirrors project paths with the unit
+  innermost.
+- `templates[].sample`: a path, or a list of two when a probe must cross
+  units; an entry may be `{"from": "migrations", "to": "src/migrations/x"}`
+  to place one part of the template elsewhere. Only while no real unit
+  exists. prove.py copies the
   template there, in the scratch copy only, so legal probes can land in a
   unit (`services/module/zz_probe.go`). Pick a path where the template
   builds unchanged, usually the template's own name. Drop it once a real
@@ -64,7 +71,8 @@ the project may add what its own checks read.
   an undecided topic under `notApplicable`.
 - `deferred`: the decision is "not yet" — it applies, the owner chose to wait.
   Say what makes it due (a size, a second consumer). `proseOnly`: decided and
-  recorded, but no check can see a violation; say why. Both are listed by
+  recorded, but no check can see a violation, or it is set once in config
+  (the stack, the database); say why. Both are listed by
   prove.py under their own names, never as caught. Every decision in an ADR
   has a rule entry: enforced, or one of these, or `open`. A decision that
   lives only in an ADR's prose is copied wrongly the first time it matters.

@@ -9,7 +9,10 @@ description: >-
   suppliers", "we need a settings screen", "create a module for invoices",
   "เพิ่ม module", "ทำหน้าใหม่", "ทำ feature ใหม่", "สร้าง domain" — even when
   they only describe what it does, including "build the booking part" or
-  "add a system for X" when X is a new area of the project. Not for changing a unit that exists
+  "add a system for X" when X is a new area of the project, and even when the
+  feature looks small enough to write directly ("add a reviews feature so
+  customers can rate products"): in a project with `.conventions/`, a new
+  area written by hand drifts from the template. Not for changing a unit that exists
   (change-unit) or for deciding conventions (conventions).
 ---
 
@@ -32,7 +35,11 @@ a soft-delete decision) follows the ADR.
   unit is. Offer the conventions skill. Do not invent a layout.
 - The request needs something the conventions do not decide (the first unit
   that takes payments, the first that is public) → stop on that one point
-  and hand it to conventions; continue once it is decided.
+  and hand it to conventions; continue once it is decided. If the owner cannot be asked, do not stop the whole change: take the
+  narrowest local choice (a plain error inside the unit, no new shared type),
+  mark it with a comment naming the missing decision, and list it in the
+  report for conventions. A rule that points to a file that does not exist
+  (`QUESTIONS.md Q1`) is reported, not guessed around.
 
 ## 2. Name it
 
@@ -42,8 +49,14 @@ existing units use.
 
 ## 3. Copy and rename
 
-Copy the template directory to the place `units.at` names, then rename every
-occurrence of the template's name (files, identifiers, routes, table names,
+Copy the template's unit folder to the place `units.at` names (when the
+template directory mirrors project paths, such as
+`templates/feature/src/features/sample-item/`, copy the innermost unit
+folder, not the mirror), then rename every occurrence of the template's
+placeholder name (`templates[].placeholder`, or the unit folder's name;
+create the `units.at` parent if this is the first unit; a name with one
+form for singular and plural, like `staff`, keeps identifiers apart the
+way the template does with a suffix such as `staffList`) (files, identifiers, routes, table names,
 permission or error codes) in every case form it appears in (`Tag`, `tag`,
 `tags`, `TAG`). Grep the copy for the template's name afterwards; zero hits.
 Never write the unit's files from scratch, and never copy from a real unit
@@ -53,7 +66,10 @@ when a template exists.
 
 Replace the template's example fields and behaviour with what the request
 asks for, following the pattern the template shows — do not introduce a
-second way of doing something the template already does. Add whatever the
+second way of doing something the template already does. If the template
+and the existing units do the same thing differently (data passed in vs
+kept inside), follow the template and report the contradiction for
+conventions. Add whatever the
 rules say a unit ships with (migrations, tests, a permission, a route
 registration). Wire it in at `units.wiring`.
 
@@ -61,7 +77,10 @@ registration). Wire it in at `units.wiring`.
 
 Run the project's `check`. It must pass. If it fails on a rule, fix the unit,
 never the rule; if the rule itself seems wrong, say so and leave it to
-conventions. Then read each `proseOnly` rule in `rules.json` against the new
-unit — no check can see these — and say, per rule, whether the unit keeps it.
-Report what was created, what was wired, the check result and the `proseOnly`
-verdicts.
+conventions. Then read each rule that no check enforces (`proseOnly`,
+`open`, `deferred`, and anything marked `proposed`) against the new unit and
+say, per rule, whether the unit keeps it. Report what was created, what was
+wired, the check result, those verdicts, and every choice the record did not
+settle. If `rules.json` still has a template `sample` and this was the first
+real unit, say so: conventions should point the probes at the real unit and
+drop the sample.

@@ -37,5 +37,10 @@ when the project already runs it.
 - Generators (`nest new`, `create-next-app`, `create-nuxt`) may write
   `AGENTS.md` or config with claims about the project; read them, keep what
   is true.
+- ESLint selectors with a relative `:has(> …)` match nothing in some
+  versions; a probe shows the rule is silent.
+- prove.py's scratch copies go to the system temp folder; to keep them in
+  the project set `TMPDIR` to a gitignored folder there (prove skips it).
+  Never delete other `prove-*` folders: another session may own them.
 - The first `next build` rewrites `tsconfig.json`; run it once during setup
   and commit the result, or every fresh clone shows a diff.

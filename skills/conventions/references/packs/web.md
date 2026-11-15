@@ -5,7 +5,9 @@
 - **Routing and URLs.** Route naming; how params and query strings are
   passed.
 - **Server and client.** What runs where; which modules must never reach a
-  client bundle; where data is fetched.
+  client bundle; where data is fetched. When the framework has its own
+  server (Nuxt, Next, Remix) and there is also an API, whether it may have
+  server routes at all, so it does not become a second backend by accident.
 - **API access.** One client, generated or hand-written; how its errors are
   shown to the user; cache lifetime, invalidation, optimistic updates.
 - **Forms and validation.** Library, where schemas live, shared with the API
