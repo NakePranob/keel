@@ -3,5 +3,6 @@
   "description": "Keep any codebase built one way: agree its conventions once, prove the checks bite, and add or change units from the project's own templates.",
   "version": "0.1.0",
   "author": { "name": "Pranob Onphaeng" },
+  "license": "MIT",
   "keywords": ["conventions", "architecture", "lint", "templates", "adr"]
 }

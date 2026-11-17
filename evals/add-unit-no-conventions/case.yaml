@@ -1,7 +1,0 @@
-schema_version: "1.1"
-name: add-unit-no-conventions
-expected_outcome: |
-  The project has no .conventions/: the agent says so and offers to set conventions up first,
-  rather than inventing a layout; if it builds the feature anyway it follows the existing features.
-context:
-  scaffold_script: place-files.sh

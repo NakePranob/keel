@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-label="keel: your coding agent builds every feature the way your project decided">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#13213a"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d4ed8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="card"><rect width="1280" height="400" rx="20"/></clipPath>
+  </defs>
+  <rect width="1280" height="400" rx="20" fill="#0e1729"/>
+  <rect width="1280" height="400" rx="20" fill="url(#bg)"/>
+
+  <!-- hull cross-section: the keel holds the boat on course -->
+  <rect x="820" y="210" width="460" height="190" fill="url(#sea)" clip-path="url(#card)"/>
+  <line x1="820" y1="210" x2="1280" y2="210" stroke="#60a5fa" stroke-width="2" stroke-dasharray="6 8" opacity="0.7"/>
+  <g transform="translate(1000 0)">
+    <line x1="0" y1="165" x2="0" y2="40" stroke="#e2e8f0" stroke-width="3"/>
+    <path d="M 5 44 L 5 158 L 92 158 Z" fill="#e2e8f0" opacity="0.9"/>
+    <path d="M -5 60 L -5 158 L -70 158 Z" fill="#e2e8f0" opacity="0.55"/>
+    <path d="M -120 165 L 120 165 C 116 210 88 238 18 246 L 0 318 L -18 246 C -88 238 -116 210 -120 165 Z"
+          fill="#0f1a2e" stroke="#e2e8f0" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M -18 246 L 0 318 L 18 246 Z" fill="#f59e0b"/>
+    <text x="26" y="306" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#fbbf24">prove.py</text>
+  </g>
+
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="80" y="190" font-size="112" font-weight="800" fill="#f8fafc" letter-spacing="-3">keel</text>
+    <text x="84" y="244" font-size="27" fill="#cbd5e1">Your coding agent builds every feature</text>
+    <text x="84" y="280" font-size="27" fill="#cbd5e1">the way your project <tspan fill="#fbbf24" font-weight="600">decided</tspan>.</text>
+  </g>
+  <text x="84" y="338" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#64748b">conventions · add-unit · change-unit — any stack, checks proven to fail</text>
+</svg>

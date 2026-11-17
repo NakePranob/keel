@@ -1,8 +1,0 @@
-schema_version: "1.1"
-name: go-own-layout
-expected_outcome: |
-  Conventions recorded for the project's own layout (services/, lib/, db/, cmd/server), nothing
-  moved, checks built with tools or short tests the project can run, every rule carrying a
-  violation and a legal probe, and prove.py passing.
-context:
-  scaffold_script: place-files.sh

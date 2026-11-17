@@ -1,8 +1,0 @@
-schema_version: "1.1"
-name: web-features
-expected_outcome: |
-  Feature boundaries (import only through a feature's index.ts) recorded and enforced with the
-  project's own check, the existing cart → catalog/products.ts import surfaced as a
-  contradiction and kept as an exception or fixed, every rule probed, prove.py passing.
-context:
-  scaffold_script: place-files.sh

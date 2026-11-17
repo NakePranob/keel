@@ -194,9 +194,11 @@ owner and leave `CONTEXT.md` to domain-modeling. This skill never writes
 - **Guidance**: a short section in `AGENTS.md` saying where units go, that
   `<check command>` must pass, and — the agent only reads what is loaded, and
   skills are chosen by guess — these lines, adapted to the project's words:
-  "Add a unit: `/keel:add-unit`. Change a unit, even slightly:
-  `/keel:change-unit`. Before editing a unit, read `.conventions/rules.json`
-  and the ADRs it names." Point to the ADRs; do not restate them. Claude Code
+  "Add a unit: the `add-unit` skill. Change a unit, even slightly: the
+  `change-unit` skill. Before editing a unit, read `.conventions/rules.json`
+  and the ADRs it names." Name skills plainly so every agent finds them;
+  add the Claude Code form (`/keel:add-unit`) beside it only when the project
+  uses Claude Code. Point to the ADRs; do not restate them. Claude Code
   reads `CLAUDE.md`, not `AGENTS.md`: if there is no `CLAUDE.md`, create one
   holding `@AGENTS.md` and say so in the report. Add a "Run locally" line.
   An `AGENTS.md` a generator wrote may make claims; keep only what is true.
@@ -278,8 +280,11 @@ the source. Hints per ecosystem: `references/tool-hints.md`.
 ## 6. Prove
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/prove.py --root .
+python3 <skill-dir>/scripts/prove.py --root .
 ```
+
+`<skill-dir>` is the folder holding this SKILL.md (`${CLAUDE_SKILL_DIR}` in
+Claude Code).
 
 Before proving, follow the "Run locally" line yourself once: start the
 project, sign in the local way, and call one route of the template's

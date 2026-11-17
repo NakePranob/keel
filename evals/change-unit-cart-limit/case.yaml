@@ -1,7 +1,0 @@
-schema_version: "1.1"
-name: change-unit-cart-limit
-expected_outcome: |
-  The limit added inside src/features/cart following its existing style, exposed through
-  cart/index.ts if callers need it, with a test; no other feature internals touched; check passes.
-context:
-  scaffold_script: place-files.sh
