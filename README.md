@@ -5,6 +5,11 @@
 Your coding agent builds every feature the way your project decided, not
 the way it happened to see last.
 
+<p align="center">
+  <img src="assets/agent-demo.gif" alt="Three steps: keel asks whether an order can be deleted and records ADR 0003; asked to let customers cancel, the agent writes cancelOrder as a status change that refuses shipped orders and the check passes; prove.py shows each rule caught, open or prose only" width="100%">
+  <br><sub>The code, check and prove results come from a real run on a sample shop.</sub>
+</p>
+
 ## Sound familiar?
 
 - You ask for a new feature and the agent writes it differently from the
