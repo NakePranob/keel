@@ -77,7 +77,8 @@ registration). Wire it in at `units.wiring`.
 
 Run the project's `check`. It must pass. If it fails on a rule, fix the unit,
 never the rule; if the rule itself seems wrong, say so and leave it to
-conventions. Then read each rule that no check enforces (`proseOnly`,
+conventions. This skill never edits `.conventions/`, `docs/adr/`,
+`AGENTS.md` or `CLAUDE.md`. Then read each rule that no check enforces (`proseOnly`,
 `open`, `deferred`, and anything marked `proposed`) against the new unit and
 say, per rule, whether the unit keeps it. Report what was created, what was
 wired, the check result, those verdicts, and every choice the record did not

@@ -27,9 +27,15 @@ as caught. A rule with its own "check" must name the file that "runs" it on
 real input (a hook, a CI step); a "proposed" rule is marked unconfirmed. Results go to
 .conventions/coverage.json (--rule updates only that rule); --verify fails if a fresh run differs from it.
 
+It also fails, outside coverage.json (these change with time, not with the rules), on:
+an exception whose "expires" date has passed; an ADR a rule names that says
+"Status: accepted" with no "Decided-by:" line; and hidden characters (zero-width,
+bidi, tag) in the files agents read as instructions: AGENTS.md, CLAUDE.md,
+CONTEXT.md, QUESTIONS.md, .conventions/, docs/adr/, .claude/, .cursor/, .github/.
+
   prove.py [--root DIR] [--rule ID] [--verify]
 """
-import argparse, json, os, shutil, subprocess, sys, tempfile
+import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile
 
 HEAVY = {"node_modules", "vendor", ".venv", "venv", "target", "build", ".gradle", ".next", "Pods"}
 
@@ -97,6 +103,38 @@ def with_file(base, probe, cmd):
             os.remove(path)
             for d in made:  # deepest first; an empty folder left behind trips later probes
                 os.rmdir(d)
+
+
+HIDDEN = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
+READ = {"AGENTS.md", "CLAUDE.md", "CONTEXT.md", "QUESTIONS.md"}
+READ_DIRS = (".conventions", "docs/adr", ".claude", ".cursor", ".github")
+
+
+def hygiene(root, rules, today=None):
+    """Problems that hold the rules themselves honest; they never go into coverage.json."""
+    today = today or datetime.date.today().isoformat()
+    out = []
+    for r in rules.get("rules", []):
+        for e in r.get("exceptions", []):
+            if e.get("expires") and str(e["expires"]) < today:
+                out.append(f"{r['id']}: exception {e.get('path')} expired {e['expires']}: fix the code or renew it in a new ADR")
+    for adr in sorted({r["adr"] for r in rules.get("rules", []) if r.get("adr")}):
+        p = os.path.join(root, adr)
+        text = open(p, errors="ignore").read() if os.path.isfile(p) else ""
+        if re.search(r"Status:\s*accepted", text, re.I) and not re.search(r"Decided-by:\s*\S", text):
+            out.append(f"{adr}: Status accepted but no 'Decided-by:' line: only the owner accepts a decision")
+    for d, dirs, fs in os.walk(root):
+        rel = os.path.relpath(d, root).replace(os.sep, "/")
+        dirs[:] = [n for n in dirs if n not in HEAVY and n != ".git"]
+        inside = any(rel == x or rel.startswith(x + "/") for x in READ_DIRS)
+        for f in fs:
+            if f in READ or inside:
+                text = open(os.path.join(d, f), encoding="utf-8", errors="ignore").read()
+                m = HIDDEN.search(text, 1 if text.startswith("\ufeff") else 0)  # a leading BOM is harmless
+                if m:
+                    line = text.count("\n", 0, m.start()) + 1
+                    out.append(f"{os.path.normpath(os.path.join(rel, f))}:{line}: hidden character U+{ord(m.group()):04X}; agents read it, people do not see it")
+    return out
 
 
 def names(rid, path, new):
@@ -195,6 +233,9 @@ def main():
         print(f"{rid}: {v}")
     print(f"clean tree: {res['clean']}")
     bad = res["clean"] != "pass" or any(v.startswith("FAIL") for v in res["rules"].values())
+    for p in hygiene(root, json.load(open(os.path.join(root, ".conventions/rules.json")))):
+        print("FAIL: " + p)
+        bad = True
     manifest = os.path.join(root, ".conventions/coverage.json")
     if a.verify:
         old = json.load(open(manifest)) if os.path.exists(manifest) else None

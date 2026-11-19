@@ -63,7 +63,8 @@ or one file carries most of it. Recommend the move; do not do it unasked.
 
 ## 5. Check
 
-Run the project's `check`; it must pass. Fix the code, never the rule.
+Run the project's `check`; it must pass. Fix the code, never the rule: this
+skill never edits `.conventions/`, `docs/adr/`, `AGENTS.md` or `CLAUDE.md`.
 Then read each rule that no check enforces (`proseOnly`, `open`,
 `deferred`, and anything marked `proposed`) against the diff and say, per
 rule, whether the change keeps it. Report what changed, the check result,

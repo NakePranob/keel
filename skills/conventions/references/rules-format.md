@@ -28,7 +28,7 @@ the project may add what its own checks read.
       "legal": [
         {"path": "services/tag/zz_probe.go", "content": "package tag\n\nimport _ \"example.com/shop/lib/httpx\"\n"}
       ],
-      "exceptions": [{"path": "services/legacy/", "reason": "ADR-0007, removed by 2027-Q1"}]
+      "exceptions": [{"path": "services/legacy/", "reason": "ADR-0007", "expires": "2027-03-31"}]
     },
     {"id": "tenant-filter", "notApplicable": "single company, ADR-0001"},
     {"id": "pagination", "deferred": "lists stay under 200 rows; add cursor paging past that, ADR-0005"},
@@ -61,7 +61,10 @@ the project may add what its own checks read.
 - `proposed`: on any rule, while its decision awaits the owner
   (`"proposed": "QUESTIONS.md Q3"`); prove.py marks the rule unconfirmed.
 - `exceptions`: existing code the owner chose to keep; each needs a reason
-  that points to an ADR. A rule turned off has `notApplicable`, never a
+  that points to an ADR, and an `expires` date (`YYYY-MM-DD`) the owner
+  picks. prove.py fails once it has passed: fix the code, or renew it in a
+  new ADR. An exception meant to stay forever says so in its ADR and has no
+  `expires`. A rule turned off has `notApplicable`, never a
   silent skip.
 - `notApplicable` means the decision does not apply to this project (no
   tenants, no audit trail by design). A decision to have none ("no feature

@@ -33,7 +33,10 @@ already answer it.
 - **Input validation.** Where input is checked (at the edge, in the domain,
   both); whether one schema is shared across halves.
 - **Dependencies.** May an agent add a library unasked; any allowed list;
-  how versions are pinned; the lockfile is committed.
+  how versions are pinned; the lockfile is committed. Agents name packages
+  that do not exist, and attackers register those names: who checks that a
+  new package is real, maintained and not days old, and whether a manifest
+  or lockfile change needs a human's review (CODEOWNERS on it).
 - **Generated code.** What is generated (clients, queries, protobuf, mocks),
   the command that regenerates it, and that it is never edited by hand.
 - **Logging.** Structured or not; levels; what may never be logged
@@ -60,7 +63,9 @@ already answer it.
   naming rules.
 - **Git.** Commit format (Conventional, emoji, language, ticket id); branch
   naming and base branches; PR title, description and template; merge
-  method (squash, rebase, merge); versioning, tags and changelog. Recorded
+  method (squash, rebase, merge); versioning, tags and changelog; whether
+  agent-written commits carry a trailer (`Co-Authored-By:`, `Assisted-by:`)
+  and which human signs off and answers for them. Recorded
   in an ADR, pointed to from a Git section in `AGENTS.md`, held by a
   commit-msg hook or CI; what no tool sees (PR size) is `proseOnly`.
 - **Templates.** Which existing unit is the best to copy from. Template

@@ -186,6 +186,9 @@ owner and leave `CONTEXT.md` to domain-modeling. This skill never writes
   log domain-modeling uses, never a second one. One short paragraph: context,
   decision, why. Add `Status: proposed|accepted` and, when the decision rests
   on a tool, `Tools: <name> <version>, checked <YYYY-MM-DD> from <source>`.
+  An accepted ADR carries `Decided-by: <who>, <YYYY-MM-DD>`, written only
+  from the owner's own answer; an agent never accepts its own
+  recommendation, and prove.py fails an accepted ADR without the line.
 - **`.conventions/rules.json`**: the machine-readable form, in
   `references/rules-format.md`. Every rule names its ADR, and every decision
   an ADR makes has an entry: enforced, `deferred` (decided to wait, with what
@@ -211,6 +214,14 @@ owner and leave `CONTEXT.md` to domain-modeling. This skill never writes
   ADRs are); each half's `AGENTS.md` holds its own Guidance, with a
   `CLAUDE.md` beside it holding `@AGENTS.md`, since a nested `CLAUDE.md` loads
   only when the agent works in that folder.
+- **Who may change the record**: an agent that can edit a rule, its probes
+  and `coverage.json` in one PR can loosen it with CI still green. Propose a
+  `CODEOWNERS` entry (or the host's equivalent) that puts the owner on
+  `.conventions/`, `docs/adr/`, `AGENTS.md`, `CLAUDE.md` and agent config
+  (`.claude/`, `.cursor/`), plus branch protection that requires that review;
+  it needs the owner's yes, so list it in the report. The Guidance section
+  also says: units are added and changed without touching these paths; a
+  change there goes through this skill.
 
 ## 5. Build the checks
 
@@ -234,6 +245,13 @@ first never prints a rule id, and the probe looks uncaught. It includes the
 build, not only the type-check, and gives tests a timeout, so a hung test
 fails instead of hanging CI. Wire it all into the one check command CI
 already runs; if there is none, add one and tell the owner.
+
+CI catches a violation after the agent has finished; the agent learns
+faster when the check runs while it works. When the project uses Claude
+Code and the check is quick (under ~30 s), offer a project hook in
+`.claude/settings.json` that runs it after edits under `units.at`
+(`PostToolUse` on `Edit|Write`), from the current hooks docs. It needs the
+owner's yes; other agents still rely on CI.
 
 A check that lists unit names or their tables (tables never deleted from,
 modules that may call out) goes stale with the next unit; derive the list
@@ -299,6 +317,10 @@ deleted from, a column every query filters on), a short test over the code or
 schema is the check, and its probe is the offending line. It writes `.conventions/coverage.json`; add
 `prove.py --verify` to CI (copy the script into the project, e.g.
 `.conventions/prove.py`) so dropping or loosening a rule shows up as a diff.
+It also fails on an expired exception, an accepted ADR with no
+`Decided-by:`, and hidden characters (zero-width, bidi) in the files agents
+read as instructions: these files steer every agent, and a reviewer cannot
+see such characters in a diff.
 
 A probe that is not caught means the check is wrong, not the probe: fix the
 check and run again. Disguised violations come with the probes from step 2,
@@ -311,7 +333,9 @@ what enforces each rule and the prove result, the contradictions found, what
 is still open, and anything that needs the owner's yes (a CI change, a hook).
 Name too what this skill does not decide and who should: business rules
 (domain-modeling or the owner), look and feel (design), deploy, infra and
-CI/CD pipelines, monitoring and alerting, backups and recovery, cost. List
+CI/CD pipelines, monitoring and alerting, backups and recovery, cost, and
+what agents may do on a machine (tool permissions, sandbox, network, MCP
+servers: the agent's own settings, managed by whoever runs it). List
 any of these the project has no answer for yet; do not answer them here.
 
 ## Changing a convention
