@@ -18,7 +18,9 @@ Reads .conventions/rules.json:
    "templates": [{"name": "module", "dir": ".conventions/templates/module",
                   "sample": "internal/module"}]}   # copied there in scratch when no real unit exists
 
-For each rule, in a scratch copy of the project: the clean tree passes; each
+For each rule, in a scratch copy of the project (heavy dependency folders are
+linked, not copied, except node_modules in a Next project, which Turbopack
+will not follow out of the project): the clean tree passes; each
 violation file, written alone, makes the check exit non-zero with output
 naming the rule id and the file; each legal file, written alone, passes.
 A rule with no violation, no notApplicable/deferred/proseOnly reason and no open
@@ -30,7 +32,8 @@ real input (a hook, a CI step); a "proposed" rule is marked unconfirmed. Results
 It also fails, outside coverage.json (these change with time, not with the rules), on:
 an exception whose "expires" date has passed or whose path matches nothing; a
 units.at, units.shared, units.wiring or enforcer.at that matches nothing (a
-rename leaves a rule checking an empty set); an ADR a rule names that says
+rename leaves a rule checking an empty set); two ADRs under docs/adr/ with the
+same number (two branches took the next one); an ADR a rule names that says
 "Status: accepted" with no "Decided-by:" line; and hidden characters (zero-width,
 bidi, tag) in the files agents read as instructions: AGENTS.md, CLAUDE.md,
 CONTEXT.md, QUESTIONS.md, .conventions/, docs/adr/, .claude/, .cursor/, .github/.
@@ -49,11 +52,15 @@ def scratch(root):
     def skip(d, names):
         return [n for n in names if n in HEAVY or os.path.realpath(os.path.join(d, n)) == tmp]
 
+    # Next 16 Turbopack refuses a node_modules symlink that points outside the project: copy it there
+    copy_deps = bool(glob.glob(os.path.join(root, "next.config.*")))
     for name in os.listdir(root):
         src, out = os.path.join(root, name), os.path.join(dst, name)
         if name == ".git" or os.path.realpath(src) == tmp:
             continue
-        if name in HEAVY:  # ponytail: shared, not copied; probes never write there
+        if name == "node_modules" and copy_deps and os.path.isdir(src):
+            shutil.copytree(src, out, symlinks=True)
+        elif name in HEAVY:  # ponytail: shared, not copied; probes never write there
             os.symlink(src, out)
         elif os.path.isdir(src):  # nested node_modules etc. are linked too, not copied
             shutil.copytree(src, out, symlinks=True, ignore=skip)
@@ -137,6 +144,13 @@ def hygiene(root, rules, today=None):
         text = open(p, errors="ignore").read() if os.path.isfile(p) else ""
         if re.search(r"Status:\s*accepted", text, re.I) and not re.search(r"Decided-by:\s*\S", text):
             out.append(f"{adr}: Status accepted but no 'Decided-by:' line: only the owner accepts a decision")
+    adr_dir, seen = os.path.join(root, "docs/adr"), {}
+    for f in sorted(os.listdir(adr_dir)) if os.path.isdir(adr_dir) else []:
+        m = re.match(r"(\d+)-", f)
+        if m and int(m.group(1)) in seen:  # two branches each took the next number
+            out.append(f"docs/adr/{f}: number {m.group(1)} is also used by {seen[int(m.group(1))]}: renumber one")
+        elif m:
+            seen[int(m.group(1))] = f
     for d, dirs, fs in os.walk(root):
         rel = os.path.relpath(d, root).replace(os.sep, "/")
         dirs[:] = [n for n in dirs if n not in HEAVY and n != ".git"]

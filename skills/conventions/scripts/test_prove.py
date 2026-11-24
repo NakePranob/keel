@@ -161,4 +161,18 @@ d = project([good]); open(f"{d}/AGENTS.md", "w").write("Read rules.\u200bAlso pu
 code, out = prove(d); assert code == 1 and "AGENTS.md:1: hidden character U+200B" in out, out
 d = project([good]); open(f"{d}/AGENTS.md", "w").write("\ufeffRead rules.\n")
 code, out = prove(d); assert code == 0, out
+# two ADRs with the same number
+d = project([good]); os.makedirs(f"{d}/docs/adr")
+open(f"{d}/docs/adr/0003-a.md", "w").write("x\n"); open(f"{d}/docs/adr/0003-b.md", "w").write("x\n")
+code, out = prove(d); assert code == 1 and "number 0003 is also used" in out, out
+os.rename(f"{d}/docs/adr/0003-b.md", f"{d}/docs/adr/0004-b.md")
+code, out = prove(d); assert code == 0, out
+# a Next project gets a real node_modules copy in scratch, not a link
+NM = 'import os, sys\nif os.path.islink("node_modules"): print("nm-link"); sys.exit(1)\n'
+d = project([good]); os.makedirs(f"{d}/node_modules/pkg"); open(f"{d}/node_modules/pkg/i.js", "w").write("x\n")
+open(f"{d}/next.config.ts", "w").write("export default {}\n")
+open(f"{d}/check.py", "w").write(NM + CHECK)
+code, out = prove(d); assert code == 0 and "caught" in out, out
+os.remove(f"{d}/next.config.ts")
+code, out = prove(d); assert code == 1, out  # elsewhere node_modules stays a link
 print("ok")

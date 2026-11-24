@@ -33,13 +33,15 @@ common one. Follow the ADR, not the sibling. If there is no `.conventions/`,
 follow the unit's own existing pattern and say that nothing records it.
 
 If the change needs a decision the conventions do not make (the first soft
-delete, the first public route, a new shared value), stop on that point and
-hand it to conventions ("Deciding one point"): one question to the owner,
-recorded and checked, then continue with the answer. In a project set up
-small this is the normal way decisions get made. If the owner cannot be asked, do not stop the whole change: take the
-narrowest local choice (a plain error inside the unit, no new shared type),
+delete, the first public route, a new shared value), hand that point to
+conventions ("Deciding one point"); in a project set up small this is the
+normal way decisions get made. Stop and ask at once only when a wrong
+guess means tearing work out later (money, deleting data, permissions, a
+schema, a public contract). Otherwise, and whenever the owner cannot be
+asked, keep going with the narrowest local choice (a plain error inside the unit, no new shared type),
 mark it with a comment naming the missing decision, and list it in the
-report for conventions. A rule that points to a file that does not exist
+report for conventions, where the open points are asked together once the
+work is done. A rule that points to a file that does not exist
 (`QUESTIONS.md Q1`) is reported, not guessed around.
 
 ## 2. Find the pattern

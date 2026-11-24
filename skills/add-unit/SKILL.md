@@ -35,14 +35,15 @@ a soft-delete decision) follows the ADR.
 - No `.conventions/` → stop and say so: the project has not decided what a
   unit is. Offer the conventions skill. Do not invent a layout.
 - The request needs something the conventions do not decide (the first unit
-  that takes payments, the first that is public) → stop on that one point
-  and hand it to conventions ("Deciding one point"): one question to the
-  owner, recorded and checked, then continue with the answer. In a project
-  set up small this is normal, not a failure: most decisions are made the
-  first time a unit needs them. Do not decide it in the unit's code. If the owner cannot be asked, do not stop the whole change: take the
-  narrowest local choice (a plain error inside the unit, no new shared type),
+  that takes payments, the first that is public) → hand that point to
+  conventions ("Deciding one point"). In a project set up small this is
+  normal, not a failure. Stop and ask at once only when a wrong guess means
+  tearing work out later (money, deleting data, permissions, a schema, a
+  public contract). Otherwise, and whenever the owner cannot be asked, keep
+  going with the narrowest local choice (a plain error inside the unit, no new shared type),
   mark it with a comment naming the missing decision, and list it in the
-  report for conventions. A rule that points to a file that does not exist
+  report for conventions, where the open points are asked together once the
+  work is done. A rule that points to a file that does not exist
   (`QUESTIONS.md Q1`) is reported, not guessed around.
 
 ## 2. Name it

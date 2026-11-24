@@ -1,7 +1,6 @@
-# <NNNN> Refactor: <short name>
+# Refactor: <short name>
 
-Status: proposed | accepted | done
-Source: <rule id | exception | duplicate | size | dead code | review>, <link or command output>
+Source: <issue link or docs/issues/ file | rule id | exception | duplicate | size | dead code | review>
 
 ## What is wrong
 
