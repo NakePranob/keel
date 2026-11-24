@@ -15,7 +15,8 @@ description: >-
   cart", "let catalog search by name", "is this module getting too big",
   "เพิ่ม endpoint", "เพิ่ม field", "เพิ่มเงื่อนไข", "แก้ให้ค้นหาได้",
   "module นี้ควร refactor ไหม". Not for a brand-new unit (add-unit), for
-  deciding conventions (conventions), or for fixing a bug where behaviour
+  deciding conventions (conventions), for restructuring code without
+  changing what it does (refactor), or for fixing a bug where behaviour
   should stay as specified.
 ---
 
@@ -33,7 +34,9 @@ follow the unit's own existing pattern and say that nothing records it.
 
 If the change needs a decision the conventions do not make (the first soft
 delete, the first public route, a new shared value), stop on that point and
-hand it to conventions. If the owner cannot be asked, do not stop the whole change: take the
+hand it to conventions ("Deciding one point"): one question to the owner,
+recorded and checked, then continue with the answer. In a project set up
+small this is the normal way decisions get made. If the owner cannot be asked, do not stop the whole change: take the
 narrowest local choice (a plain error inside the unit, no new shared type),
 mark it with a comment naming the missing decision, and list it in the
 report for conventions. A rule that points to a file that does not exist
@@ -49,6 +52,12 @@ recording the answer through conventions. If the unit has nothing like the
 change yet (its first validation, its first error), follow the template and
 the ADRs; with neither, it is a missing decision (step 1).
 
+Before writing a helper, component, hook or type, search the shared places
+(`units.shared`) for one that does it and use it. If the same code exists
+only inside another unit, do not copy it: offer the refactor skill to move
+it to shared first; if the owner wants the change now, copy once, mark the
+copy with a comment naming the original, and list it in the report.
+
 ## 3. Change
 
 Make the change in every place the sibling touches: code, migration, tests,
@@ -60,6 +69,7 @@ internals; use the boundary the rules name.
 Say plainly if the unit has outgrown its shape: it now holds real business
 rules in a shape the conventions call "lean", it talks to many other units,
 or one file carries most of it. Recommend the move; do not do it unasked.
+When the owner wants it done, that is the refactor skill.
 
 ## 5. Check
 

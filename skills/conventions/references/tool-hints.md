@@ -42,5 +42,10 @@ when the project already runs it.
 - prove.py's scratch copies go to the system temp folder; to keep them in
   the project set `TMPDIR` to a gitignored folder there (prove skips it).
   Never delete other `prove-*` folders: another session may own them.
+- prove.py links `node_modules` into its scratch copy; Next 16 Turbopack
+  refuses a `node_modules` symlink that points outside the project. Build
+  with `--webpack` in the check when `node_modules` is a link, and say in the
+  ADR that prove runs the webpack build. `tsc` on a fresh clone needs
+  `next typegen` first (route types such as `LayoutProps`).
 - The first `next build` rewrites `tsconfig.json`; run it once during setup
   and commit the result, or every fresh clone shows a diff.

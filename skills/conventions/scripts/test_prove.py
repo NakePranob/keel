@@ -135,7 +135,21 @@ code, out = prove(d); assert code == 0 and "caught" in out, out
 d = project([{**good, "exceptions": [{"path": "src/old/", "reason": "ADR-0007", "expires": "2000-01-01"}]}])
 code, out = prove(d); assert code == 1 and "expired 2000-01-01" in out, out
 d = project([{**good, "exceptions": [{"path": "src/old/", "reason": "ADR-0007", "expires": "2999-01-01"}]}])
+os.makedirs(f"{d}/src/old")
 code, out = prove(d); assert code == 0, out
+# an exception whose code is gone is stale
+os.rmdir(f"{d}/src/old")
+code, out = prove(d); assert code == 1 and "src/old/ matches nothing" in out, out
+# units and enforcer config that match nothing: a rule checking an empty set
+d = project([{**good, "enforcer": {"tool": "x", "at": ".lintrc"}}])
+r = json.load(open(f"{d}/.conventions/rules.json")); r["units"] = {"at": "src/{name}", "shared": ["lib/"]}
+json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
+code, out = prove(d); assert code == 1 and ".lintrc does not exist" in out and "lib/ does not exist" in out, out
+assert "units.at" not in out, out  # src/a matches src/{name}
+open(f"{d}/.lintrc", "w").write("x\n"); os.makedirs(f"{d}/lib")
+code, out = prove(d); assert code == 0, out
+r["units"]["at"] = "services/{name}"; json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
+code, out = prove(d); assert code == 1 and "units.at services/{name} matches no folder" in out, out
 # accepted ADR needs Decided-by
 d = project([{**good, "adr": "docs/adr/0002.md"}]); os.makedirs(f"{d}/docs/adr")
 open(f"{d}/docs/adr/0002.md", "w").write("Status: accepted\n")

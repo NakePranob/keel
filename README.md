@@ -172,9 +172,11 @@ Claude Code; other agents read the same skill files.
 
 | Skill | When |
 |---|---|
-| `conventions` | once per project, or to change a rule |
+| `conventions` | once per project (small: just what the first unit needs), then one point at a time as units need it |
 | `add-unit` | a new feature, module, page, screen or job |
 | `change-unit` | any change to an existing one, however small |
+| `audit` | read the whole repo for drift; each finding becomes an issue (refactor, decision, security or backlog), opened on your yes |
+| `refactor` | fix code that breaks a rule, merge duplicates into shared code, split what grew too big; behaviour stays the same |
 
 You don't need to name the skill. "add a settings screen" picks `add-unit`
 on its own.

@@ -13,7 +13,8 @@ description: >-
   feature looks small enough to write directly ("add a reviews feature so
   customers can rate products"): in a project with `.conventions/`, a new
   area written by hand drifts from the template. Not for changing a unit that exists
-  (change-unit) or for deciding conventions (conventions).
+  (change-unit), restructuring existing code (refactor), or deciding
+  conventions (conventions).
 ---
 
 # Add a unit
@@ -35,7 +36,10 @@ a soft-delete decision) follows the ADR.
   unit is. Offer the conventions skill. Do not invent a layout.
 - The request needs something the conventions do not decide (the first unit
   that takes payments, the first that is public) → stop on that one point
-  and hand it to conventions; continue once it is decided. If the owner cannot be asked, do not stop the whole change: take the
+  and hand it to conventions ("Deciding one point"): one question to the
+  owner, recorded and checked, then continue with the answer. In a project
+  set up small this is normal, not a failure: most decisions are made the
+  first time a unit needs them. Do not decide it in the unit's code. If the owner cannot be asked, do not stop the whole change: take the
   narrowest local choice (a plain error inside the unit, no new shared type),
   mark it with a comment naming the missing decision, and list it in the
   report for conventions. A rule that points to a file that does not exist
@@ -69,7 +73,14 @@ asks for, following the pattern the template shows — do not introduce a
 second way of doing something the template already does. If the template
 and the existing units do the same thing differently (data passed in vs
 kept inside), follow the template and report the contradiction for
-conventions. Add whatever the
+conventions.
+
+Before writing a helper, component, hook or type, search the shared places
+(`units.shared`) for one that does it and use it, or add a variant the way
+the conventions say. If the same code exists only inside another unit, do
+not copy it: say so, and offer the refactor skill to move it to shared
+first. If the owner wants the unit now, copy once, mark the copy with a
+comment naming the original, and list it in the report. Add whatever the
 rules say a unit ships with (migrations, tests, a permission, a route
 registration). Wire it in at `units.wiring`.
 

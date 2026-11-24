@@ -15,7 +15,8 @@ description: >-
   "ล็อกโครงสร้าง", "ทำ lint กัน import ข้าม feature", "พิสูจน์ว่า check จับได้จริง",
   "เปลี่ยน error format", "set up conventions for this repo", "agents keep
   putting files in the wrong place", "re-prove the boundary checks". Not for
-  adding a unit (add-unit) or changing one (change-unit).
+  adding a unit (add-unit), changing one (change-unit), or fixing code that
+  breaks a convention (refactor).
 ---
 
 # Conventions
@@ -36,7 +37,21 @@ check the real thing before relying on it.
 
 - `.conventions/rules.json` exists → the project has decided. Do not
   interview again. A change request goes to "Changing a convention" below; a
-  request to re-prove runs `scripts/prove.py`.
+  request to re-prove runs `scripts/prove.py`; a single open point raised
+  by add-unit, change-unit or audit goes to "Deciding one point".
+- No record yet → ask once: **small** (recommended) or **full**. Small
+  decides only what the first unit cannot be built without: steps 1–2
+  (what a unit is, where it lives, who may use whom, `known-places`,
+  `unit-shape`), the "First unit runs" item, the check command, one
+  template, and what an ADR or the README already decides. Everything else
+  in the packs is not asked now: it is decided the first time a unit needs
+  it ("Deciding one point") or when the audit skill sees the code doing it
+  two ways. On a project that already runs, "First unit runs" only records
+  how it runs today; what is missing (a local backend, ordered migrations)
+  is `open`, not built now. Small also skips the step 4–5 offers (CODEOWNERS,
+  hooks, a CI workflow): list them in the report as next steps. Full runs
+  every step below over every pack. Write the choice in
+  `interview.md`. Small is the default when the owner does not say.
 - `.conventions/interview.md` exists → an earlier session stopped part-way.
   Resume from it; do not re-ask what it records as answered.
 - A monorepo: one `.conventions/` per independently built half (`api/`,
@@ -100,7 +115,12 @@ owner can answer with "yes" or by correcting a line:
   any check exists and say so in `QUESTIONS.md`. A probe that reads a rule more
   strictly than the statement says is kept and listed for the owner too.
 - the names shared code will export (the clock, the error type, the db
-  handle), so a legal probe can import them and compile.
+  handle), so a legal probe can import them and compile. A cross-unit probe
+  imports a file that exists in the tree (or that the probe set adds), so
+  the build fails on the rule, not on a missing file. If a probe still
+  cannot compile under the full check, give that rule its own `check` (the
+  enforcer alone) and a `runs` entry naming where the full check calls it
+  (`references/rules-format.md`); never edit the probe.
 
 A probe adds a file wherever it can. One that replaces an existing file
 (wiring, a shared module) freezes a copy of it, and the copy breaks every
@@ -131,10 +151,11 @@ jobs"); and every business rule the README implies (opening hours, cutoffs,
 no-shows, what a term means) goes to `QUESTIONS.md` for the owner or
 domain-modeling, so it is not decided by whoever writes the first unit.
 
-Decide now whatever the first unit needs in order to run (the "First unit
-runs" item in `common`): a rule deferred to "the first unit" lands on
-add-unit, which may not change conventions. `deferred` is for what no unit
-needs yet.
+In small mode, this step covers only the "First unit runs" item, decisions
+an ADR or the README already makes, and business rules for `QUESTIONS.md`;
+skip the rest of the packs without entries. In both modes, decide now
+whatever the first unit needs in order to run (the "First unit runs" item
+in `common`). `deferred` is for what no unit needs yet.
 
 A README that rules something out ("no dependencies", "no ORM") is the
 owner's decision; what it leaves unclear (dev tools?) is a question, not a
@@ -198,7 +219,12 @@ owner and leave `CONTEXT.md` to domain-modeling. This skill never writes
   `<check command>` must pass, and — the agent only reads what is loaded, and
   skills are chosen by guess — these lines, adapted to the project's words:
   "Add a unit: the `add-unit` skill. Change a unit, even slightly: the
-  `change-unit` skill. Before editing a unit, read `.conventions/rules.json`
+  `change-unit` skill. Restructure code without changing what it does (code
+  a check flags, duplicates, a file too big): the `refactor` skill. A
+  decision the record does not make: stop and ask through the
+  `conventions` skill, never decide it in code. Before
+  writing a helper or component, search the shared places for one. Before
+  editing a unit, read `.conventions/rules.json`
   and the ADRs it names." Name skills plainly so every agent finds them;
   add the Claude Code form (`/keel:add-unit`) beside it only when the project
   uses Claude Code. Point to the ADRs; do not restate them. Claude Code
@@ -219,7 +245,8 @@ owner and leave `CONTEXT.md` to domain-modeling. This skill never writes
   `CODEOWNERS` entry (or the host's equivalent) that puts the owner on
   `.conventions/`, `docs/adr/`, `AGENTS.md`, `CLAUDE.md` and agent config
   (`.claude/`, `.cursor/`), plus branch protection that requires that review;
-  it needs the owner's yes, so list it in the report. The Guidance section
+  it needs the owner's yes, so list it in the report. The `PreToolUse`
+  hook in step 5 holds the same paths while an agent works. The Guidance section
   also says: units are added and changed without touching these paths; a
   change there goes through this skill.
 
@@ -247,11 +274,28 @@ fails instead of hanging CI. Wire it all into the one check command CI
 already runs; if there is none, add one and tell the owner.
 
 CI catches a violation after the agent has finished; the agent learns
-faster when the check runs while it works. When the project uses Claude
-Code and the check is quick (under ~30 s), offer a project hook in
-`.claude/settings.json` that runs it after edits under `units.at`
-(`PostToolUse` on `Edit|Write`), from the current hooks docs. It needs the
-owner's yes; other agents still rely on CI.
+faster when the check runs while it works, and it cannot loosen a rule it
+is not allowed to edit. When the project uses Claude Code, offer project
+hooks in `.claude/settings.json`, written from the current hooks docs:
+
+- **after an edit** (`PostToolUse` on `Edit|Write` under `units.at`): the
+  check, or its quick part, when it runs in under ~30 s. It reports; it
+  cannot undo the edit.
+- **before the agent finishes** (`Stop`): the full check; a failure blocks
+  the stop and hands the output back, so the agent fixes it before saying
+  it is done. Let a second stop through when the hook input says a stop
+  hook is already active, so a check the agent cannot fix does not loop.
+- **before an edit to the record** (`PreToolUse` on `Edit|Write`): refuse
+  edits to `.conventions/`, `docs/adr/`, the enforcers' config files
+  (`enforcer.at`), `AGENTS.md` and `CLAUDE.md`, naming the conventions
+  skill as the way to change them. Agents have been seen switching a lint
+  rule off to get green; CODEOWNERS catches that at review, this catches
+  it as it is typed. While this skill itself is building the record, the
+  owner turns the hook off or runs it in a session without it.
+
+The same command runs in all three and in CI, so the agent never sees a
+rule CI does not hold. Each hook needs the owner's yes; other agents still
+rely on CI.
 
 A check that lists unit names or their tables (tables never deleted from,
 modules that may call out) goes stale with the next unit; derive the list
@@ -267,7 +311,9 @@ are compared with its template's, so changing the template changes the rule.
 
 Templates (`.conventions/templates/<name>/`) are copied from the best real
 unit, and the check builds and tests them like any code, so a template that
-stops compiling fails CI. When no real unit fits — a project with no code, or
+stops compiling fails CI. When every real unit is too big to copy whole,
+copy the smallest one and cut it down to one of each thing it does; record
+`Template from: <unit>, trimmed`. When no real unit fits — a project with no code, or
 a pattern the owner chose that the code does not have yet — the template is
 not written from memory. Get its shape, in this order, from: a skill already
 installed for that stack or pattern (in the project's skill folders or the
@@ -306,7 +352,9 @@ Claude Code).
 
 Before proving, follow the "Run locally" line yourself once: start the
 project, sign in the local way, and call one route of the template's
-sample. Every check can pass on a project nobody can start.
+sample. Every check can pass on a project nobody can start. When it cannot
+be started here (no local backend, services you may not reach), say so in
+the report and leave the "Run locally" gap as an `open` item.
 
 It copies the project to a scratch directory and, for every rule: the clean
 tree passes; each violation file from step 2 makes the check fail naming the
@@ -317,7 +365,8 @@ deleted from, a column every query filters on), a short test over the code or
 schema is the check, and its probe is the offending line. It writes `.conventions/coverage.json`; add
 `prove.py --verify` to CI (copy the script into the project, e.g.
 `.conventions/prove.py`) so dropping or loosening a rule shows up as a diff.
-It also fails on an expired exception, an accepted ADR with no
+It also fails on an expired exception, an exception or `units` path that
+matches nothing (a rename silently empties a rule), an accepted ADR with no
 `Decided-by:`, and hidden characters (zero-width, bidi) in the files agents
 read as instructions: these files steer every agent, and a reviewer cannot
 see such characters in a diff.
@@ -343,6 +392,31 @@ any of these the project has no answer for yet; do not answer them here.
 A new ADR that supersedes the old; update `rules.json` (and its probes),
 the enforcer, the templates and the guidance; run `prove.py`; then list the
 existing units that now break the rule and ask whether to fix them now or
-record them as exceptions. Never edit a rule's probes and its check in the
+record them as exceptions. Fixing them is the refactor skill's job, one spec
+per rule; this skill does not rewrite units. Never edit a rule's probes and its check in the
 same step without the owner seeing the new probes first; if the owner is
 unreachable, a fresh subagent writes the new probes, as in step 2.
+
+## Deciding one point
+
+add-unit, change-unit or audit hit a decision the record does not make (the
+first soft delete, the first money field, two error shapes in the code).
+Decide that one point, not the pack around it:
+
+1. Read the record, the ADRs near the point, and how the code does it today
+   (every place, if more than one way).
+2. Ask the owner one question in the step 3 form: what the code does now,
+   at least two options with what each costs later, your recommendation
+   first. Unreachable → `QUESTIONS.md` and `proposed`, as in step 3.
+3. Record it as step 4 does: a new ADR, a `rules.json` entry, the AGENTS.md
+   line only if agents must read something new.
+4. If a check can see it: the owner (or a fresh subagent, as in step 2)
+   fixes one violating and one legal probe, then build the check (step 5)
+   and run `prove.py --rule <id>`. If not: `proseOnly` with why. Code that
+   already breaks the new rule: list it, and ask whether to fix it now
+   (the refactor skill) or record exceptions.
+5. Update the template if the point is something every unit does.
+
+When the point came from an issue (an audit `decision` issue), the ADR
+links it and the PR that records the rule says `Closes #<n>`. Then hand
+back to the skill that asked; it continues with the decision.

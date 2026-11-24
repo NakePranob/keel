@@ -28,14 +28,16 @@ real input (a hook, a CI step); a "proposed" rule is marked unconfirmed. Results
 .conventions/coverage.json (--rule updates only that rule); --verify fails if a fresh run differs from it.
 
 It also fails, outside coverage.json (these change with time, not with the rules), on:
-an exception whose "expires" date has passed; an ADR a rule names that says
+an exception whose "expires" date has passed or whose path matches nothing; a
+units.at, units.shared, units.wiring or enforcer.at that matches nothing (a
+rename leaves a rule checking an empty set); an ADR a rule names that says
 "Status: accepted" with no "Decided-by:" line; and hidden characters (zero-width,
 bidi, tag) in the files agents read as instructions: AGENTS.md, CLAUDE.md,
 CONTEXT.md, QUESTIONS.md, .conventions/, docs/adr/, .claude/, .cursor/, .github/.
 
   prove.py [--root DIR] [--rule ID] [--verify]
 """
-import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, datetime, glob, json, os, re, shutil, subprocess, sys, tempfile
 
 HEAVY = {"node_modules", "vendor", ".venv", "venv", "target", "build", ".gradle", ".next", "Pods"}
 
@@ -118,6 +120,18 @@ def hygiene(root, rules, today=None):
         for e in r.get("exceptions", []):
             if e.get("expires") and str(e["expires"]) < today:
                 out.append(f"{r['id']}: exception {e.get('path')} expired {e['expires']}: fix the code or renew it in a new ADR")
+            if e.get("path") and not glob.glob(os.path.join(root, e["path"])):
+                out.append(f"{r['id']}: exception {e['path']} matches nothing: the code was fixed or moved; delete the exception")
+        at = (r.get("enforcer") or {}).get("at")
+        if at and not os.path.exists(os.path.join(root, at)):
+            out.append(f"{r['id']}: enforcer config {at} does not exist: the check cannot be reading it")
+    units = rules.get("units") or {}
+    greenfield = any(t.get("sample") for t in rules.get("templates", []))  # no real unit yet: prove copies the sample in scratch
+    if units.get("at") and not greenfield and not glob.glob(os.path.join(root, re.sub(r"\{[^}]*\}", "*", units["at"]))):
+        out.append(f"units.at {units['at']} matches no folder: units were moved or renamed, and rules that read it check nothing")
+    for p in units.get("shared", []) + units.get("wiring", []):
+        if not os.path.exists(os.path.join(root, p)):
+            out.append(f"units: {p} does not exist: moved or renamed, and rules that name it check nothing")
     for adr in sorted({r["adr"] for r in rules.get("rules", []) if r.get("adr")}):
         p = os.path.join(root, adr)
         text = open(p, errors="ignore").read() if os.path.isfile(p) else ""

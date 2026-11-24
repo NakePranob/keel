@@ -63,7 +63,12 @@ the project may add what its own checks read.
 - `exceptions`: existing code the owner chose to keep; each needs a reason
   that points to an ADR, and an `expires` date (`YYYY-MM-DD`) the owner
   picks. prove.py fails once it has passed: fix the code, or renew it in a
-  new ADR. An exception meant to stay forever says so in its ADR and has no
+  new ADR. It also fails when the path (a glob) matches nothing: the code
+  was fixed or moved, and a stale exception would hide the next violation
+  written there. The same holds for `units.at`, `units.shared`,
+  `units.wiring` and `enforcer.at`: after a rename they match nothing and
+  the rules that read them check an empty set (`units.at` is skipped while
+  a template `sample` stands in for the first unit). An exception meant to stay forever says so in its ADR and has no
   `expires`. A rule turned off has `notApplicable`, never a
   silent skip.
 - `notApplicable` means the decision does not apply to this project (no

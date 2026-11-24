@@ -18,7 +18,9 @@
   generated or hand-kept; colour, spacing, type, radius, shadow, z-index,
   motion; what counts as an arbitrary value (raw hex, px, `[...]` class).
 - **Shared components.** Where they live; reuse, add a variant or wrap
-  before writing a new one; when a feature component moves to shared.
+  before writing a new one; when a feature component moves to shared (a
+  second feature needs it); state, data fetching and permission checks stay
+  out of shared components, passed in as props.
 - **UI library.** Which one sits underneath; whether features import it
   directly or only through the shared folder.
 - **Component shape.** File layout (props type, variants, test, story);

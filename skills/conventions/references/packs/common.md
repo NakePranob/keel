@@ -17,7 +17,15 @@ already answer it.
 - **Boundaries.** May one unit use another directly? If not, through what
   (a public file, an interface the consumer declares, events)?
 - **Shared code.** Where shared helpers live, and what may not go there
-  (business rules).
+  (business rules). When code a unit needs already exists in another unit:
+  moved to shared at the second copy or the third; a business rule two units
+  need stays in one unit and the other calls it through its boundary.
+  Agents copy before they search, so a duplication check (jscpd or the
+  ecosystem's equivalent, with a threshold) holds it.
+- **Size and dead code.** Longest file and function a unit may have (a lint
+  rule such as `max-lines`); unused files and exports fail the check (knip,
+  `deadcode`, the compiler's unused warnings as errors). A screen or module
+  that grows past the limit is split along the template, not exempted.
 - **Shared values.** Ids, money (integer minor units? decimal?), time (UTC
   storage, zone for display), text/locale.
 - **Errors.** How an error is represented inside the code and at the edge.
@@ -67,7 +75,9 @@ already answer it.
   agent-written commits carry a trailer (`Co-Authored-By:`, `Assisted-by:`)
   and which human signs off and answers for them. Recorded
   in an ADR, pointed to from a Git section in `AGENTS.md`, held by a
-  commit-msg hook or CI; what no tool sees (PR size) is `proseOnly`.
+  commit-msg hook or CI. PR size is checkable (lines changed against the
+  base, lockfiles and generated code excluded) and a limit is a CI step;
+  what no tool sees (one PR does one thing) is `proseOnly`.
 - **Templates.** Which existing unit is the best to copy from. Template
   shows: every kind of thing a unit does here (each pack lists its own), so
   no unit invents its own way.
