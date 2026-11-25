@@ -67,7 +67,7 @@ already answer it.
   end-to-end) and who runs each; what runs against real dependencies
   (database, network) and what uses fakes.
 - **The check.** The one command CI runs; what blocks a merge.
-- **Naming.** Terms come from `CONTEXT.md` when it exists; file and symbol
+- **Naming.** Terms come from `GLOSSARY.md` (or `CONTEXT.md`) when it exists; file and symbol
   naming rules.
 - **Git.** Commit format (Conventional, emoji, language, ticket id); branch
   naming and base branches; PR title, description and template; merge

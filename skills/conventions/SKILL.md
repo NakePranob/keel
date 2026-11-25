@@ -64,7 +64,7 @@ check the real thing before relying on it.
 ## 1. Read
 
 Read, before asking anything: the request itself; `AGENTS.md`/`CLAUDE.md`;
-`CONTEXT.md` and `docs/adr/` (a domain glossary and decisions may already
+`GLOSSARY.md` or `CONTEXT.md`, and `docs/adr/` (a domain glossary and decisions may already
 exist — from grill-with-docs/domain-modeling or by hand — and what they decide
 is not asked again); README, lint and build config, CI files, the dependency
 manifest, and enough of the code to see how units are actually built. For
@@ -198,8 +198,8 @@ unconfirmed.
 
 When a term is ambiguous ("account" = customer or user?), that is a domain
 question, not a convention: suggest grill-with-docs, or resolve it with the
-owner and leave `CONTEXT.md` to domain-modeling. This skill never writes
-`CONTEXT.md`.
+owner and leave the glossary to domain-modeling. This skill never writes
+`GLOSSARY.md` or `CONTEXT.md`.
 
 ## 4. Record
 

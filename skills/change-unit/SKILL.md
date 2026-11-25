@@ -26,7 +26,7 @@ description: >-
 
 Read `.conventions/rules.json`, every ADR it names that touches the change
 (deletes, time, money, errors, auth, data ownership), `QUESTIONS.md` if
-present, `AGENTS.md`, `CONTEXT.md` if present, and the whole unit being
+present, `AGENTS.md`, `GLOSSARY.md` (or `CONTEXT.md`) if present, and the whole unit being
 changed. A change that looks like a small sibling can still cross an ADR: a
 "cancel" that hard-deletes in a project that decided to keep history is the
 common one. Follow the ADR, not the sibling. If there is no `.conventions/`,

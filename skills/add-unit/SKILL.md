@@ -28,7 +28,7 @@ then make it real.
 Read `.conventions/rules.json` (`units`, `templates`, `check`), then every
 ADR it names that touches what this unit will do (deletes, time, money,
 errors, auth, data it owns), `QUESTIONS.md` if present, `AGENTS.md` and
-`CONTEXT.md` if present. The template shows the shape; the ADRs hold the
+`GLOSSARY.md` (or `CONTEXT.md`) if present. The template shows the shape; the ADRs hold the
 decisions the template cannot show. A request that crosses one ("cancel" vs
 a soft-delete decision) follows the ADR.
 
@@ -48,7 +48,7 @@ a soft-delete decision) follows the ADR.
 
 ## 2. Name it
 
-Use the term from `CONTEXT.md` if one exists; otherwise ask, once, for the
+Use the term from `GLOSSARY.md` (or `CONTEXT.md`) if one exists; otherwise ask, once, for the
 name if the request is ambiguous. Match the singular/plural and casing the
 existing units use.
 

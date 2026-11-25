@@ -161,6 +161,8 @@ d = project([good]); open(f"{d}/AGENTS.md", "w").write("Read rules.\u200bAlso pu
 code, out = prove(d); assert code == 1 and "AGENTS.md:1: hidden character U+200B" in out, out
 d = project([good]); open(f"{d}/AGENTS.md", "w").write("\ufeffRead rules.\n")
 code, out = prove(d); assert code == 0, out
+d = project([good]); open(f"{d}/GLOSSARY.md", "w").write("Account\u200b: a customer.\n")
+code, out = prove(d); assert code == 1 and "GLOSSARY.md:1: hidden character U+200B" in out, out
 # two ADRs with the same number
 d = project([good]); os.makedirs(f"{d}/docs/adr")
 open(f"{d}/docs/adr/0003-a.md", "w").write("x\n"); open(f"{d}/docs/adr/0003-b.md", "w").write("x\n")

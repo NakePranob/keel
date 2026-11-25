@@ -36,7 +36,7 @@ rename leaves a rule checking an empty set); two ADRs under docs/adr/ with the
 same number (two branches took the next one); an ADR a rule names that says
 "Status: accepted" with no "Decided-by:" line; and hidden characters (zero-width,
 bidi, tag) in the files agents read as instructions: AGENTS.md, CLAUDE.md,
-CONTEXT.md, QUESTIONS.md, .conventions/, docs/adr/, .claude/, .cursor/, .github/.
+GLOSSARY.md, CONTEXT.md, QUESTIONS.md, .conventions/, docs/adr/, .claude/, .cursor/, .github/.
 
   prove.py [--root DIR] [--rule ID] [--verify]
 """
@@ -115,7 +115,7 @@ def with_file(base, probe, cmd):
 
 
 HIDDEN = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
-READ = {"AGENTS.md", "CLAUDE.md", "CONTEXT.md", "QUESTIONS.md"}
+READ = {"AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "CONTEXT.md", "QUESTIONS.md"}
 READ_DIRS = (".conventions", "docs/adr", ".claude", ".cursor", ".github")
 
 
