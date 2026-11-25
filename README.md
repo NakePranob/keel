@@ -22,10 +22,12 @@ the way it happened to see last.
 
 ## What keel does
 
-You agree on how the project is built once. keel writes that down inside
-your repo and turns each rule into a check that runs in CI. After that, the
-agent copies a template for new features and stays within the rules, and CI
-fails when anyone breaks one.
+You agree on how the project is built, starting small. keel writes each
+decision down inside your repo and turns it into a check that runs in CI.
+After that, the agent copies a template for new features and stays within
+the rules, and CI fails when anyone breaks one. Decisions nobody has made
+yet are asked the first time a feature needs them, and an audit finds where
+the code has started doing one thing two ways.
 
 keel calls a feature a *unit*: whatever your project repeats, such as an API
 module, a web route, a mobile screen or a background job.
@@ -35,9 +37,10 @@ you: set up conventions for this repo
 ```
 
 The agent reads your code, confirms the structure with you in one message,
-and asks about the decisions the code doesn't settle. Each question
-says what the code does today and gives options with their trade-offs and
-a recommendation:
+and by default starts **small**: what a unit is, where it lives, who may use
+whom, the check command and one template. (Ask for **full** and it goes
+through every topic up front.) Each question says what the code does today
+and gives options with their trade-offs and a recommendation:
 
 ```text
 Q4. How do features talk to each other?
@@ -74,7 +77,34 @@ you: customers can cancel an order unless it has shipped
 The agent first reads the decision that orders keep history. So cancel sets
 `status = cancelled` and doesn't delete the row, and a shipped order is
 refused. If a change needs something the project hasn't decided yet, the
-agent asks you instead of guessing.
+agent asks you instead of guessing: at once when a wrong guess is costly
+(money, deleting data, permissions, a schema), otherwise together at the end
+of the task. Each answer becomes an ADR and a proven check, so the rules grow
+from what the code actually needs.
+
+## When the code drifts
+
+```text
+you: audit this repo
+```
+
+The agent reads the whole repo without changing it: your check, the files
+that change most in git history, duplicates and dead code, and topics the
+code handles two ways. Each finding becomes tracked work, opened as an issue
+on your yes (or a file in `docs/issues/` without `gh`):
+
+```text
+security  admin role decided four ways, one of them from localStorage
+refactor  12 helpers copied in main and gallery; lib/portfolio.ts exists
+decision  pages call Supabase directly in 5 places, through lib/ elsewhere
+backlog   3 unused components, planning notes committed in app/
+```
+
+A `refactor` issue goes to the refactor skill: it writes a spec in the same
+PR, pins today's behaviour with tests (and sees each one fail once), then
+changes the code in small steps that each pass the check. A `decision`
+issue becomes one question, one ADR and one check. Security issues go to
+you or a security review; keel does not fix them.
 
 ## Quickstart
 
@@ -133,21 +163,26 @@ in review.
 - **Early.** Version 0.1. The skills change as runs turn up gaps. Issues
   and reports from other stacks are welcome.
 - **What it writes.** Only files in your repo: the ones listed above, the
-  checks, and a one-line `CLAUDE.md` (`@AGENTS.md`) if you have none. Any
-  change to CI or Git hooks is listed in its report for your yes.
+  checks, refactor specs (`docs/refactor/`), audit reports (`docs/audit/`),
+  and a one-line `CLAUDE.md` (`@AGENTS.md`) if you have none. Any change to
+  CI, Git hooks or agent hooks, and every issue it would open, waits for
+  your yes.
 - **Any stack.** keel knows no language or framework. Checks use the tools
   your project already runs (its linter, its tests, its compiler), and add a
   new tool only when those can't catch the rule. Tested on TypeScript
-  projects: a Node API, Next.js, and a Nuxt + NestJS monorepo.
+  projects: a Node API, Next.js, a Nuxt + NestJS monorepo, and an existing
+  Next.js + Supabase app.
 - **No lock-in.** Everything lives in your repo as ADRs, JSON, templates and
   checks. Remove keel and CI still enforces the rules.
 - **Existing code is safe.** Code that breaks a new rule can be recorded as
-  an exception. Nothing gets rewritten unless you say so.
+  an exception, with an expiry date. Nothing gets rewritten unless you say
+  so; when you do, the refactor skill changes it without changing behaviour.
 - **Busy owner?** The agent goes ahead with its recommendations, marks each
   one `proposed`, and lists the questions in `QUESTIONS.md` for later.
-- **Time.** The first session asks around 20 questions and took 30–50
-  minutes in our runs. Adding or changing a feature takes as long as it
-  normally does.
+- **Time.** Full mode asks around 20 questions and took 30–50 minutes in
+  our runs. Small mode on an existing Next.js + Supabase app recorded three
+  structure rules and left 8 questions for the owner. Adding or changing a
+  feature takes as long as it normally does.
 - **Out of scope:** business rules, visual design, deploy, infrastructure,
   monitoring. keel names what's missing and leaves the decisions to you.
 
