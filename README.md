@@ -10,37 +10,50 @@ the way it happened to see last.
   <br><sub>The code, check and prove results come from a real run on a sample shop.</sub>
 </p>
 
+> **Early: version 0.1.** Tested by its authors on a handful of TypeScript
+> projects. Expect gaps; reports from other stacks are welcome.
+
 ## Sound familiar?
 
 - You ask for a new feature and the agent writes it differently from the
   last one: another folder layout, another error format, another way to
   talk to the database.
 - It imports another module's internals because nothing said not to.
+- The same helper ends up written three times in three places.
 - "Cancel an order" deletes the row, though the team agreed to keep history.
 - The rules exist in your head, or in a doc the agent skimmed.
 - There is a lint rule for it, but nobody has ever seen that rule fail.
 
-## What keel does
-
-You agree on how the project is built, starting small. keel writes each
-decision down inside your repo and turns it into a check that runs in CI.
-After that, the agent copies a template for new features and stays within
-the rules, and CI fails when anyone breaks one. Decisions nobody has made
-yet are asked the first time a feature needs them, and an audit finds where
-the code has started doing one thing two ways.
+## How it works
 
 keel calls a feature a *unit*: whatever your project repeats, such as an API
 module, a web route, a mobile screen or a background job.
 
-```text
-you: set up conventions for this repo
-```
+1. **Agree a small core.** What a unit is, where it lives, who may use whom,
+   one template and one check command. Each decision is written down in
+   your repo and turned into a check that runs in CI.
+2. **Build from it.** New units are copied from the template; changes follow
+   how the unit already works. CI fails when anyone breaks a rule.
+3. **Decide the rest when it comes up.** The first time a unit needs
+   something nobody has decided (deleting data, money, a new error shape),
+   the agent asks you instead of guessing, and the answer becomes a rule
+   with a check.
+4. **Catch drift.** An audit finds where the code has started doing one
+   thing two ways and turns each finding into an issue to fix or decide.
 
-The agent reads your code, confirms the structure with you in one message,
-and by default starts **small**: what a unit is, where it lives, who may use
-whom, the check command and one template. (Ask for **full** and it goes
-through every topic up front.) Each question says what the code does today
-and gives options with their trade-offs and a recommendation:
+| Skill | When |
+|---|---|
+| `conventions` | once to set up the core, then one decision at a time |
+| `add-unit` | a new feature, module, page, screen or job |
+| `change-unit` | any change to an existing one, however small |
+| `audit` | to find where the code has drifted |
+| `refactor` | to fix code that breaks a rule, merge duplicates, split what grew too big, without changing behaviour |
+
+You don't need to name the skill. "add a settings screen" picks `add-unit`
+on its own.
+
+Every question keel asks says what the code does today and gives options
+with their costs and a recommendation:
 
 ```text
 Q4. How do features talk to each other?
@@ -49,77 +62,6 @@ Q4. How do features talk to each other?
     b) Anything goes. Costs: every feature can break every other.
     Recommended: a), and the existing cart import becomes the first fix.
 ```
-
-When it's done, your repo has:
-
-```text
-docs/adr/            one short decision record per choice
-.conventions/
-  rules.json         every rule, the decision behind it, what checks it
-  templates/         the feature everyone copies, built and tested in CI
-QUESTIONS.md         what still waits for your answer
-AGENTS.md            what any agent must read before touching code
-```
-
-From then on:
-
-```text
-you: add a wishlist
-```
-
-The agent copies the template, renames it, fills it in, and runs your
-check. It doesn't write the feature from memory.
-
-```text
-you: customers can cancel an order unless it has shipped
-```
-
-The agent first reads the decision that orders keep history. So cancel sets
-`status = cancelled` and doesn't delete the row, and a shipped order is
-refused. If a change needs something the project hasn't decided yet, the
-agent asks you instead of guessing: at once when a wrong guess is costly
-(money, deleting data, permissions, a schema), otherwise together at the end
-of the task. Each answer becomes an ADR and a proven check, so the rules grow
-from what the code actually needs.
-
-## When the code drifts
-
-```text
-you: audit this repo
-```
-
-The agent reads the whole repo without changing it: your check, the files
-that change most in git history, duplicates and dead code, and topics the
-code handles two ways. Each finding becomes tracked work, opened as an issue
-on your yes (or a file in `docs/issues/` without `gh`):
-
-```text
-security  admin role decided four ways, one of them from localStorage
-refactor  12 helpers copied in main and gallery; lib/portfolio.ts exists
-decision  pages call Supabase directly in 5 places, through lib/ elsewhere
-backlog   3 unused components, planning notes committed in app/
-```
-
-A `refactor` issue goes to the refactor skill: it writes a spec in the same
-PR, pins today's behaviour with tests (and sees each one fail once), then
-changes the code in small steps that each pass the check. A `decision`
-issue becomes one question, one ADR and one check. Security issues go to
-you or a security review; keel does not fix them.
-
-## Quickstart
-
-```bash
-claude plugin marketplace add NakePranob/keel
-claude plugin install keel@keel
-```
-
-Then, in your project:
-
-```text
-you: set up conventions for this repo
-```
-
-Other agents and details: [Install](#install).
 
 ## Every check is proven
 
@@ -143,7 +85,69 @@ The check gets fixed, not the probe. Once the boundary check resolves the
 path instead of matching the string, the same run catches it.
 
 Put `prove.py --verify` in CI, and any change that loosens a rule shows up
-in review.
+in review. It also fails on exceptions past their expiry date, rules that
+point at folders that no longer exist, and accepted decisions nobody signed.
+
+## Who it's for
+
+**A good fit:**
+- projects where no framework settles the structure for you (Next.js with
+  Supabase, Express, Go services, a monorepo of your own design);
+- teams where agents, or people new to the code, write much of it;
+- codebases that already show the same thing done two ways.
+
+**Probably not worth it:**
+- a throwaway prototype or a weekend script;
+- a project whose framework already decides layout and boundaries (Rails,
+  an Nx workspace with generators) and whose team follows it;
+- teams that will not answer questions about how the code should be built:
+  keel records decisions, it does not make them for you.
+
+## Quickstart
+
+```bash
+claude plugin marketplace add NakePranob/keel
+claude plugin install keel@keel
+```
+
+Then, in your project:
+
+```text
+you: set up conventions for this repo
+```
+
+**What the first session does.** The agent reads your code, states the
+structure in one message for you to confirm or correct, then asks only what
+the first unit cannot be built without. Ask for **full** instead and it goes
+through every topic (errors, money, time, auth, testing, Git and more) up
+front: around 20 questions and 30–50 minutes in our runs. Small mode has not
+been timed with a real owner yet; on an existing Next.js + Supabase app it
+recorded three structure rules and left 8 questions.
+
+**What lands in your repo:**
+
+```text
+docs/adr/            one short decision record per choice
+.conventions/
+  rules.json         every rule, the decision behind it, what checks it
+  templates/         the unit everyone copies, built and tested in CI
+QUESTIONS.md         what still waits for your answer
+AGENTS.md            what any agent must read before touching code
+```
+
+Later, `docs/refactor/` (one spec per refactor, in its PR) and
+`docs/audit/` (audit summaries). A one-line `CLAUDE.md` (`@AGENTS.md`) is
+added if you have none.
+
+**When keel asks you.** At once when a wrong guess would mean tearing work
+out later: money, deleting data, permissions, a database schema, a public
+contract. Everything else is asked together at the end of the task. Busy?
+The agent goes ahead with its recommendations, marks each one `proposed`,
+and lists the questions in `QUESTIONS.md`.
+
+**What always waits for your yes:** changes to CI, Git hooks or agent
+hooks, opening an issue on your host, and rewriting existing code. Code that
+breaks a new rule can stay as an exception with an expiry date.
 
 ## Why not just AGENTS.md, or a lint rule?
 
@@ -157,34 +161,21 @@ in review.
 - **A template generator** gives you the first copy. keel keeps the template
   building in CI, and the agent reads the decisions the template can't show
   before changing a unit.
+- **An AI reviewer on every PR** catches problems after they are written,
+  every time. keel decides once and lets a deterministic check hold it.
 
-## Good to know
+## Status
 
-- **Early.** Version 0.1. The skills change as runs turn up gaps. Issues
-  and reports from other stacks are welcome.
-- **What it writes.** Only files in your repo: the ones listed above, the
-  checks, refactor specs (`docs/refactor/`), audit reports (`docs/audit/`),
-  and a one-line `CLAUDE.md` (`@AGENTS.md`) if you have none. Any change to
-  CI, Git hooks or agent hooks, and every issue it would open, waits for
-  your yes.
-- **Any stack.** keel knows no language or framework. Checks use the tools
-  your project already runs (its linter, its tests, its compiler), and add a
-  new tool only when those can't catch the rule. Tested on TypeScript
-  projects: a Node API, Next.js, a Nuxt + NestJS monorepo, and an existing
-  Next.js + Supabase app.
+- **Tested on:** TypeScript projects, all run by the authors: a Node API,
+  Next.js, a Nuxt + NestJS monorepo, and an existing Next.js + Supabase app.
+- **Not yet tested:** other languages (the skills are written for any stack
+  and use the tools your project already runs), small mode with a real
+  owner, the audit-to-issue flow on a live repository.
 - **No lock-in.** Everything lives in your repo as ADRs, JSON, templates and
   checks. Remove keel and CI still enforces the rules.
-- **Existing code is safe.** Code that breaks a new rule can be recorded as
-  an exception, with an expiry date. Nothing gets rewritten unless you say
-  so; when you do, the refactor skill changes it without changing behaviour.
-- **Busy owner?** The agent goes ahead with its recommendations, marks each
-  one `proposed`, and lists the questions in `QUESTIONS.md` for later.
-- **Time.** Full mode asks around 20 questions and took 30–50 minutes in
-  our runs. Small mode on an existing Next.js + Supabase app recorded three
-  structure rules and left 8 questions for the owner. Adding or changing a
-  feature takes as long as it normally does.
 - **Out of scope:** business rules, visual design, deploy, infrastructure,
-  monitoring. keel names what's missing and leaves the decisions to you.
+  monitoring, and fixing security issues the audit finds. keel names what's
+  missing and leaves those to you.
 
 ## Install
 
@@ -202,19 +193,9 @@ Codex, Gemini CLI, GitHub Copilot, Cursor, or any agent that reads
 npx skills add NakePranob/keel
 ```
 
-The agent needs a shell and `python3`. keel is developed and tested on
-Claude Code; other agents read the same skill files.
-
-| Skill | When |
-|---|---|
-| `conventions` | once per project (small: just what the first unit needs), then one point at a time as units need it |
-| `add-unit` | a new feature, module, page, screen or job |
-| `change-unit` | any change to an existing one, however small |
-| `audit` | read the whole repo for drift; each finding becomes an issue (refactor, decision, security or backlog), opened on your yes |
-| `refactor` | fix code that breaks a rule, merge duplicates into shared code, split what grew too big; behaviour stays the same |
-
-You don't need to name the skill. "add a settings screen" picks `add-unit`
-on its own.
+The agent needs a shell and `python3`; the audit opens issues with `gh` when
+it is available. keel is developed and tested on Claude Code; other agents
+read the same skill files.
 
 ## Develop
 
