@@ -2,6 +2,8 @@
   <img src="assets/banner.svg" alt="keel: your coding agent builds every feature the way your project decided" width="100%">
 </p>
 
+English · [ภาษาไทย](README.th.md)
+
 Your coding agent builds every feature the way your project decided, not
 the way it happened to see last.
 
