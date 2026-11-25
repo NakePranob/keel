@@ -168,22 +168,55 @@ issue บน host ของคุณ และการเขียนโค้�
 
 ## ติดตั้ง
 
-Claude Code:
+**Claude Code** (ติดตั้งเป็น plugin):
 
 ```bash
 claude plugin marketplace add NakePranob/keel
 claude plugin install keel@keel
 ```
 
-Codex, Gemini CLI, GitHub Copilot, Cursor หรือ agent ใดก็ตามที่อ่าน
-[Agent Skills](https://agentskills.io):
+**agent ค่ายอื่น** อ่านโฟลเดอร์ [Agent Skills](https://agentskills.io)
+ชุดเดียวกัน ทางที่เร็วที่สุด:
 
 ```bash
 npx skills add NakePranob/keel
 ```
 
+หรือ copy skill เอง เริ่มจาก clone มาไว้ครั้งเดียว:
+
+```bash
+git clone https://github.com/NakePranob/keel ~/keel
+```
+
+แล้ว copy ไปไว้ในโฟลเดอร์ที่ agent ของคุณอ่าน (สั่งที่ root ของโปรเจกต์):
+
+| Agent | เฉพาะโปรเจกต์นี้ | ทุกโปรเจกต์ |
+|---|---|---|
+| Codex | `.agents/skills/` | `~/.agents/skills/` |
+| Gemini CLI | `.gemini/skills/` | `~/.gemini/skills/` |
+| Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` |
+| Cursor | `.cursor/skills/` | `~/.cursor/skills/` |
+| GitHub Copilot | `.github/skills/` | `~/.copilot/skills/` |
+
+ตัวอย่าง Codex เฉพาะโปรเจกต์นี้:
+
+```bash
+mkdir -p .agents/skills && cp -R ~/keel/skills/* .agents/skills/
+```
+
+Gemini CLI ใช้ link แทน copy ได้ พอ `git pull` ใน `~/keel` ก็อัปเดตตาม:
+
+```bash
+gemini skills link ~/keel
+```
+
+path พวกนี้เปลี่ยนได้ตามเวอร์ชันของแต่ละค่าย ถ้า skill ไม่ขึ้นให้เช็ก docs เรื่อง
+skills ของ agent นั้น ใน Gemini CLI สั่ง `/skills list` เพื่อดูว่าเจออะไรบ้าง
+
 agent ต้องมี shell และ `python3` ส่วน audit จะเปิด issue ด้วย `gh` ถ้ามี keel
-พัฒนาและทดสอบบน Claude Code ส่วน agent อื่นอ่านไฟล์ skill ชุดเดียวกัน
+พัฒนาและทดสอบบน Claude Code บน agent อื่น skill ทำงานเหมือนกัน ยกเว้น hook ของ
+Claude Code ที่ `conventions` ติดตั้งให้ ซึ่งจะไม่มีผล แต่ check ใน lint และ CI
+ยังกันได้ครบ
 
 ## พัฒนา
 

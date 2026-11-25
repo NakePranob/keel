@@ -181,23 +181,55 @@ breaks a new rule can stay as an exception with an expiry date.
 
 ## Install
 
-Claude Code:
+**Claude Code** (installs as a plugin):
 
 ```bash
 claude plugin marketplace add NakePranob/keel
 claude plugin install keel@keel
 ```
 
-Codex, Gemini CLI, GitHub Copilot, Cursor, or any agent that reads
-[Agent Skills](https://agentskills.io):
+**Any other agent** reads the same [Agent Skills](https://agentskills.io)
+folders. The quickest way:
 
 ```bash
 npx skills add NakePranob/keel
 ```
 
+Or copy the skills yourself. Get them once:
+
+```bash
+git clone https://github.com/NakePranob/keel ~/keel
+```
+
+Then, from your project's root, copy them where your agent looks:
+
+| Agent | This project | Every project |
+|---|---|---|
+| Codex | `.agents/skills/` | `~/.agents/skills/` |
+| Gemini CLI | `.gemini/skills/` | `~/.gemini/skills/` |
+| Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` |
+| Cursor | `.cursor/skills/` | `~/.cursor/skills/` |
+| GitHub Copilot | `.github/skills/` | `~/.copilot/skills/` |
+
+For example, Codex in this project:
+
+```bash
+mkdir -p .agents/skills && cp -R ~/keel/skills/* .agents/skills/
+```
+
+Gemini CLI can link instead of copy, so `git pull` in `~/keel` updates it:
+
+```bash
+gemini skills link ~/keel
+```
+
+These paths change between releases; if a skill does not show up, check your
+agent's skills docs. In Gemini CLI, run `/skills list` to see what it found.
+
 The agent needs a shell and `python3`; the audit opens issues with `gh` when
-it is available. keel is developed and tested on Claude Code; other agents
-read the same skill files.
+it is available. keel is developed and tested on Claude Code. On other agents
+the skills work the same, except the Claude Code hooks that `conventions` can
+install: they do nothing there, while the lint and CI checks still hold.
 
 ## Develop
 
