@@ -237,6 +237,7 @@ install: they do nothing there, while the lint and CI checks still hold.
 claude --plugin-dir .                       # try it in one session
 claude plugin validate . --strict
 python3 skills/conventions/scripts/test_prove.py
+python3 skills/audit/scripts/test_scan.py
 ```
 
 ## License

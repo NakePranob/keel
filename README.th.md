@@ -224,6 +224,7 @@ Claude Code ที่ `conventions` ติดตั้งให้ ซึ่ง�
 claude --plugin-dir .                       # ลองใช้ใน session เดียว
 claude plugin validate . --strict
 python3 skills/conventions/scripts/test_prove.py
+python3 skills/audit/scripts/test_scan.py
 ```
 
 ## License
