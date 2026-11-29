@@ -72,8 +72,12 @@ loops whose quoting breaks between shells.
   read those files first. Two files in different units that change in the
   same commits again and again point to a missing boundary or a copy.
 - **Duplicates and dead code**: the project's detector if it has one
-  (jscpd, knip, the compiler's unused warnings); otherwise compare the
-  hotspot files by eye and search for repeated names and shapes.
+  (jscpd, knip, the compiler's unused warnings); otherwise
+  `python3 <skill-dir>/scripts/scan.py --root . --rev <sha> unused`
+  (standard library only: files and exports nothing imports, for JS/TS),
+  then compare the hotspot files by eye and search for repeated names and
+  shapes. What scan.py prints is a candidate: open each file before calling
+  it dead.
 - **Two ways**: for each topic no rule covers (errors, validation, data
   access, auth checks, shared components, dates, money, state; with no
   record, all of them, in that order), search how units do it. More than one way across units is a
@@ -83,8 +87,9 @@ loops whose quoting breaks between shells.
   - a primitive the project already has, bypassed: an installed icon
     library next to inline `<svg>`, a shared `Button`/`Field` next to
     hand-styled ones (count both sides);
-  - the same class string (classes sorted) in two or more files, and style
-    constants of one name (`inputClass`) that differ between files;
+  - the same class string (classes sorted) in two or more files
+    (`scan.py … classes`), and style constants of one name (`inputClass`)
+    that differ between files;
   - overlays built by hand (`fixed inset-0`) and whether they set
     `role="dialog"`, `aria-modal` and close on Escape;
   - the same hook-shaped sequence in many components (load the session,
