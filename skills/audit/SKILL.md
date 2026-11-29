@@ -53,7 +53,8 @@ loops whose quoting breaks between shells.
 - **Host preflight** (before any draft; reads only): `gh repo view --json
   visibility,viewerPermission,isSecurityPolicyEnabled,hasIssuesEnabled` and
   `gh api repos/<o>/<r>/private-vulnerability-reporting` (checked 2026-11).
-  A non-200 is "unknown", not "off". The answers decide where security
+  A non-200 is "unknown", not "off"; a repo whose visibility cannot be read
+  (no network, no `gh`) counts as public. The answers decide where security
   findings go and whether labels will stick (step 4).
 - **The check and prove**: `<check>` and `prove.py --root .` if present.
   Their failures are findings as they stand.
