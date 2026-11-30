@@ -169,6 +169,13 @@ open(f"{d}/docs/adr/0003-a.md", "w").write("x\n"); open(f"{d}/docs/adr/0003-b.md
 code, out = prove(d); assert code == 1 and "number 0003 is also used" in out, out
 os.rename(f"{d}/docs/adr/0003-b.md", f"{d}/docs/adr/0004-b.md")
 code, out = prove(d); assert code == 0, out
+# a half proved with --root web reads the ADR log its rules name (../docs/adr)
+top = tempfile.mkdtemp(); d = f"{top}/web"; os.rename(project([{**good, "adr": "../docs/adr/0010-x.md"}]), d)
+os.makedirs(f"{top}/docs/adr"); open(f"{top}/docs/adr/0010-x.md", "w").write("Status: accepted\nDecided-by: owner, 2026-11-30\n")
+open(f"{top}/docs/adr/0011-a.md", "w").write("x\n"); open(f"{top}/docs/adr/0011-b.md", "w").write("x\u200b\n")
+code, out = prove(d); assert code == 1 and "../docs/adr/0011-b.md: number 0011 is also used" in out and "../docs/adr/0011-b.md:1: hidden character U+200B" in out, out
+os.rename(f"{top}/docs/adr/0011-b.md", f"{top}/docs/adr/0012-b.md"); open(f"{top}/docs/adr/0012-b.md", "w").write("x\n")
+code, out = prove(d); assert code == 0, out
 # a Next project gets a real node_modules copy in scratch, not a link
 NM = 'import os, sys\nif os.path.islink("node_modules"): print("nm-link"); sys.exit(1)\n'
 d = project([good]); os.makedirs(f"{d}/node_modules/pkg"); open(f"{d}/node_modules/pkg/i.js", "w").write("x\n")

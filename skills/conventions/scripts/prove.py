@@ -32,8 +32,9 @@ real input (a hook, a CI step); a "proposed" rule is marked unconfirmed. Results
 It also fails, outside coverage.json (these change with time, not with the rules), on:
 an exception whose "expires" date has passed or whose path matches nothing; a
 units.at, units.shared, units.wiring or enforcer.at that matches nothing (a
-rename leaves a rule checking an empty set); two ADRs under docs/adr/ with the
-same number (two branches took the next one); an ADR a rule names that says
+rename leaves a rule checking an empty set); two ADRs in the log a half's rules
+name (docs/adr/ or ../docs/adr/) with the same number (two branches took the
+next one); an ADR a rule names that says
 "Status: accepted" with no "Decided-by:" line; and hidden characters (zero-width,
 bidi, tag) in the files agents read as instructions: AGENTS.md, CLAUDE.md,
 GLOSSARY.md, CONTEXT.md, QUESTIONS.md, .conventions/, docs/adr/, .claude/, .cursor/, .github/.
@@ -144,13 +145,22 @@ def hygiene(root, rules, today=None):
         text = open(p, errors="ignore").read() if os.path.isfile(p) else ""
         if re.search(r"Status:\s*accepted", text, re.I) and not re.search(r"Decided-by:\s*\S", text):
             out.append(f"{adr}: Status accepted but no 'Decided-by:' line: only the owner accepts a decision")
-    adr_dir, seen = os.path.join(root, "docs/adr"), {}
-    for f in sorted(os.listdir(adr_dir)) if os.path.isdir(adr_dir) else []:
-        m = re.match(r"(\d+)-", f)
-        if m and int(m.group(1)) in seen:  # two branches each took the next number
-            out.append(f"docs/adr/{f}: number {m.group(1)} is also used by {seen[int(m.group(1))]}: renumber one")
-        elif m:
-            seen[int(m.group(1))] = f
+    # A half's rules name the repo's ADR log as ../docs/adr/…: read the log they name, not only root's own.
+    adr_dirs = {os.path.normpath(os.path.join(root, "docs/adr"))} | {
+        os.path.normpath(os.path.join(root, os.path.dirname(r["adr"]))) for r in rules.get("rules", []) if r.get("adr")}
+    for adr_dir in sorted(x for x in adr_dirs if os.path.isdir(x)):
+        seen, shown = {}, os.path.relpath(adr_dir, root).replace(os.sep, "/")
+        for f in sorted(os.listdir(adr_dir)):
+            m = re.match(r"(\d+)-", f)
+            if m and int(m.group(1)) in seen:  # two branches each took the next number
+                out.append(f"{shown}/{f}: number {m.group(1)} is also used by {seen[int(m.group(1))]}: renumber one")
+            elif m:
+                seen[int(m.group(1))] = f
+            if f.endswith(".md") and not os.path.realpath(adr_dir).startswith(os.path.realpath(root) + os.sep):
+                text = open(os.path.join(adr_dir, f), encoding="utf-8", errors="ignore").read()
+                h = HIDDEN.search(text, 1 if text.startswith("\ufeff") else 0)  # the walk below covers the log inside root
+                if h:
+                    out.append(f"{shown}/{f}:{text.count(chr(10), 0, h.start()) + 1}: hidden character U+{ord(h.group()):04X}; agents read it, people do not see it")
     for d, dirs, fs in os.walk(root):
         rel = os.path.relpath(d, root).replace(os.sep, "/")
         dirs[:] = [n for n in dirs if n not in HEAVY and n != ".git"]
