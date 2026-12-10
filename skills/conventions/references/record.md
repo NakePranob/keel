@@ -56,6 +56,35 @@ generator wrote may make claims; keep only what is true. Claude Code reads
 `CLAUDE.md`, not `AGENTS.md`: if there is no `CLAUDE.md`, create one holding
 `@AGENTS.md` and say so in the report.
 
+## `AGENTS.md` — Flows
+
+Skills are picked by guess, one at a time; nothing makes an agent finish the
+sequence. Add a "Flows" block under the guidance so the sequence and its
+branches are in the file the agent always loads, adapted to the project:
+
+```text
+Flows. Copy the matching flow into your task list before starting; keep a
+skipped step in the list with the reason. Open each skill's SKILL.md when
+its step starts; do not act on this summary of it.
+
+Feature: build-unit → check → verify → review.
+  Spans more than one session, or the owner asks for a plan: spec first.
+  Needs a decision the record does not make: conventions (one point) first.
+Small change (one function, field or rule, no new decision):
+  build-unit → check. verify only when a user can see it.
+Bug: build-unit (bug path: failing reproduction first) → check → verify.
+  The same mistake before (a revert, an earlier fix): correct instead.
+Drift or a check that flags old code: audit → refactor or conventions.
+Starting or handing off a session: brief.
+```
+
+Branch on a fact the agent can check (sessions, a decision in the record, a
+revert in history), not on how big the work feels. When the project has
+another workflow skill set installed that covers a step (a grilling, spec or
+review skill), name the one that owns each step here, as `sources.md` does
+for stack knowledge; whatever owns a step, its result lands in this record
+(ADRs, `rules.json`, spec paths), and where they disagree the record wins.
+
 ## Read first
 
 In the same section, list every place that holds a decision an agent must

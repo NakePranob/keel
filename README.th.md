@@ -273,6 +273,9 @@ Claude Code ที่ `conventions` ติดตั้งให้ ซึ่ง�
   skill." และ "Change a unit, even slightly: the change-unit skill." ด้วย "Add a
   unit, change one even slightly, or fix a bug in one: the build-unit skill."
   (`/keel:build-unit` ใน Claude Code)
+- เพิ่มบล็อก "Flows" จาก `skills/conventions/references/record.md` ลงใน
+  `AGENTS.md` (หรือให้ `conventions` ทำให้) บอกลำดับ skill และทางแยกสำหรับงานเล็ก
+  บั๊ก และงานที่ยาวหลาย session
 - ไม่ต้องแก้อะไรใน `.conventions/`
 - `conventions` จะหาแหล่งความรู้ของ stack ก่อน (skill ที่ติดตั้งไว้ หรือ docs ทางการ)
   แล้วค่อยถามว่าจะแบ่งโค้ดยังไง และใส่ skill ที่ใช้อ้างอิงไว้ใน "Read first" ของ

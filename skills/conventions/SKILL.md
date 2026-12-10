@@ -109,7 +109,7 @@ running project that item only records how it runs today — what is missing is
 domain-modeling. This skill never writes `GLOSSARY.md` or `CONTEXT.md`.
 
 **4. Record.** An ADR, its `rules.json` entry, and the `AGENTS.md` guidance
-line, in the formats of `references/record.md`. Every decision gets exactly
+and Flows, in the formats of `references/record.md`. Every decision gets exactly
 one entry; never leave one only in an ADR's prose. A rule no mistake has
 called for is `candidate` with a `revisit` date, not an enforced rule. Write
 answers to `interview.md` as they arrive; create it even when nothing was
@@ -179,5 +179,5 @@ record puts the same text in a `decision` issue instead of forcing the edit.
       where needed, a `revisit` date.
 - [ ] Every rule is proven: violation caught, legal file passes.
 - [ ] The template has `from`, `sample` and its `<dir>.md`.
-- [ ] `AGENTS.md` has the guidance and a "Run locally" line.
+- [ ] `AGENTS.md` has the guidance, the Flows and a "Run locally" line.
 - [ ] The report lists what is open and what still needs the owner's yes.

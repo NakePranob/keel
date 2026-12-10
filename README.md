@@ -299,6 +299,9 @@ first-time bug). The old names are gone.
   add-unit skill." and "Change a unit, even slightly: the change-unit
   skill." with "Add a unit, change one even slightly, or fix a bug in one:
   the build-unit skill." (`/keel:build-unit` in Claude Code).
+- Add the "Flows" block from `skills/conventions/references/record.md` to
+  `AGENTS.md` (or ask `conventions` to): which skills run in which order,
+  with the branches for small changes, bugs and multi-session work.
 - Nothing in `.conventions/` changes.
 - `conventions` now looks up a source for your stack (an installed skill,
   else the official docs) before it asks how code is split, and lists the
