@@ -9,19 +9,37 @@ already answer it.
 - **Parts.** Which parts the system has (API, customer web, back office,
   mobile, worker); one repo or several.
 - **Stack.** Language, framework and database of each part.
-- **Split.** Units by business area or by technical layer.
+- **Split.** Units by business area or by technical layer. Business area is
+  the default: a change to one feature touches one unit. A technical split
+  (controllers, services, repositories) puts every feature in every unit, so
+  each change crosses all of them and the boundary is horizontal; choose it
+  only when the app really is that thin (a CRUD service with no domain), and
+  say the cost out loud when the owner picks it.
 - **Inside a unit.** Flat, layered, clean/hexagonal; one shape or a lean
-  and a full one.
+  and a full one. The answer decides the rules, not just the folders: a
+  layered or hexagonal unit gets one import rule per layer edge (the domain
+  imports nothing outside itself; the application imports the domain; the
+  adapter imports both; only wiring imports an adapter), each with its own
+  probes: the layers go in `units.layers` (inner first) and each gets a
+  `layer-<name>` rule, which prove.py requires. Flat gets none
+  (`"layers": []`).
 - **Unit.** From the answers above: what is one unit in each part, where it
   lives, what a minimal one contains.
 - **Boundaries.** May one unit use another directly? If not, through what
-  (a public file, an interface the consumer declares, events)?
+  (a public file, an interface the consumer declares, events)? Each unit
+  exposes one entry file; another unit imports that and never a file inside
+  it. A rule (`public-surface`) where the language cannot hide internals.
+- **Cycles.** No import path returns to where it started, inside a unit or
+  between them. One rule (`no-cycles`) with a two-file probe; the enforcer
+  is dependency-cruiser, madge, import-linter or the stack's equivalent.
 - **Shared code.** Where shared helpers live, and what may not go there
   (business rules). When code a unit needs already exists in another unit:
   moved to shared at the second copy or the third; a business rule two units
   need stays in one unit and the other calls it through its boundary.
   Agents copy before they search, so a duplication check (jscpd or the
-  ecosystem's equivalent, with a threshold) holds it.
+  ecosystem's equivalent, with a threshold) holds it. Shared code never
+  imports a unit (`shared-no-unit-import`), or it becomes the one place
+  every unit depends on and the boundary is gone.
 - **Size and dead code.** Longest file and function a unit may have (a lint
   rule such as `max-lines`); unused files and exports fail the check (knip,
   `deadcode`, the compiler's unused warnings as errors). A screen or module

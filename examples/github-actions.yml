@@ -1,0 +1,24 @@
+# Example: a project's CI, with keel's seal checked.
+#
+# Copy to .github/workflows/ci.yml in the project (not this plugin repo).
+# The project keeps its own copy of prove.py at .conventions/prove.py.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # prove.py checks evidence commits older than a shallow clone
+
+      - name: the project's own check
+        run: <make check | npm run check | ./gradlew check>
+
+      - name: rules still proven
+        run: python3 .conventions/prove.py --verify --root .

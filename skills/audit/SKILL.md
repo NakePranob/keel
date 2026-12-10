@@ -63,9 +63,12 @@ loops whose quoting breaks between shells.
   `supabase db advisors`, or `get_advisors` over its MCP; it catches a
   public bucket anyone can list, an always-true policy; checked 2026-11).
   Repo SQL that is run by hand cannot show what is live: say so.
-- **Record against time**: exceptions expiring within 30 days; `deferred`
+- **Record against time**: exceptions expiring within 30 days; `deferred`,
+  `proseOnly` or `candidate`
   rules whose stated trigger has happened (lists past the size, a second
-  consumer); `proposed` rules still unanswered; `open` items.
+  consumer) or whose `revisit` date is within 30 days; `permanent`
+  exceptions, listed so the owner sees them; enforced rules whose `evidence`
+  is a test path that no longer exists; `proposed` rules still unanswered; `open` items.
 - **History**: rank files by commits in the last 90 days (all history if
   younger), ties broken by line count (`git log --since=90.days
   --name-only`, `wc -l`). The top of that list is where drift costs most:
@@ -102,16 +105,9 @@ loops whose quoting breaks between shells.
 
 A security finding (who can become admin, data any user can read, a
 secret in the tree) is not drift: it goes first in the report under its own
-heading, whatever else it is, and is said in chat straight away. Before it
-is drafted, verify each one in a fresh subagent that starts from "this is
-false" and must find the layer that actually enforces access: the database
-policy, the server route, the storage rule. A check in client code is not a
-control; a client-only gate opens a page, not data. A finding whose trace
-does not reach that layer is dropped or downgraded, and the verifier also
-looks one step further at the same layer (a bucket's listing next to its
-reads). Each finding that stays says what it depends on (a setting in the
-live project, a hand-run script being applied) and what its evidence is:
-`repo@<sha>`, or `live` when someone checked the running system.
+heading, whatever else it is, and is said in chat straight away. Verify it
+in a fresh subagent before drafting, and trace it to the layer that actually
+enforces access; `references/security.md` has the test and the routing.
 
 - **Clear fix** → a `refactor` issue: the problem, every place, the target
   shape. The refactor skill writes the spec when someone takes it. A fix
@@ -120,12 +116,25 @@ live project, a hand-run script being applied) and what its evidence is:
   copies of code that already has a shared home, dead code, a file past a
   recorded size limit.
 - **Two ways, no rule** (or the target is in question) → a question for the
-  owner in conventions' "Deciding one point" form: what the code does in
+  owner in conventions' "Point" form: what the code does in
   each place, the options, your recommendation, as a `decision` issue;
   never into `QUESTIONS.md` or `rules.json`. Conventions records it once
   someone takes it up.
 - **One-off** (one bad file, one dead function) → a line in one backlog
   issue (a checklist), with the file and a sentence.
+- **Repeated correction** → a `correct` issue: the same mistake in two
+  commits, a revert, or two review comments, with every occurrence and its
+  date. `correct` builds the rule from the real mistake; do not open one for
+  a single accident.
+
+Two more things belong in the report even when they are not drift:
+
+- rules with no enforcer (`proseOnly`, `open`, a `candidate` past its
+  revisit) and the count of each, so a rule that is only prose is visible;
+- architecture candidates: a module that is mostly pass-through, or a file
+  nothing imports. Run a deletion test before proposing a merge: if deleting
+  it does not move the complexity somewhere else, it is a deletion, not a
+  deepening.
 
 A finding goes in one bucket. If the same issue appears in three units, it
 is one finding with three places, not three findings. Rank within each
@@ -151,15 +160,8 @@ lives in one place, which holds its status (open or done):
   never pick the same name.
 
 Security findings never go into a public issue, a public comment or a
-committed file with their details. Where they go comes from the preflight:
-
-| Host state | Where the finding goes |
-|---|---|
-| Private repo | a `security` issue, as above |
-| Public, caller can administer | a draft security advisory |
-| Public, private vulnerability reporting on | one private report (`gh api repos/<o>/<r>/security-advisories/reports`) |
-| Public, `SECURITY.md` names a contact | that contact: draft the message, the owner sends it |
-| Public, none of these | a message for the owner to send privately; at most a public issue that asks for a contact and names no file, flaw or step |
+committed file with their details; `references/security.md` holds the routing
+table by host state.
 
 Closed issues are never deleted: they are how the next audit knows a
 finding was handled or deliberately left.
@@ -172,9 +174,7 @@ finding was handled or deliberately left.
    edit to the file). A finding a done issue covers that is still in the
    code → a new issue that links the old one, not a silent reopen.
 2. Show the drafts in chat: title, labels, body, and where each goes; the
-   security ones first. A security finding says keel does not fix it: it
-   goes to the owner, or a security review (`/security-review` in Claude
-   Code). Write in the repo's language, not a guess: what `AGENTS.md` or
+   security ones first. Write in the repo's language, not a guess: what `AGENTS.md` or
    `CONTRIBUTING` says, else what recent commits do (subject and body can
    differ), else the user's language; say in one line which you followed.
 3. On the owner's yes, create them in the place above (`gh issue create`,

@@ -11,7 +11,7 @@ coding agent ของคุณจะสร้างทุก feature ตาม�
   <br><sub>โค้ด ผล check และผล prove มาจากการรันจริงบนร้านค้าตัวอย่าง</sub>
 </p>
 
-> **ยังอยู่ช่วงแรก: เวอร์ชัน 0.1** ทดสอบโดยผู้พัฒนาเองกับโปรเจกต์ TypeScript
+> **เวอร์ชัน 1.0** ทดสอบโดยผู้พัฒนาเองกับโปรเจกต์ TypeScript
 > ไม่กี่ตัว อาจยังมีช่องโหว่ ยินดีรับรายงานจาก stack อื่น
 
 ## คุ้นๆ ไหม
@@ -39,16 +39,29 @@ keel เรียก feature ว่า *unit* คือสิ่งที่โ�
    กฎพร้อม check
 4. **จับจุดที่เริ่มเพี้ยน** audit หาจุดที่โค้ดเริ่มทำเรื่องเดียวกันสองแบบ แล้วเปลี่ยน
    แต่ละเรื่องเป็น issue ให้แก้หรือให้ตัดสิน
+5. **ตรวจ พิสูจน์ และเรียนรู้** ฟีเจอร์ที่ตัดสินแล้วกลายเป็น spec และ ticket;
+   diff ทุกใบถูกตรวจกับกฎ spec และสิ่งที่มันอาจไปพัง; ฟีเจอร์ที่เสร็จถูกรันจริงบนแอป; และความผิด
+   เดิมครั้งที่สองกลายเป็นกฎ ไม่ใช่การแก้ครั้งที่สาม
 
 | Skill | ใช้เมื่อ |
 |---|---|
 | `conventions` | ครั้งแรกเพื่อวางแกน แล้วตัดสินทีละเรื่องหลังจากนั้น |
+| `spec` | หลังตัดสินใจแล้ว เขียน spec และ ticket |
+| `prove` | พิสูจน์ว่า check แต่ละข้อจับของผิดได้จริง แล้ว seal |
 | `add-unit` | feature, module, หน้า, หน้าจอ หรือ job ใหม่ |
 | `change-unit` | แก้ unit ที่มีอยู่ เล็กแค่ไหนก็ใช้ |
-| `audit` | หาว่าโค้ดเพี้ยนไปตรงไหน |
 | `refactor` | แก้โค้ดที่ผิดกฎ รวมโค้ดซ้ำ แยกส่วนที่ใหญ่เกิน โดยพฤติกรรมไม่เปลี่ยน |
+| `verify` | พิสูจน์ว่าฟีเจอร์ที่ทำเสร็จทำงานจริงเมื่อรันแอป |
+| `review` | ตรวจ diff กับกฎและ spec และสิ่งที่มันอาจไปพัง |
+| `correct` | ความผิดเดิมครั้งที่สอง กลายเป็นกฎ |
+| `audit` | หาว่าโค้ดเพี้ยนไปตรงไหน |
+| `brief` | สรุปหน้าเดียวสำหรับ session ถัดไป |
 
 ไม่ต้องเรียกชื่อ skill เอง พูดว่า "เพิ่มหน้า settings" agent จะเลือก `add-unit` ให้
+
+**ทางเข้า 2 แบบ** วางแผนก่อน (`conventions` → `spec` → `prove`) หรือเริ่มจาก
+ความเสียหาย: เมื่อเจ้าของต้องแก้เรื่องเดิมครั้งที่สอง `correct` จะสร้างกฎจาก
+ความผิดจริง ส่วน `audit` คือการกวาดเป็นรอบระหว่างสองทางนี้
 
 ทุกคำถามที่ keel ถามจะบอกว่าโค้ดตอนนี้ทำอย่างไร ให้ตัวเลือกพร้อมต้นทุน และคำแนะนำ:
 
@@ -80,9 +93,24 @@ export { findProduct } from "../catalog/./products.ts";
 สิ่งที่ถูกแก้คือ check ไม่ใช่ probe พอ check resolve path จริงแทนการเทียบข้อความ
 รอบเดียวกันก็จับได้
 
-ใส่ `prove.py --verify` ใน CI แล้วการเปลี่ยนแปลงใดที่ทำให้กฎหลวมจะโผล่ให้เห็นตอน review
-มันยัง fail เมื่อเจอ exception ที่หมดอายุ กฎที่ชี้ไปที่โฟลเดอร์ที่ไม่มีแล้ว และการตัดสินใจ
-ที่ accepted แต่ไม่มีใครเซ็น
+กฎที่บังคับใช้ทุกข้อต้องอ้าง mistake ที่มันตอบด้วย — incident, commit, review หรือ test —
+พร้อมวันที่ กฎที่ยังไม่มี mistake เรียกร้องให้เป็น `candidate` พร้อมวัน revisit ไม่ใช่ check
+ที่บังคับใช้ นี่คือสิ่งที่ทำให้รายการกฎเป็นบันทึกของความเสียหายที่กันได้ ไม่ใช่กอง lint
+
+ใส่ `prove.py --verify` ใน CI แล้วกฎที่ถูกเพิ่ม ลบ หรือเลิกจับได้จะโผล่ให้เห็นตอน review
+ตัวอย่าง workflow สั้น ๆ อยู่ที่ `examples/github-actions.yml`
+`coverage.json` ถูกผูกกับข้อสอบของแต่ละกฎ (ข้อความกฎ, check, enforcer config, probe,
+exception, evidence ที่ทำให้กฎเกิด และวันที่เลื่อน/retire) แก้อย่างใดอย่างหนึ่งจึงเห็นเป็น diff ในรอบเดียวกัน สิ่งที่มันกันไม่ได้คือ PR เดียวที่แก้กฎ
+probe และ `coverage.json` พร้อมกัน ซึ่งเป็นหน้าที่ของ CODEOWNERS บน `.conventions/`
+(รวม template และ manifest ของมัน) และ branch protection มันยัง fail เมื่อเจอ exception ที่หมดอายุ กฎที่ชี้ไปที่โฟลเดอร์
+ที่ไม่มีแล้ว และการตัดสินใจที่ accepted แต่ไม่มีใครเซ็น
+
+template ได้การตรวจแบบเดียวกัน prove.py ก๊อปทุก template ไปที่ path `sample`
+เปลี่ยนชื่อ placeholder แบบที่ add-unit ทำ แล้วรัน check กับมัน — template ที่เลิกคอมไพล์
+หรือยังเก็บชื่อเดิมไว้ใน path จะ fail ใน CI แม้มี unit จริงแล้ว และ template ต้องมี `from`
+(unit หรือแหล่งที่มา พร้อมวันที่เทียบครั้งล่าสุด) กับ `<dir>.md` ที่บอกแต่ละโฟลเดอร์เก็บอะไร
+และ import อะไรได้ ไม่งั้น `unit-shape` จะทำให้ template ที่ผิดกลายเป็นมาตรฐาน
+เพราะมันเทียบ unit กับ template ไม่ใช่กับ decision
 
 ## เหมาะกับใคร
 
@@ -131,6 +159,13 @@ AGENTS.md            สิ่งที่ agent ทุกตัวต้อง�
 หลังจากนั้นจะมี `docs/refactor/` (spec หนึ่งไฟล์ต่อหนึ่ง refactor อยู่ใน PR ของมัน)
 และ `docs/audit/` (สรุปผล audit) ถ้ายังไม่มี `CLAUDE.md` จะเพิ่มไฟล์บรรทัดเดียว
 (`@AGENTS.md`) ให้
+
+`rules.json` มี `known-places`, `unit-shape` และ `no-cycles` เสมอ (เพิ่ม
+`shared-no-unit-import` เมื่อมีโฟลเดอร์ shared) โปรเจกต์ที่ไม่ต้องการกฎไหน
+เขียน `notApplicable` พร้อมเหตุผล ทุก ADR ที่ accepted มีบรรทัด `Rules:`
+บอกว่าตัวเองตัดสินกฎไหน เพื่อไม่ให้ ADR ตัดสินรูปร่างแล้ว `rules.json`
+ว่างเปล่าแต่ `--verify` ยังเขียว โปรเจกต์เดิม: เพิ่มกฎเหล่านี้กับบรรทัด
+`Rules:` ครั้งเดียว แล้วรัน `prove.py` เพื่อ seal ใหม่
 
 **keel ถามคุณเมื่อไร** ถามทันทีเมื่อเดาผิดแล้วต้องรื้องานทีหลัง: เงิน การลบข้อมูล
 สิทธิ์ schema ของฐานข้อมูล และสัญญาที่ภายนอกใช้ เรื่องอื่นรวมไว้ถามครั้งเดียวตอนจบงาน
@@ -216,16 +251,98 @@ skills ของ agent นั้น ใน Gemini CLI สั่ง `/skills list
 agent ต้องมี shell และ `python3` ส่วน audit จะเปิด issue ด้วย `gh` ถ้ามี keel
 พัฒนาและทดสอบบน Claude Code บน agent อื่น skill ทำงานเหมือนกัน ยกเว้น hook ของ
 Claude Code ที่ `conventions` ติดตั้งให้ ซึ่งจะไม่มีผล แต่ check ใน lint และ CI
-ยังกันได้ครบ
+ยังทำงานอยู่ แต่ guard เดียวที่กัน agent แก้ record ระหว่างทำงานคือ hook `PreToolUse`
+ซึ่งมีเฉพาะ Claude Code นอกนั้น CI กับ branch protection คือสิ่งที่กัน `.conventions/`
+
+## อัปเกรดจาก 0.4
+
+keel 1.0 เพิ่ม 6 skill: `spec`, `prove`, `review`, `correct`, `verify`
+และ `brief` ไม่ต้องแก้อะไรใน `.conventions/` เพราะ skill ใหม่อ่าน record เดียวกัน
+
+- `prove.py` ย้ายไปอยู่ `skills/prove/scripts/` (เดิมอยู่
+  `skills/conventions/scripts/`) ตัวที่ก๊อปไว้ที่ `.conventions/prove.py`
+  ยังใช้ได้; เวอร์ชันใหม่ให้ก๊อปทับแล้วรันหนึ่งครั้งเพื่อ seal ใหม่
+- ตอนนี้ตรวจ rule id ว่าเป็น kebab-case และไม่ซ้ำ สองกฎใช้ id เดียวกัน หรือ id
+  มีช่องว่าง/ตัวพิมพ์ใหญ่ จะ fail ตอนรัน prove ครั้งถัดไป; แก้ id ใน
+  `rules.json` พร้อมบรรทัด `Rules:` ของ ADR
+- ชื่อ skill ไม่เปลี่ยนใน 1.0 ชื่อที่เสนอ (`shape`, `new-unit`, `edit-unit`,
+  `reshape`) รอผล trigger matrix ว่า route ดีขึ้นจริงก่อน; ยังไม่ลบชื่อเดิม
+
+## อัปเกรดจาก 0.3
+
+ก๊อป `prove.py` ใหม่ทับ `.conventions/prove.py` รันหนึ่งครั้ง แล้วแก้ตามที่มันรายงาน
+ก่อน commit `coverage.json` ใหม่:
+
+- กฎที่บังคับใช้ทุกข้อต้องมี `evidence`: incident, commit, review หรือ test
+  ที่ทำให้กฎนี้เกิด พร้อมวันที่ เช่น `{"kind": "commit", "ref": "a1b2c3d",
+  "date": "2026-11-01"}` กฎที่ยังไม่มี mistake รองรับให้เป็น `candidate`
+  พร้อม `revisit` (ไม่เกิน 366 วัน) ไม่ใช่กฎที่บังคับใช้ และ `test` ref
+  ต้องเป็น path ที่มีอยู่จริง
+- กฎ `proseOnly` ต้องมี `revisit` เหมือน `deferred`: เหตุผลแบบ prose ต้องถูก
+  ต่ออายุหรือบังคับใช้ ไม่ปล่อยไว้ตลอดไป
+- กฎที่ไม่ใช้แล้วเป็น `retired` พร้อม `retiredOn` และ `replacedBy` ถ้ามีกฎ
+  มาทำแทน; กฎ retired ห้ามมี probe ค้าง ส่วน candidate เก็บ probe ได้ แต่
+  ข้อสอบยังไม่ถูก seal จนกว่าจะมี evidence
+- `evidence`, `deferred`/`proseOnly` พร้อม `revisit`, `retired`, `retiredOn`
+  และ `replacedBy` ถูก seal: แก้แล้ว
+  `--verify` fail จนกว่าจะรัน prove ใหม่ ส่วน candidate ยังไม่ถูก seal
+  จนกว่าจะมี evidence
+- commit ใน `evidence` ต้องมีจริงในประวัติของ repo นี้ (ตรวจด้วย
+  `git cat-file`); หลักฐานจากที่อื่นให้ใช้ `incident`, `review` หรือ `test`
+  shallow clone ใน CI มองไม่เห็น commit เก่า prove.py จึงข้ามการตรวจนั้น;
+  ตั้ง `fetch-depth: 0` ที่ `actions/checkout` เพื่อให้ตรวจได้
+
+## อัปเกรดจาก 0.2
+
+ก๊อป `prove.py` ใหม่ทับ `.conventions/prove.py` รันหนึ่งครั้ง แล้วแก้ตามที่มันรายงาน
+ก่อน commit `coverage.json` ใหม่:
+
+- ทุก unit ที่ `units.at` match ต้องมีกฎที่บังคับใช้แตะ: probe อยู่ใน unit นั้น
+  หรือมี `covers` ระบุชื่อ unit กฎที่ใช้กับทุก unit (`known-places`, `unit-shape`,
+  `no-cycles`) ใส่ `"covers": ["*"]`; unit ที่ตั้งใจไว้ นอกกฎต้องมี `units.exempt` พร้อมเหตุผล
+- กฎที่ fail จะพิมพ์ `statement` และ ADR ที่ตัดสินไว้แล้ว agent จึงแก้ได้โดยไม่ต้องเปิด record ก่อน
+
+## อัปเกรดจาก 0.1
+
+ก๊อป `prove.py` ใหม่ทับ `.conventions/prove.py` รันหนึ่งครั้ง แล้วแก้ตามที่มันรายงาน
+ก่อน commit `coverage.json` ใหม่:
+
+- `coverage.json` มี seal ต่อกฎแล้ว `--verify` จะ fail ด้วย "has no seals"
+  จนกว่าจะรันแบบปกติหนึ่งครั้ง
+- ต้องมีกฎ `no-cycles` และ `shared-no-unit-import` (เมื่อตั้ง `units.shared`)
+  หรือ mark `notApplicable` พร้อม ADR ที่บอกเหตุผล
+- ADR ที่ accepted ต้องมีบรรทัด `Rules:` ระบุ id ของกฎ (หรือ `none`) และ ADR
+  ของแต่ละกฎต้องระบุกฎนั้น
+- exception ต้องมี `reason` และ `expires` ไม่เกิน 366 วันข้างหน้า หรือ
+  `"permanent"` ที่ชี้ไฟล์ ADR ซึ่งระบุ path นั้น
+- กฎ `deferred` ต้องมีวัน `revisit` และกฎ `notApplicable`, `deferred`,
+  `proseOnly` ห้ามมี probe ค้าง
+- template ที่มีโฟลเดอร์ layer ต้องมี `units.layers` และกฎ `layer-<name>`
+  ต่อ layer หรือ `"layers": []`
+- template ต้องมี `from` (unit หรือแหล่งที่มา พร้อมวันที่เทียบครั้งล่าสุด),
+  path `sample` ที่เก็บไว้แม้มี unit จริงแล้ว, `<dir>.md` ที่ระบุทุก layer
+  และ placeholder, และ placeholder ยาวอย่างน้อยสามตัวอักษร โฟลเดอร์ layer
+  ต้องมีไฟล์ และ legal probe ของกฎ layer ต้องอยู่ใน layer นั้น
+- `coverage.json` มีผลของ template เพิ่มขึ้น รัน prove.py หนึ่งครั้งแล้ว commit
+- check ที่รันเกิน `timeout` วินาที (ค่าเริ่ม 900) จะถูก kill
 
 ## พัฒนา
 
 ```bash
 claude --plugin-dir .                       # ลองใช้ใน session เดียว
 claude plugin validate . --strict
-python3 skills/conventions/scripts/test_prove.py
+python3 skills/prove/scripts/test_prove.py
 python3 skills/audit/scripts/test_scan.py
+python3 tools/skill-size.py
+python3 tools/trigger_matrix.py --fixture <project dir> --runs 1
+python3 tools/stale-claims.py
 ```
+
+CI รันชุดนี้ทุก push และ pull request (`.github/workflows/ci.yml`)
+trigger eval ต้องชี้โปรเจกต์จริง:
+`python3 tools/trigger_eval.py skills/add-unit --fixture <project dir>`
+behavioural eval ต้องใช้ Claude Code 2.1.269+ และมีการเรียกโมเดล:
+`claude plugin eval . --scaffold --allow-tools Write Edit Bash --runs 1`
 
 ## License
 

@@ -3,20 +3,18 @@ name: refactor
 description: >-
   Restructure existing code without changing what it does, so it follows the
   project's recorded conventions: fix code a check flags, retire an exception
-  in `.conventions/rules.json`, move code copied between units into one
-  shared component or function, split a file that grew too big, or delete
-  code nobody uses. Writes a short refactor spec first (what is wrong, the
-  shape it should take, the behaviour that must not change, the steps), pins
-  that behaviour with tests, then changes it in small steps that each pass
-  the project's check. Use when the user asks to refactor, clean up, dedupe,
-  extract a component or helper, split a file, or fix code that breaks the
-  conventions — "refactor this page", "this is copied in three places, make
-  it one component", "fix what the boundary check flags", "the exception for
+  in `.conventions/rules.json`, move code copied between units into one shared
+  component or function, split a file that grew too big, or delete code nobody
+  uses. Writes a short spec, pins behaviour with tests, then changes in steps
+  that each pass the project's check. Use when asked to refactor, clean up,
+  dedupe, extract a component, split a file, or fix code that breaks the
+  conventions — "refactor this page", "this is copied in three places, make it
+  one component", "fix what the boundary check flags", "the exception for
   legacy expires next week", "ทำ spec refactor", "แก้โค้ดที่ไม่ตรง convention",
   "ย้ายไปเป็น component กลาง", "โค้ดซ้ำกันหลายที่ รวมเป็น function เดียว",
   "แยกไฟล์นี้ มันใหญ่เกินไป". Not for changing what a unit does (change-unit),
-  adding a unit (add-unit), deciding or changing a convention (conventions),
-  or fixing a bug.
+  adding a unit (add-unit), deciding a convention (conventions), or fixing a
+  bug.
 ---
 
 # Refactor
@@ -62,6 +60,10 @@ For a duplicate, decide where the one copy goes:
   business rules;
 - used by one unit only → it stays in that unit.
 
+Before extracting, run the deletion test: if deleting the duplicate makes the
+remaining code simpler with no new cost, delete it; do not wrap it. Extract
+only when the shared version removes more than it adds.
+
 Merge copies only when they are the same thing, not when they look alike.
 A wrong merge costs more than the duplicate: every caller then bends one
 function to its own case. Merge when all of these hold, else leave the
@@ -100,7 +102,7 @@ owner is unreachable, do only the steps that touch one unit.
 
 Before moving anything, every behaviour the spec lists must be held by a
 test that passes on the current code. No test runner in the project →
-which one is a decision: hand it to conventions ("Deciding one point")
+which one is a decision: hand it to conventions ("Point (one open decision)")
 first. Until it is decided, do only what the compiler or build alone
 proves safe (deleting code nothing references, moving an import) and say
 so in the spec. Use the tests that exist; where none
@@ -124,6 +126,15 @@ One step at a time, in the spec's order, usually: pin → add the new home
 delete the old copies. After each step the project's check and the pinned
 tests pass; each step is small enough to review on its own and can be its
 own commit or PR.
+
+A wide rename (a module, type or folder used across the repo) cannot keep
+every intermediate step green with one commit per step. Use expand →
+migrate → contract: land the new name beside the old, move callers in
+batches that each pass, then delete the old name and its aliases; the spec
+records the three phases and which batch each caller is in. When a test
+cannot reach the behaviour (a rendered page, a CLI output, a generated SQL
+file), pin a golden artifact instead: save today's output, scrub the values
+that change every run, and compare against it.
 
 Behaviour does not change. A bug found on the way is listed in the spec
 and the report, not fixed here: fixing it changes behaviour, and that needs

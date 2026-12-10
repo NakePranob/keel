@@ -1,0 +1,16 @@
+[
+ {"query": "this bug came back again after we fixed it last month", "should_trigger": true},
+ {"query": "we reverted the same change twice, make it impossible", "should_trigger": true},
+ {"query": "the owner keeps correcting the same thing in every review", "should_trigger": true},
+ {"query": "turn this repeated mistake into a rule with a check", "should_trigger": true},
+ {"query": "orders were hard-deleted again even though we decided soft delete", "should_trigger": true},
+ {"query": "เรื่องนี้เกิดขึ้นอีกแล้ว ช่วยทำให้มันไม่เกิดซ้ำ", "should_trigger": true},
+ {"query": "owner แก้เรื่องเดิมซ้ำเป็นครั้งที่สองแล้ว", "should_trigger": true},
+ {"query": "revert เรื่องนี้อีกแล้ว หาทางกันถาวร", "should_trigger": true},
+ {"query": "fix this one bug in the cancel flow", "should_trigger": false},
+ {"query": "add a phone number field to products", "should_trigger": false},
+ {"query": "set up conventions for a new repo", "should_trigger": false},
+ {"query": "review this diff against the spec", "should_trigger": false},
+ {"query": "prove the check catches violations", "should_trigger": false},
+ {"query": "write a spec for the returns feature", "should_trigger": false}
+]

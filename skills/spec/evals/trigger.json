@@ -1,0 +1,16 @@
+[
+ {"query": "write a spec for cancelling an order before it ships", "should_trigger": true},
+ {"query": "break this feature into tickets we can build one by one", "should_trigger": true},
+ {"query": "plan the implementation of the booking feature before anyone codes", "should_trigger": true},
+ {"query": "what are the steps to add supplier management", "should_trigger": true},
+ {"query": "we agreed on soft deletes — turn that decision into work items", "should_trigger": true},
+ {"query": "แตก ticket สำหรับฟีเจอร์นี้ให้หน่อย", "should_trigger": true},
+ {"query": "วางแผนพัฒนาก่อนลงมือ เขียน spec ด้วย", "should_trigger": true},
+ {"query": "ทำ spec ก่อนแล้วค่อยเขียนโค้ด", "should_trigger": true},
+ {"query": "add a cancel endpoint to orders", "should_trigger": false},
+ {"query": "decide how errors should look across the API", "should_trigger": false},
+ {"query": "review this diff since main", "should_trigger": false},
+ {"query": "refactor the cart page, it is too big", "should_trigger": false},
+ {"query": "prove the boundary check catches violations", "should_trigger": false},
+ {"query": "verify the booking flow in the browser", "should_trigger": false}
+]

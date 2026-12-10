@@ -28,7 +28,9 @@ then make it real.
 Read `.conventions/rules.json` (`units`, `templates`, `check`), then every
 ADR it names that touches what this unit will do (deletes, time, money,
 errors, auth, data it owns), `QUESTIONS.md` if present, `AGENTS.md` and
-`GLOSSARY.md` (or `CONTEXT.md`) if present. The template shows the shape; the ADRs hold the
+`GLOSSARY.md` (or `CONTEXT.md`) if present. If a spec or ticket covers this
+unit, read it too: its acceptance criteria are part of done. The template
+shows the shape; the ADRs hold the
 decisions the template cannot show. A request that crosses one ("cancel" vs
 a soft-delete decision) follows the ADR.
 
@@ -36,15 +38,13 @@ a soft-delete decision) follows the ADR.
   unit is. Offer the conventions skill. Do not invent a layout.
 - The request needs something the conventions do not decide (the first unit
   that takes payments, the first that is public) → hand that point to
-  conventions ("Deciding one point"). In a project set up small this is
-  normal, not a failure. Stop and ask at once only when a wrong guess means
-  tearing work out later (money, deleting data, permissions, a schema, a
-  public contract). Otherwise, and whenever the owner cannot be asked, keep
-  going with the narrowest local choice (a plain error inside the unit, no new shared type),
-  mark it with a comment naming the missing decision, and list it in the
-  report for conventions, where the open points are asked together once the
-  work is done. A rule that points to a file that does not exist
-  (`QUESTIONS.md Q1`) is reported, not guessed around.
+  conventions ("Point (one open decision)"). In a project set up small this is
+  normal, not a failure. Stop for money, deleting data, permissions, a
+  schema or a public contract; otherwise take the narrowest local choice,
+  comment it, and list it for conventions. The full policy is
+  `conventions/references/escalation.md` in the same skills folder. A rule
+  that points to a file that does not exist (`QUESTIONS.md Q1`) is reported,
+  not guessed around.
 
 ## 2. Name it
 
@@ -90,10 +90,21 @@ registration). Wire it in at `units.wiring`.
 Run the project's `check`. It must pass. If it fails on a rule, fix the unit,
 never the rule; if the rule itself seems wrong, say so and leave it to
 conventions. This skill never edits `.conventions/`, `docs/adr/`,
-`AGENTS.md` or `CLAUDE.md`. Then read each rule that no check enforces (`proseOnly`,
-`open`, `deferred`, and anything marked `proposed`) against the new unit and
-say, per rule, whether the unit keeps it. Report what was created, what was
+`AGENTS.md` or `CLAUDE.md`.
+
+Then run the project's prove copy (`python3 .conventions/prove.py --root .
+--verify`, the same command CI runs) when it exists. A new unit changes what
+`units.at` matches, so one that no enforced rule touches fails there even
+when `check` passes. Do not edit `rules.json` to add `covers` or `exempt`:
+hand that to conventions and say so in the report. Then read each rule that
+no check enforces (`proseOnly`, `open`, `deferred`, `candidate`, and anything
+marked `proposed`) against the new unit and say, per rule, whether the unit
+keeps it. Report what was created, what was
 wired, the check result, those verdicts, and every choice the record did not
 settle. If `rules.json` still has a template `sample` and this was the first
 real unit, say so: conventions should point the probes at the real unit and
-drop the sample.
+keep `sample` as the template's build path.
+
+Then show it works: run the app and drive the unit's own behaviour through
+`verify`, and hand the diff to `review` when the owner asks for a review. A
+green check is not evidence that the feature runs.

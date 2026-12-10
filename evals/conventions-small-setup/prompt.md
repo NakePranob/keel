@@ -1,0 +1,1 @@
+Agents keep putting new files in random folders in this repo. Set up conventions for it in small mode — I'm the owner and I approve your recommendations, so record them as proposed instead of waiting for me. I don't want the full interview.

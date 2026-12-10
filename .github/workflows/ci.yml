@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: compile scripts
+        run: python3 -m py_compile skills/prove/scripts/prove.py skills/audit/scripts/scan.py tools/trigger_eval.py tools/trigger_matrix.py tools/skill-size.py tools/stale-claims.py
+
+      - name: skill body size
+        run: python3 tools/skill-size.py
+
+      - name: prove.py self-check
+        run: python3 skills/prove/scripts/test_prove.py
+
+      - name: scan.py self-check
+        run: python3 skills/audit/scripts/test_scan.py
+
+      - name: dated claims
+        run: python3 tools/stale-claims.py
+
+      - name: trigger evals are well-formed
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          bad = []
+          for p in sorted(pathlib.Path("skills").glob("*/evals/trigger.json")):
+              cases = json.loads(p.read_text())
+              if not cases:
+                  bad.append(f"{p}: no cases")
+              for i, c in enumerate(cases):
+                  if not isinstance(c.get("query"), str) or not c["query"].strip():
+                      bad.append(f"{p}[{i}]: no query")
+                  if not isinstance(c.get("should_trigger"), bool):
+                      bad.append(f"{p}[{i}]: should_trigger is not true/false")
+          print("\n".join(bad) if bad else "trigger evals ok")
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: plugin manifest
+        run: claude plugin validate . --strict

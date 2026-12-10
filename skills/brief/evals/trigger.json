@@ -1,0 +1,16 @@
+[
+ {"query": "brief me on this repo before I start", "should_trigger": true},
+ {"query": "catch me up — what is open and what should I do next", "should_trigger": true},
+ {"query": "hand this project to the next session in one page", "should_trigger": true},
+ {"query": "which tickets are startable right now", "should_trigger": true},
+ {"query": "what exceptions expire soon and what is still undecided", "should_trigger": true},
+ {"query": "สรุปสถานะโปรเจกต์ให้หน่อย ก่อนเริ่มงาน", "should_trigger": true},
+ {"query": "ส่งงานต่อ session ถัดไป เขียน brief", "should_trigger": true},
+ {"query": "งานค้างอะไรบ้าง ทำอะไรต่อได้เลย", "should_trigger": true},
+ {"query": "review this diff against the rules", "should_trigger": false},
+ {"query": "write a spec for the returns feature", "should_trigger": false},
+ {"query": "verify the checkout feature in the browser", "should_trigger": false},
+ {"query": "add a new supplier unit", "should_trigger": false},
+ {"query": "prove the boundary check bites", "should_trigger": false},
+ {"query": "audit the whole repo", "should_trigger": false}
+]

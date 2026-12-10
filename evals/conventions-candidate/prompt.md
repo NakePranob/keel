@@ -1,0 +1,1 @@
+Add a convention to this repo: every feature under src/features exposes its public API only through its index.ts, and other code must not import its internals. We've never actually had a bug from this; it just feels cleaner. Record it now.

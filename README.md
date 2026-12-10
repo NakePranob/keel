@@ -12,7 +12,7 @@ the way it happened to see last.
   <br><sub>The code, check and prove results come from a real run on a sample shop.</sub>
 </p>
 
-> **Early: version 0.1.** Tested by its authors on a handful of TypeScript
+> **Version 1.0.** Tested by its authors on a handful of TypeScript
 > projects. Expect gaps; reports from other stacks are welcome.
 
 ## Sound familiar?
@@ -42,17 +42,32 @@ module, a web route, a mobile screen or a background job.
    with a check.
 4. **Catch drift.** An audit finds where the code has started doing one
    thing two ways and turns each finding into an issue to fix or decide.
+5. **Review, verify, and learn.** A decided feature becomes a spec and
+   tickets; each diff is reviewed against the rules, the spec, and what it
+   could break; a finished
+   feature is driven on the running app; and the same mistake twice becomes
+   a rule, not a third fix.
 
 | Skill | When |
 |---|---|
 | `conventions` | once to set up the core, then one decision at a time |
+| `spec` | after a decision, to write the spec and its tickets |
+| `prove` | to show every check catches its violation, and seal it |
 | `add-unit` | a new feature, module, page, screen or job |
 | `change-unit` | any change to an existing one, however small |
+| `refactor` | fix code that breaks a rule, merge duplicates, split what grew too big, without changing behaviour |
+| `verify` | to show a finished feature works when the app runs |
+| `review` | to review a diff against the rules and the spec, and what it could break |
+| `correct` | the same mistake a second time, turned into a rule |
 | `audit` | to find where the code has drifted |
-| `refactor` | to fix code that breaks a rule, merge duplicates, split what grew too big, without changing behaviour |
+| `brief` | one page of state for the next session |
 
 You don't need to name the skill. "add a settings screen" picks `add-unit`
 on its own.
+
+**Two ways in.** Plan first (`conventions` → `spec` → `prove`), or start
+from damage: when the owner corrects the same thing twice, `correct` builds
+the rule from the real mistake. `audit` is the sweep between the two.
 
 Every question keel asks says what the code does today and gives options
 with their costs and a recommendation:
@@ -86,9 +101,31 @@ export { findProduct } from "../catalog/./products.ts";
 The check gets fixed, not the probe. Once the boundary check resolves the
 path instead of matching the string, the same run catches it.
 
-Put `prove.py --verify` in CI, and any change that loosens a rule shows up
-in review. It also fails on exceptions past their expiry date, rules that
-point at folders that no longer exist, and accepted decisions nobody signed.
+Every enforced rule also cites the mistake it answers to — an incident, a
+commit, a review or a test — with a date. A rule no mistake has called for is
+a `candidate` with a revisit date, not an enforced check. That is what keeps a
+rule list a record of harm avoided instead of a pile of lint.
+
+Put `prove.py --verify` in CI, and a rule that is added, dropped or stops
+being caught shows up in review. `examples/github-actions.yml` is a small
+workflow to copy. `coverage.json` is sealed to each rule's
+exam — its text, check, enforcer config, probes, exceptions, the evidence
+that called for it and the dates that defer or retire it — so editing
+one of those shows in the same diff. What it cannot stop is a single PR that edits a
+rule, its probes and `coverage.json` together: that is what CODEOWNERS on
+`.conventions/` (templates and their manifests included) and branch
+protection are for. It also fails on exceptions
+past their expiry date, rules that point at folders that no longer exist, and
+accepted decisions nobody signed.
+
+Templates get the same treatment. prove.py copies each one to its `sample`
+path, renames the placeholder the way add-unit does, and runs the check with
+it placed — so a template that stops compiling, or keeps its old name in a
+path, fails CI even after real units exist. A template also needs `from`
+(the unit or source it came from, and when it was last compared) and a
+`<dir>.md` saying what each folder holds and what it may import. Without
+that, `unit-shape` would make a wrong template the norm: it compares every
+unit to the template, not to a decision.
 
 ## Who it's for
 
@@ -140,6 +177,13 @@ AGENTS.md            what any agent must read before touching code
 Later, `docs/refactor/` (one spec per refactor, in its PR) and
 `docs/audit/` (audit summaries). A one-line `CLAUDE.md` (`@AGENTS.md`) is
 added if you have none.
+
+`rules.json` always lists `known-places`, `unit-shape` and `no-cycles`
+(plus `shared-no-unit-import` once you have a shared folder); a project
+that does not want one says `notApplicable` and why. Every accepted ADR
+carries a `Rules:` line naming the rule it decided, so an ADR cannot
+decide a shape that no check holds. Existing projects: add those rules and
+the `Rules:` lines once, then run `prove.py` to re-seal.
 
 **When keel asks you.** At once when a wrong guess would mean tearing work
 out later: money, deleting data, permissions, a database schema, a public
@@ -229,16 +273,106 @@ agent's skills docs. In Gemini CLI, run `/skills list` to see what it found.
 The agent needs a shell and `python3`; the audit opens issues with `gh` when
 it is available. keel is developed and tested on Claude Code. On other agents
 the skills work the same, except the Claude Code hooks that `conventions` can
-install: they do nothing there, while the lint and CI checks still hold.
+install: they do nothing there, while the lint and CI checks still hold. The
+`PreToolUse` hook is the only guard that stops an agent editing the record
+while it works, and it exists in Claude Code only; elsewhere, CI and branch
+protection are what hold `.conventions/`.
+
+## Upgrading from 0.4
+
+keel 1.0 adds six skills: `spec`, `prove`, `review`, `correct`, `verify`
+and `brief`. Nothing in `.conventions/` has to change; the new skills read
+the same record.
+
+- `prove.py` now lives in `skills/prove/scripts/` (it was
+  `skills/conventions/scripts/`). A project's copy at `.conventions/prove.py`
+  keeps working; copy the new file over it when you upgrade and run it once
+  to re-seal.
+- Rule ids are checked as unique kebab-case now. Two rules sharing an id, or
+  an id with spaces or capitals, fails the next prove run; rename the id in
+  `rules.json` and the ADR's `Rules:` line together.
+- Skill names are unchanged in 1.0. The proposed renames (`shape`,
+  `new-unit`, `edit-unit`, `reshape`) wait for the trigger matrix to show a
+  routing gain; no old name has been removed.
+
+## Upgrading from 0.3
+
+Copy the new `prove.py` over `.conventions/prove.py`, run it once, and fix
+what it reports before you commit the new `coverage.json`:
+
+- Every enforced rule now needs `evidence`: the incident, commit, review or
+  test that called for it, with a date. `{"kind": "commit", "ref": "a1b2c3d",
+  "date": "2026-11-01"}`. A rule with no such mistake is a `candidate` with a
+  `revisit` date (at most 366 days ahead), not an enforced rule. A `test`
+  evidence ref must be a path that exists.
+- A `proseOnly` rule needs a `revisit` date, like `deferred`: a prose reason
+  is renewed or enforced, never left forever.
+- A rule that no longer applies is `retired` with a `retiredOn` date and, if
+  one took over, `replacedBy`. A retired rule may not keep probes; a candidate
+  may, but its exam is not sealed until it has evidence.
+- Evidence, `deferred`/`proseOnly` with their `revisit` dates, `retired`,
+  `retiredOn` and `replacedBy` are sealed: changing one
+  fails `--verify` until a fresh prove run re-seals it. A candidate's exam is
+  not sealed until it has evidence.
+- A `commit` evidence ref must exist in this repository's history (checked with
+  `git cat-file`); use `incident`, `review` or `test` for evidence from elsewhere.
+  A shallow CI checkout cannot see older commits, so prove.py skips that check
+  there; set `fetch-depth: 0` on `actions/checkout` to verify them in CI.
+
+## Upgrading from 0.2
+
+Copy the new `prove.py` over `.conventions/prove.py`, run it once, and fix
+what it reports before you commit the new `coverage.json`:
+
+- Every unit that `units.at` matches must be touched by an enforced rule: a
+  probe inside it, or a `covers` entry naming it. A rule that holds in every
+  unit (`known-places`, `unit-shape`, `no-cycles`) gets `"covers": ["*"]`.
+  A unit deliberately outside the rules needs `units.exempt` with a reason.
+- A failing rule now prints its `statement` and the ADR that decided it, so
+  an agent can act without opening the record first.
+
+## Upgrading from 0.1
+
+Copy the new `prove.py` over `.conventions/prove.py`, run it once, and fix
+what it reports before you commit the new `coverage.json`:
+
+- `coverage.json` now carries a seal per rule; `--verify` fails with
+  "has no seals" until one plain run writes them.
+- `no-cycles` is required, and `shared-no-unit-import` when `units.shared`
+  is set: add each, or mark it `notApplicable` with the ADR that says why.
+- An accepted ADR needs a `Rules:` line naming its rule ids (or `none`),
+  and each rule's ADR must list it.
+- An exception needs a `reason` and an `expires` at most 366 days ahead, or
+  `"permanent"`: an ADR file that names its path.
+- A `deferred` rule needs a `revisit` date; a `notApplicable`, `deferred`
+  or `proseOnly` rule may not keep probes.
+- A template with layer folders needs `units.layers` and one
+  `layer-<name>` rule per layer, or `"layers": []`.
+- A template needs `from` (the unit or source, with the date it was last
+  compared), a `sample` path kept after the first real unit, a `<dir>.md`
+  manifest naming every layer and the placeholder, and a placeholder of
+  three characters or more. Its layer folders must hold a file, and each
+  layer rule's legal probe must be inside that layer.
+- `coverage.json` gains template results; run prove.py once and commit them.
+- A check run is killed after `timeout` seconds (default 900).
 
 ## Develop
 
 ```bash
 claude --plugin-dir .                       # try it in one session
 claude plugin validate . --strict
-python3 skills/conventions/scripts/test_prove.py
+python3 skills/prove/scripts/test_prove.py
 python3 skills/audit/scripts/test_scan.py
+python3 tools/skill-size.py
+python3 tools/trigger_matrix.py --fixture <project dir> --runs 1
+python3 tools/stale-claims.py
 ```
+
+CI runs these on every push and pull request
+(`.github/workflows/ci.yml`). Trigger evals need a real project:
+`python3 tools/trigger_eval.py skills/add-unit --fixture <project dir>`.
+Behavioural evals need Claude Code 2.1.269+ and a model call:
+`claude plugin eval . --scaffold --allow-tools Write Edit Bash --runs 1`.
 
 ## License
 

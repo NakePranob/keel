@@ -1,0 +1,16 @@
+[
+ {"query": "review this branch before I merge it", "should_trigger": true},
+ {"query": "review my changes since main", "should_trigger": true},
+ {"query": "code review this pull request", "should_trigger": true},
+ {"query": "did this diff follow the ADRs and the spec", "should_trigger": true},
+ {"query": "check the working tree for problems before commit", "should_trigger": true},
+ {"query": "ตรวจ diff ให้หน่อย ก่อน merge", "should_trigger": true},
+ {"query": "รีวิว PR นี้ว่าทำตาม spec ไหม", "should_trigger": true},
+ {"query": "งานนี้ทำตาม rule ข้อไหนบ้าง", "should_trigger": true},
+ {"query": "audit the whole repo for places that drifted", "should_trigger": false},
+ {"query": "prove the lint rule actually bites", "should_trigger": false},
+ {"query": "run the app and verify checkout works", "should_trigger": false},
+ {"query": "fix the file the boundary check flags", "should_trigger": false},
+ {"query": "write a spec and break it into tickets", "should_trigger": false},
+ {"query": "add a cancel endpoint to orders", "should_trigger": false}
+]
