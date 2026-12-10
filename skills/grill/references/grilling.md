@@ -1,9 +1,15 @@
 # How to ask
 
-A conventions session is an interview, not a form. This file is the method
-`conventions` step 3 uses: what to ask, in what order, and when to stop.
-Small mode asks only the questions on its short list; everything here still
-applies to how each of those is asked.
+An interview, not a form. This file is the method both interviews in keel
+use: `grill` (what a feature must do) and `govern` step 3 (how the project
+is built). It says what to ask, in what order, and when to stop.
+
+Where answers go depends on the skill:
+
+| Skill | Running notes | Decisions |
+|---|---|---|
+| `grill` | the feature file's `Interview` section | the feature file, `GLOSSARY.md`, an ADR for a lasting business rule |
+| `govern` | `.conventions/interview.md` | the ADR and its `rules.json` entry |
 
 ## The design tree
 
@@ -26,11 +32,11 @@ new set; when an answer closes a branch, drop every question under it.
    reason. Number them `Q1`…`Qn` across the session, never restarting.
 3. Ask the whole frontier in one message. Do not ask one question, wait, then
    ask the next unless the next genuinely reads the previous answer.
-4. As each answer arrives, write it to `.conventions/interview.md` and, when
-   it decides something, to the ADR and `rules.json` with its rule id in the
-   same turn. An answer that lives only in the chat is lost when the session
+4. As each answer arrives, write it to the running notes and, when it
+   decides something, to where that skill records decisions, in the same
+   turn. An answer that lives only in the chat is lost when the session
    ends.
-5. Recompute the frontier. If it is empty, go to step 4 of the skill.
+5. Recompute the frontier. If it is empty, go to the skill's record step.
 
 ```text
 Q4. How do features talk to each other?
@@ -55,18 +61,26 @@ recommendation is a guess with a citation painted on.
 
 ## Stop at the rule
 
-Keep asking while an answer would change a rule, a template or the shape of
-the next unit. Stop when it would not: the default, the library choice inside
-one unit, and the style nobody will copy are not convention questions. Do not
+Keep asking while an answer would change what gets built: for `govern` a
+rule, a template or the shape of the next unit; for `grill` a behaviour, a
+refusal, an edge case or a term. Stop when it would not: the default, the
+library choice inside one unit, the style nobody will copy, and the wording
+of a button are not interview questions. Do not
 interview until the frontier is empty for its own sake; the goal is a record
-the next unit can follow, not a complete design document.
+the next unit or ticket can follow, not a complete design document.
+
+A question is in the wrong interview when its answer is about the other
+skill's subject. "How long before a booking can a customer cancel?" is
+`grill`; "what shape is every error body?" is `govern`. Write it down for
+the other skill instead of answering it here.
 
 When the owner is unreachable, write the frontier to `QUESTIONS.md` with the
-same options and recommendation, mark the ADR `Status: proposed` and each
-rule `"proposed": "QUESTIONS.md Q<n>"`, and continue on the recommendation.
+same options and recommendation, mark what it decides as proposed (an ADR
+`Status: proposed`, a rule `"proposed": "QUESTIONS.md Q<n>"`, a feature
+file `Status: proposed`), and continue on the recommendation.
 Only the owner accepts a decision.
 
-## Small mode
+## Small mode (govern)
 
 Small asks only the frontier the first unit cannot be built without: what a
 unit is, where it lives, who may use whom, `known-places`, `unit-shape`, the

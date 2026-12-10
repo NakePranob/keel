@@ -16,7 +16,7 @@ description: >-
   "โค้ดเริ่มไม่เป็นระบบแล้ว ช่วยตรวจหน่อย", "ตรวจว่ามีอะไรต้องตัดสินใจใหม่",
   "ทำ audit โปรเจกต์", "หาโค้ดซ้ำ โค้ดตาย ทั้ง repo". Not for reviewing one
   diff or PR, fixing what it finds (refactor), or setting up conventions
-  (conventions).
+  (govern).
 ---
 
 # Audit
@@ -38,7 +38,7 @@ the report carry `Audited: <ref>@<short sha>`; a new SHA is a new audit.
 Then read `.conventions/rules.json`, the ADRs, `QUESTIONS.md`, `AGENTS.md`, the
 templates, `docs/refactor/`, earlier `docs/audit/` reports, and the
 issues of step 4 (so a finding already handled is not raised again). No `.conventions/` → say so
-once in the report and recommend conventions in small mode; the audit still
+once in the report and recommend govern in small mode; the audit still
 runs, and the "two ways" questions become its first decisions.
 
 ## 2. Gather
@@ -116,7 +116,7 @@ enforces access; `references/security.md` has the test and the routing.
   copies of code that already has a shared home, dead code, a file past a
   recorded size limit.
 - **Two ways, no rule** (or the target is in question) → a question for the
-  owner in conventions' "Point" form: what the code does in
+  owner in govern's "Point" form: what the code does in
   each place, the options, your recommendation, as a `decision` issue;
   never into `QUESTIONS.md` or `rules.json`. Conventions records it once
   someone takes it up.
@@ -185,7 +185,7 @@ finding was handled or deliberately left.
    link (or its draft), and the top three to act on. A security finding
    appears there as one line (its number, its layer, where it was sent),
    never its details: those stay in chat and in the private channel, since
-   the report is a file in the tree and gets committed. Offer to start the first: conventions for a decision,
+   the report is a file in the tree and gets committed. Offer to start the first: govern for a decision,
    refactor for a fix.
 
 The audit never edits code, `.conventions/`, ADRs or agent docs; its files

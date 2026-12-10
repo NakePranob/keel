@@ -12,5 +12,6 @@
  {"query": "review this diff since main", "should_trigger": false},
  {"query": "refactor the cart page, it is too big", "should_trigger": false},
  {"query": "prove the boundary check catches violations", "should_trigger": false},
- {"query": "verify the booking flow in the browser", "should_trigger": false}
+ {"query": "verify the booking flow in the browser", "should_trigger": false},
+ {"query": "we haven't decided anything about the loyalty points feature yet, ask me what you need to know about how it should work", "should_trigger": false}
 ]

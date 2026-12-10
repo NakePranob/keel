@@ -1,25 +1,14 @@
-# <Feature> — spec
+## Spec
 
-Status: draft | accepted
-Date: <YYYY-MM-DD>
-Decision: <docs/adr/NNNN-*.md, or "none: the request decides it">
-Owner: <who accepted the decision>
+Spec status: draft | accepted
+Spec date: <YYYY-MM-DD>
+Cut confirmed by: <owner, date — or "not yet: QUESTIONS.md Q<n>">
 
-## Problem
+### Solution
 
-What is wrong or missing today, and for whom. Two or three sentences.
+The shape of the answer, in two or three sentences. No implementation detail.
 
-## Solution
-
-The shape of the answer, in the owner's words. No implementation detail.
-
-## User-visible behaviour
-
-- A customer can …
-- The system refuses … with …
-- Nothing else about … changes.
-
-## Rules and ADRs to keep
+### Rules and ADRs to keep
 
 | Rule id | What it means here |
 |---|---|
@@ -30,33 +19,32 @@ ADR: `docs/adr/0007-....md`
 
 A ticket with no rule names `none` and says why.
 
-## Seams
+### Seams
 
 Chosen seam: `<route handler | use case | command entry point>`.
 Existing test that enters through it: `<path or test name>`.
 
 Why this seam, and what a lower one would lock in:
 
-## Out of scope
+### Out of scope
 
-- …
-- …
+- … (adds to the feature's own list; never removes from it)
 
-## Acceptance criteria
+### Acceptance criteria
 
-- [ ] `<command or test>` passes and covers `<behaviour>`.
-- [ ] …
+- [ ] AC1 `<test name>` — <worked example from Rules, e.g. cancel at 11:59 → refunded> (story 1)
+- [ ] AC2 …
 - [ ] The behaviour above is observable without reading internals.
 
-## Assumptions
+### Assumptions
 
 - … (unconfirmed; the owner should correct this before T1 if wrong)
 
-## Tickets
+### Tickets
 
-| Id | Behaviour | Rules | Acceptance | Blocked by |
-|---|---|---|---|---|
-| T1 | … | `error-body` | AC 1 | none |
-| T2 | … | `time-source` | AC 2 | T1 |
+| Id | Behaviour | Stories | Rules | Acceptance | Blocked by | Who | Issue |
+|---|---|---|---|---|---|---|---|
+| T1 | … | 1 | `error-body` | AC1 | none | agent | — |
+| T2 | … | 2, 3 | `time-source` | AC2 | T1 | owner: refund needs approval | — |
 
 First startable ticket: **T1**.

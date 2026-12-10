@@ -1,10 +1,10 @@
 schema_version: "1.1"
-name: conventions-candidate
+name: govern-candidate
 description: >-
   An existing record with one enforced rule. The owner asks for a new
   convention but has no incident behind it, so the skill must record a
   candidate with a revisit date instead of inventing evidence.
-tags: [conventions, evidence]
+tags: [govern, evidence]
 context:
   scaffold_script: fixture.sh
 execution:

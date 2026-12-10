@@ -1,5 +1,5 @@
 ---
-name: conventions
+name: govern
 description: >-
   Agree how a software project is built, with its owner, once: what a unit is
   and where it lives, which units may use which, the contracts every unit
@@ -13,21 +13,24 @@ description: >-
   "ตั้ง architecture", "ล็อกโครงสร้าง", "ทำ lint กัน import ข้าม feature",
   "เปลี่ยน error format", "set up conventions for this repo", "agents keep
   putting files in the wrong place"; a new check is built and proven here.
-  Not for re-proving checks that already exist (prove), formatter or style settings with no unit rule, building or
-  changing a unit (build-unit), or fixing code that breaks a convention
-  (refactor).
+  Formerly named conventions. Not for what a feature must do or its business
+  rules (grill), re-proving checks that already exist (prove), formatter or
+  style settings with no unit rule, building or changing a unit
+  (build-unit), or fixing code that breaks a convention (refactor).
 ---
 
-# Conventions
+# Govern
 
 Every unit written later copies whatever it reads first, so an unrecorded or
 contradictory convention gets copied a dozen times before anyone notices.
-This skill makes each convention a decision the owner takes once, records it
+This skill governs how code is built, not what a feature does (that is
+`grill`). It makes each convention a decision the owner takes once, records it
 where people and agents read it, and installs a check that fails in CI — then
 proves the check fails on a real violation.
 
 This file is the session guide. The mechanics live in `references/` and are
-read only when that step is running: `grilling.md` (how to ask), `checks.md`
+read only when that step is running: `../grill/references/grilling.md`
+(how to ask, shared with `grill`), `checks.md`
 (building a check), `record.md` (ADRs, `AGENTS.md`, ownership),
 `deciding.md` (one open point), `escalation.md` (when to stop),
 `sources.md` (where knowledge of the stack comes from), and
@@ -93,21 +96,21 @@ violation per boundary; no subagent → write them yourself and say so in
 
 **3. Ask only what the code does not answer.** Build the design tree and ask
 the frontier whose parents are decided; stop when an answer would no longer
-change a rule, a template or the next unit. `references/grilling.md` is the
+change a rule, a template or the next unit. `../grill/references/grilling.md` is the
 method. Check the applicable packs (`references/packs/`: `api`, `web`,
 `mobile`, `worker`, `library`, plus `common`) so nothing usual is forgotten;
 a pack is questions, never answers.
 
 Two things are never skipped: every decision an ADR makes gets a
 `rules.json` entry, and every business rule the README implies goes to
-`QUESTIONS.md` for the owner or domain-modeling. Read the README for the
+`QUESTIONS.md` for the `grill` skill. Read the README for the
 shape of the domain too: something one party can claim at a time (a slot, a
 seat, stock), something that moves through stages (booked, shipped), and any
 "within N hours" rule each open a question. In small mode, cover only the
 "First unit runs" item and what the README or an ADR already decides; on a
 running project that item only records how it runs today — what is missing is
-`open`, not built now. An ambiguous term is a domain question: suggest
-domain-modeling. This skill never writes `GLOSSARY.md` or `CONTEXT.md`.
+`open`, not built now. An ambiguous term is a domain question for `grill`,
+which owns `GLOSSARY.md`; this skill never writes it.
 
 **4. Record.** An ADR, its `rules.json` entry, and the `AGENTS.md` guidance
 and Flows, in the formats of `references/record.md`. Every decision gets exactly
@@ -132,7 +135,7 @@ fix the check, never weaken the probe.
 proposed), what enforces each rule and the prove result, contradictions
 found, what is still open, and anything that needs the owner's yes (a CI
 change, a hook). Name what this skill does not decide and who should:
-business rules (domain-modeling or the owner), design, deploy, infra,
+business rules and terms (`grill`), design, deploy, infra,
 monitoring, cost, and what agents may do on a machine.
 
 ## Revise

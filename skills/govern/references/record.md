@@ -1,12 +1,12 @@
 # Record and guidance
 
-The files `conventions` writes, and who may change them. Read this when you
+The files `govern` writes, and who may change them. Read this when you
 are recording decisions or setting up `AGENTS.md`, not before.
 
 ## ADRs — `docs/adr/`
 
-Number after the highest that exists; this is the same log domain-modeling
-uses, never a second one. One short paragraph: context, decision, why.
+Number after the highest that exists; this is the same log `grill` writes
+business rules to, never a second one. One short paragraph: context, decision, why.
 
 - `Status: proposed|accepted`. Only the owner's own answer makes it accepted.
 - `Decided-by: <who>, <YYYY-MM-DD>` on an accepted ADR, written only from
@@ -37,13 +37,14 @@ these lines adapted to the project's words:
 ```text
 Add a unit, change one even slightly, or fix a bug in one: the build-unit skill.
 Restructure code without changing what it does: the refactor skill.
-Plan a decided feature: the spec skill.
+Decide what a feature must do, its business rules and terms: the grill skill.
+Plan a decided feature into tickets: the spec skill.
 Review a diff against the rules and the spec: the review skill.
 Show a feature works when the app runs: the verify skill.
 Prove a check catches its violation: the prove skill.
 The same mistake a second time: the correct skill.
 Start a new session: the brief skill.
-A decision the record does not make: stop and ask through the conventions
+A decision the record does not make: stop and ask through the govern
 skill, never decide it in code.
 Before writing a helper or component, search the shared places for one.
 Before editing a unit, read .conventions/rules.json and the ADRs it names.
@@ -67,23 +68,26 @@ Flows. Copy the matching flow into your task list before starting; keep a
 skipped step in the list with the reason. Open each skill's SKILL.md when
 its step starts; do not act on this summary of it.
 
-Feature: build-unit → check → verify → review.
-  Spans more than one session, or the owner asks for a plan: spec first.
-  Needs a decision the record does not make: conventions (one point) first.
+Feature: grill → spec → build-unit (per ticket) → check → verify → review.
+  docs/specs/ already has an accepted file for it: start at spec, or at
+  build-unit with its next startable ticket.
+  One behaviour that an accepted spec, ADR or the request fully states
+  (who, the rule, the refusal): build-unit → check → verify → review.
+  Needs a build decision the record does not make (layout, errors, a
+  shared contract): govern (one point) first.
 Small change (one function, field or rule, no new decision):
   build-unit → check. verify only when a user can see it.
 Bug: build-unit (bug path: failing reproduction first) → check → verify.
   The same mistake before (a revert, an earlier fix): correct instead.
-Drift or a check that flags old code: audit → refactor or conventions.
+Drift or a check that flags old code: audit → refactor or govern.
 Starting or handing off a session: brief.
 ```
 
 Branch on a fact the agent can check (sessions, a decision in the record, a
-revert in history), not on how big the work feels. When the project has
-another workflow skill set installed that covers a step (a grilling, spec or
-review skill), name the one that owns each step here, as `sources.md` does
-for stack knowledge; whatever owns a step, its result lands in this record
-(ADRs, `rules.json`, spec paths), and where they disagree the record wins.
+revert in history, an accepted file in `docs/specs/`), not on how big the
+work feels. Every step is a keel skill and lands its result in this record
+(ADRs, `rules.json`, `GLOSSARY.md`, `docs/specs/`). Other installed skills
+are sources of stack knowledge (`sources.md`), never owners of a step.
 
 ## Read first
 
@@ -105,7 +109,7 @@ review. It needs the owner's yes, so list it in the report. The
 `PreToolUse` hook in `checks.md` holds the same paths while an agent works.
 
 The Guidance section also says: units are added and changed without touching
-these paths; a change there goes through the conventions skill.
+these paths; a change there goes through the govern skill.
 
 ## Monorepo
 

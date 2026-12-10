@@ -10,7 +10,7 @@ description: >-
   boundary checks", "the check has never failed", "coverage.json", "put
   prove --verify in CI", "พิสูจน์ว่า check จับได้จริง", "re-prove หลังอัปเกรด",
   "เช็กว่า gate ยังทำงาน". Not for deciding or changing a convention
-  (conventions), for showing that a feature works at runtime (verify), or
+  (govern), for showing that a feature works at runtime (verify), or
   for reviewing a diff (review). The script lives at `scripts/prove.py` next
   to this file.
 ---
@@ -31,7 +31,7 @@ rules should be, and it does not show that a feature runs.
 Read `.conventions/rules.json` (`check`, `timeout`, `rules`, `templates`,
 `units`) and `.conventions/coverage.json` when it exists. Read the ADRs the
 rules name when a failure is not obvious. Do not edit rules, probes or
-`AGENTS.md` here: a wrong rule goes back to conventions.
+`AGENTS.md` here: a wrong rule goes back to govern.
 
 No `.conventions/` → say so and stop. There is nothing to prove.
 
@@ -77,10 +77,10 @@ a feature works at runtime is the `verify` skill's job, not this one.
   the rule.
 - **A rule has no exam** → it needs `notApplicable`, `deferred`,
   `proseOnly`, `candidate` or `retired` with a reason, or an `open`
-  question. Hand that to conventions; do not invent probes here.
+  question. Hand that to govern; do not invent probes here.
 - **A rule fails for a broken record** (missing ADR, expired exception, a
   unit no rule touches, a path that matches nothing) → hand it to
-  conventions with the exact message.
+  govern with the exact message.
 
 Only one rule is fixed at a time: a run with several new failures has several
 causes, and fixing them together turns into guessing.

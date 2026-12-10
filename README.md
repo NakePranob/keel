@@ -42,18 +42,23 @@ module, a web route, a mobile screen or a background job.
    with a check.
 4. **Catch drift.** An audit finds where the code has started doing one
    thing two ways and turns each finding into an issue to fix or decide.
-5. **Review, verify, and learn.** A decided feature becomes a spec and
-   tickets; each diff is reviewed against the rules, the spec, and what it
+5. **Decide each feature before it is built.** keel questions you about
+   what a feature must do (who, the rules, what is refused, the edge cases,
+   each with a worked example) and writes the answers where the spec and
+   the tests use them.
+6. **Review, verify, and learn.** A decided feature becomes a spec and
+   tickets you confirm; each diff is reviewed against the rules, the spec, and what it
    could break; a finished
    feature is driven on the running app; and the same mistake twice becomes
    a rule, not a third fix.
 
 | Skill | When |
 |---|---|
-| `conventions` | once to set up the core, then one decision at a time |
-| `spec` | after a decision, to write the spec and its tickets |
+| `govern` | once to set up how code is built and checked, then one decision at a time (was `conventions`) |
+| `grill` | before a feature: what it must do, its business rules and terms |
+| `spec` | after `grill`, to plan the feature into tickets you confirm |
 | `prove` | to show every check catches its violation, and seal it |
-| `build-unit` | a new feature, module, page, screen or job; any change to an existing one, however small; a bug fixed from a failing reproduction |
+| `build-unit` | a new feature, module, page, screen or job; any change to an existing one, however small (tests written first); a bug fixed from a failing reproduction |
 | `refactor` | fix code that breaks a rule, merge duplicates, split what grew too big, without changing behaviour |
 | `verify` | to show a finished feature works when the app runs |
 | `review` | to review a diff against the rules and the spec, and what it could break |
@@ -64,7 +69,8 @@ module, a web route, a mobile screen or a background job.
 You don't need to name the skill. "add a settings screen" picks `build-unit`
 on its own.
 
-**Two ways in.** Plan first (`conventions` → `spec` → `prove`), or start
+**Two ways in.** Plan first (`govern` once, then per feature `grill` →
+`spec` → `build-unit`), or start
 from damage: when the owner corrects the same thing twice, `correct` builds
 the rule from the real mistake. `audit` is the sweep between the two.
 
@@ -211,6 +217,10 @@ breaks a new rule can stay as an exception with an expiry date.
 
 ## With other skills
 
+keel covers the whole flow itself, from the first question about a feature
+to the review of its diff; it does not hand a step to another workflow
+skill set. Other skills serve as sources of stack knowledge only.
+
 keel holds what your project decided; it carries no React, Go or database
 know-how of its own. Before it asks how your code should be split, it looks
 for a source for your stack: a skill you already have installed, otherwise a
@@ -230,9 +240,10 @@ own linter like any other rule.
   owner, the audit-to-issue flow on a live repository.
 - **No lock-in.** Everything lives in your repo as ADRs, JSON, templates and
   checks. Remove keel and CI still enforces the rules.
-- **Out of scope:** business rules, visual design, deploy, infrastructure,
-  monitoring, and fixing security issues the audit finds. keel names what's
-  missing and leaves those to you.
+- **Out of scope:** visual design, deploy, infrastructure, monitoring, and
+  fixing security issues the audit finds. keel names what's missing and
+  leaves those to you. Business rules are decided with you in `grill`;
+  keel does not invent them.
 
 ## Install
 
@@ -283,7 +294,7 @@ agent's skills docs. In Gemini CLI, run `/skills list` to see what it found.
 
 The agent needs a shell and `python3`; the audit opens issues with `gh` when
 it is available. keel is developed and tested on Claude Code. On other agents
-the skills work the same, except the Claude Code hooks that `conventions` can
+the skills work the same, except the Claude Code hooks that `govern` can
 install: they do nothing there, while the lint and CI checks still hold. The
 `PreToolUse` hook is the only guard that stops an agent editing the record
 while it works, and it exists in Claude Code only; elsewhere, CI and branch
@@ -291,19 +302,35 @@ protection are what hold `.conventions/`.
 
 ## Upgrading from 1.0
 
+Two renames and one new skill; the old names are gone.
+
+- `conventions` is now `govern`: it decides how code is built and keeps it
+  checked. "set up conventions" still reaches it, and `.conventions/` keeps
+  its name. Replace "the conventions skill" with "the govern skill" in your
+  `AGENTS.md` and in any hook message keel installed.
+- New `grill` decides what a feature must do before it is planned. It owns
+  `GLOSSARY.md` and business-rule ADRs, and writes a feature file in
+  `docs/specs/` that `spec` continues. A spec written before 2.0 keeps
+  working; new ones use the new two-part file.
+- `spec` now numbers stories, marks each ticket `agent` or `owner`, asks you
+  to confirm the cut, and publishes tickets to your tracker only when you
+  ask.
+- `build-unit` writes failing tests from the acceptance criteria before the
+  code, for new units and changes too, not only bugs.
+
 `add-unit` and `change-unit` are now one skill, `build-unit`, which also
 fixes a one-off bug from a failing reproduction (before, no skill took a
-first-time bug). The old names are gone.
+first-time bug).
 
 - In each `AGENTS.md` keel wrote, replace the two lines "Add a unit: the
   add-unit skill." and "Change a unit, even slightly: the change-unit
   skill." with "Add a unit, change one even slightly, or fix a bug in one:
   the build-unit skill." (`/keel:build-unit` in Claude Code).
-- Add the "Flows" block from `skills/conventions/references/record.md` to
-  `AGENTS.md` (or ask `conventions` to): which skills run in which order,
+- Add the "Flows" block from `skills/govern/references/record.md` to
+  `AGENTS.md` (or ask `govern` to): which skills run in which order,
   with the branches for small changes, bugs and multi-session work.
 - Nothing in `.conventions/` changes.
-- `conventions` now looks up a source for your stack (an installed skill,
+- `govern` now looks up a source for your stack (an installed skill,
   else the official docs) before it asks how code is split, and lists the
   skills it relies on in `AGENTS.md` "Read first".
 

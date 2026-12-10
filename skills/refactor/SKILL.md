@@ -13,7 +13,7 @@ description: >-
   legacy expires next week", "ทำ spec refactor", "แก้โค้ดที่ไม่ตรง convention",
   "ย้ายไปเป็น component กลาง", "โค้ดซ้ำกันหลายที่ รวมเป็น function เดียว",
   "แยกไฟล์นี้ มันใหญ่เกินไป". Not for adding a unit, changing what it does or fixing a bug
-  (build-unit), or deciding a convention (conventions).
+  (build-unit), or deciding a convention (govern).
 ---
 
 # Refactor
@@ -37,10 +37,10 @@ comment.
 
 - No `.conventions/` → there is no recorded shape to refactor toward.
   Refactor toward the pattern most of the code already uses, say that
-  nothing records it, and offer the conventions skill.
+  nothing records it, and offer the govern skill.
 - The target needs a decision the record does not make (where shared code
   lives, what a shared component may contain) → stop on that point and hand
-  it to conventions. A refactor never decides a convention.
+  it to govern. A refactor never decides a convention.
 
 ## 2. Find every place
 
@@ -101,7 +101,7 @@ owner is unreachable, do only the steps that touch one unit.
 
 Before moving anything, every behaviour the spec lists must be held by a
 test that passes on the current code. No test runner in the project →
-which one is a decision: hand it to conventions ("Point (one open decision)")
+which one is a decision: hand it to govern ("Point (one open decision)")
 first. Until it is decided, do only what the compiler or build alone
 proves safe (deleting code nothing references, moving an import) and say
 so in the spec. Use the tests that exist; where none
@@ -148,7 +148,7 @@ it makes in `.conventions/` is deleting an exception whose code it fixed,
 since that only tightens a rule; then it runs `prove.py --root .` if the
 project has it. If a hook refuses edits to `.conventions/`, leave the
 exception and name it in the report for the owner to delete. If the check itself looks wrong, say so and leave it to
-conventions.
+govern.
 
 Report: the spec's path, what moved where, every place found and which were
 left, the pinned tests, the check result, exceptions removed, and the bugs

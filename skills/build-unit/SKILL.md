@@ -6,14 +6,17 @@ description: >-
   mobile screen, a job) copied from the project's own template, a change to
   an existing one following that unit's own pattern, or a bug fixed from a
   failing reproduction. One skill from request to green check; formerly
-  add-unit and change-unit. Use for every feature or change, however small,
+  add-unit and change-unit. Takes work whose behaviour is decided: a ticket,
+  an accepted feature file, or a request that states the rule; a new area
+  whose rules nobody has decided goes to grill first. Use for every feature or change, however small,
   because a small change is where a second way of doing things slips in —
   "add suppliers", "we need a settings screen", "build the booking part",
   "add a cancel endpoint to orders", "customers need a phone number", "refuse
   an order over the limit", "cart total returns NaN, fix it", "is this module
   getting too big", "เพิ่ม module", "ทำหน้าใหม่", "ทำ feature ใหม่", "เพิ่ม
   endpoint", "เพิ่ม field", "เพิ่มเงื่อนไข", "แก้บั๊ก", "module นี้ควร refactor
-  ไหม". Not for deciding conventions (conventions), restructuring without
+  ไหม". Not for deciding conventions (govern), deciding what an undecided
+  feature must do (grill), restructuring without
   changing behaviour (refactor), the same mistake a second time (correct), or
   planning a feature into tickets (spec).
 ---
@@ -37,17 +40,20 @@ A request that crosses one follows the ADR — a "cancel" that hard-deletes
 in a project that decided to keep history is the common case.
 
 - No `.conventions/` and a new unit → stop: the project has not decided what
-  a unit is. Offer the conventions skill; do not invent a layout. For an
+  a unit is. Offer the govern skill; do not invent a layout. For an
   existing unit, follow its own pattern and say that nothing records it.
 - The work needs a decision the record does not make (the first payment,
   the first soft delete, the first public route) → hand that point to
-  conventions ("Point (one open decision)"). In a project set up small this
+  govern ("Point (one open decision)"). In a project set up small this
   is normal. Stop for money, deleting data, permissions, a schema or a
   public contract; otherwise take the narrowest local choice, comment it,
-  and list it for conventions. The policy is
-  `conventions/references/escalation.md` in the same skills folder. A rule
+  and list it for govern. The policy is
+  `govern/references/escalation.md` in the same skills folder. A rule
   that points to a file that does not exist (`QUESTIONS.md Q1`) is
   reported, not guessed around.
+- The behaviour itself is undecided (who may do it, the limit, what is
+  refused) and no spec, ADR or the request states it → stop and offer the
+  grill skill; a business rule guessed in code becomes the rule.
 
 ## 2. Pick the path
 
@@ -60,6 +66,15 @@ in a project that decided to keep history is the common case.
   fix of the same thing), stop: that is the correct skill.
 
 One request can touch several units; take each through its own path.
+
+**New and Change start with tests.** Before the code, write the tests for
+the behaviour at the seam the spec names (or the one the unit's tests
+already use): one per acceptance criterion of the ticket, or per behaviour
+the request states, with the worked examples as their cases. Run them and
+see each fail for the right reason (missing behaviour, not a typo or a
+broken import). Then build until they pass. A behaviour no test can reach
+is driven through the `verify` feature map instead, and named in the
+report.
 
 ## 3. New: copy, rename, make real
 
@@ -83,7 +98,7 @@ copy from a real unit when a template exists.
 what the request asks for, following the pattern the template shows; do not
 introduce a second way of doing something the template already does. If
 the template and the existing units disagree, follow the template and
-report the contradiction for conventions. Add whatever the rules say a
+report the contradiction for govern. Add whatever the rules say a
 unit ships with (migrations, tests, a permission, a route registration) and
 wire it in at `units.wiring`. Then step 6.
 
@@ -93,7 +108,7 @@ wire it in at `units.wiring`. Then step 6.
 endpoint, field, rule) and follow its path through every layer it touches;
 the change should look like its sibling. If the unit does the same thing two
 ways, follow the way the ADRs or rules name; if neither does, ask which and
-suggest recording the answer through conventions. Nothing like it yet (the
+suggest recording the answer through govern. Nothing like it yet (the
 unit's first validation, its first error) → follow the template and the
 ADRs; with neither, it is a missing decision (step 1).
 
@@ -128,7 +143,7 @@ internals; use the boundary the rules name. Then step 6.
 
 Before writing a helper, component, hook or type in any path, search the
 shared places (`units.shared`) for one that does it and use it, or add a
-variant the way the conventions say. If the same code exists only inside
+variant the way the record says. If the same code exists only inside
 another unit, do not copy it: offer the refactor skill to move it to shared
 first. If the owner wants the work now, copy once, mark the copy with a
 comment naming the original, and list it in the report.
@@ -136,7 +151,7 @@ comment naming the original, and list it in the report.
 ## 7. Health
 
 For a changed unit, say plainly if it has outgrown its shape: it holds real
-business rules in a shape the conventions call "lean", it talks to many
+business rules in a shape the record calls "lean", it talks to many
 other units, or one file carries most of it. Recommend the move; do not do
 it unasked. When the owner wants it done, that is the refactor skill.
 
@@ -144,15 +159,15 @@ it unasked. When the owner wants it done, that is the refactor skill.
 
 Run the project's `check`; it must pass. Fix the code, never the rule: this
 skill never edits `.conventions/`, `docs/adr/`, `AGENTS.md` or `CLAUDE.md`.
-If a rule itself seems wrong, say so and leave it to conventions.
+If a rule itself seems wrong, say so and leave it to govern.
 
 When a unit folder under `units.at` was added, renamed or removed, also run
 the project's prove copy (`python3 .conventions/prove.py --root . --verify`,
 the command CI runs) when it exists: the folder changes what each enforced
 rule covers, and a new unit no rule touches fails there even when `check`
-passes. Hand a missing `covers` or `exempt` to conventions; do not edit the
+passes. Hand a missing `covers` or `exempt` to govern; do not edit the
 record here. If `rules.json` still has a template `sample` and this was the
-first real unit, say so: conventions should point the probes at the real
+first real unit, say so: govern should point the probes at the real
 unit.
 
 Then read each rule no check enforces (`proseOnly`, `open`, `deferred`,

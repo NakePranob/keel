@@ -12,5 +12,7 @@
  {"query": "set up prettier with 2-space indent and single quotes", "should_trigger": false},
  {"query": "write an ADR about why we picked postgres over mongo, we decided last week", "should_trigger": false},
  {"query": "cart total is wrong when a member buys two mangos, can you find the bug", "should_trigger": false},
- {"query": "สรุป glossary คำศัพท์ domain ของระบบ ลง CONTEXT.md ให้หน่อย account กับ customer ต่างกันยังไง", "should_trigger": false}
+ {"query": "สรุป glossary คำศัพท์ domain ของระบบ ลง CONTEXT.md ให้หน่อย account กับ customer ต่างกันยังไง", "should_trigger": false},
+ {"query": "customers want to cancel bookings, ask me whatever you need to pin down the cancellation rules before we build it", "should_trigger": false},
+ {"query": "ช่วยถามให้ครบก่อนว่า feature คืนเงินควรมีเงื่อนไขอะไรบ้าง", "should_trigger": false}
 ]

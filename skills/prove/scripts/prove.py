@@ -791,7 +791,7 @@ def sealed(root, rules, only=None):
 def prove(root, only=None):
     path = os.path.join(root, ".conventions/rules.json")
     if not os.path.exists(path):
-        sys.exit(f"no {path}: run the conventions skill first")
+        sys.exit(f"no {path}: run the govern skill first")
     rules = json.load(open(path))
     cmd = rules.get("check")
     if not cmd:

@@ -9,7 +9,7 @@ description: >-
   Use for "this happened again", "we reverted this before", "the owner keeps
   fixing the same thing", "เกิดขึ้นอีกแล้ว", "แก้เรื่องเดิมซ้ำ", "revert
   เรื่องนี้อีกแล้ว", "ทำไมพลาดเรื่องนี้อีก". Not for a one-off bug (build-unit),
-  for a first-time convention (conventions), or for restructuring code
+  for a first-time convention (govern), or for restructuring code
   without a repeated mistake (refactor).
 ---
 
@@ -95,7 +95,7 @@ Write, on the task's branch or in one PR:
   the probe;
 - the `AGENTS.md` line only when an agent must read something new.
 
-This is the one skill besides conventions that may add to the record; it may
+This is the one skill besides govern and grill that may add to the record; it may
 not change an existing rule. If a CODEOWNERS or `PreToolUse` guard refuses
 the edit, put the same text in a `decision` issue for the owner and say so.
 

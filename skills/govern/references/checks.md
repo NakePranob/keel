@@ -1,6 +1,6 @@
 # Build the checks
 
-This file is the mechanics behind `conventions` step 5: choosing an enforcer,
+This file is the mechanics behind `govern` step 5: choosing an enforcer,
 shaping a probe, wiring hooks, and earning a template. Read it when you are
 actually building checks, not before.
 
@@ -73,8 +73,8 @@ hooks in `.claude/settings.json`, written from the current hooks docs:
   hook is already active, so a check the agent cannot fix does not loop.
 - **before an edit to the record** (`PreToolUse` on `Edit|Write`): refuse
   edits to `.conventions/`, `docs/adr/`, the enforcers' config files
-  (`enforcer.at`), `AGENTS.md` and `CLAUDE.md`, naming the conventions
-  skill as the way to change them. Agents have been seen switching a lint
+  (`enforcer.at`), `AGENTS.md` and `CLAUDE.md`, naming the govern
+  skill as the way to change them (`grill` for a business-rule ADR). Agents have been seen switching a lint
   rule off to get green; CODEOWNERS catches that at review, this catches
   it as it is typed. While this skill itself is building the record, the
   owner turns the hook off or runs it in a session without it.

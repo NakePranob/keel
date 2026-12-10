@@ -3,7 +3,7 @@
 build-unit and audit both meet decisions the record does not make:
 the first soft delete, the first money field, the first public route, two
 error shapes already in the code. This file is the one policy they follow;
-each skill hands the point to conventions ("Point (one open decision)"), which
+each skill hands the point to govern ("Point (one open decision)"), which
 records it and builds its check.
 
 **Stop the work and ask now** only when a wrong guess means tearing work out
@@ -36,5 +36,5 @@ by a guard (CODEOWNERS, the `PreToolUse` hook), put the same text in a
 through.
 
 The working skill keeps its own boundary: it never edits `.conventions/`,
-`docs/adr/`, `AGENTS.md` or `CLAUDE.md`. The record changes in conventions,
+`docs/adr/`, `AGENTS.md` or `CLAUDE.md`. The record changes in govern,
 and the work that asked uses the answer at once.

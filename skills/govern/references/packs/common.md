@@ -106,4 +106,4 @@ already answer it.
   Which moves are legal, who may make them, and is the history kept?
 - **Domain rules.** Rules about the business, not the code (opening hours,
   limits, who may do what) belong to the domain, not here: name them and send
-  them to domain-modeling or the owner; do not decide them as conventions.
+  them to the `grill` skill; do not decide them as conventions.

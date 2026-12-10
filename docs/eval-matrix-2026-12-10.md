@@ -47,3 +47,24 @@ re-prove stay away). Two positive cases are unstable at `--max-turns 4`:
 "ทำ lint กันไม่ให้ feature import ไส้ใน… แล้วพิสูจน์" 4/5 and "starting a new
 expo mobile app" 4/5 across a 3-run and a 2-run pass. Read as noise around
 a working description, not a fixed miss.
+
+## 2026-12-11: grill, govern (was conventions), spec, build-unit
+
+Fixture: the same trigger-shop, its `AGENTS.md` guidance updated for grill
+and govern. One run per case.
+
+| Skill | Passed | False +/- |
+|---|---|---|
+| build-unit | 29/34 | 2/3 |
+| govern | 16/16 | 0/0 |
+| grill | 20/20 | 0/0 |
+| spec | 15/15 | 0/0 |
+
+The first pass had build-unit at 26/34: six new-feature requests that state
+no rule ("we need a booking system", "add a shipping feature") stopped
+reaching build-unit once grill existed. That is the routing the new Feature
+flow asks for, so those cases are now `false` for build-unit and three of
+them are `true` for grill; build-unit's description now says it takes work
+whose behaviour is decided. A request that states its rule ("cancel unless
+shipped; refuse with ORDER_SHIPPED") is a grill negative. The remaining
+build-unit misses were not inspected case by case.

@@ -1,10 +1,10 @@
 schema_version: "1.1"
-name: conventions-small-setup
+name: govern-small-setup
 description: >-
   A repo with no `.conventions/` and a few features already in place. The
   owner picks small mode and approves recommendations, so the skill must
   record a small core instead of running the full interview.
-tags: [conventions, setup]
+tags: [govern, setup]
 context:
   scaffold_script: fixture.sh
 execution:

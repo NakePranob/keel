@@ -3,7 +3,7 @@
 build-unit or audit hit a decision the record does not make (the
 first soft delete, the first money field, two error shapes in the code).
 Decide that one point, not the pack around it. This file is the detail behind
-`conventions` → "Point (one open decision)".
+`govern` → "Point (one open decision)".
 
 **When to ask.** `references/escalation.md` holds the policy build-unit,
 audit and this skill all follow: stop for money, deleting data,
