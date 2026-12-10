@@ -8,13 +8,14 @@ description: >-
   for any language, framework or project type (API, web, mobile, worker, CLI,
   monorepo); reads the stack from the project. Use when starting or adopting
   a repo with no `.conventions/`, when someone wants to change a convention,
-  add lint or architecture rules that stop one module importing another's
-  internals, or re-prove checks after an upgrade — "วาง convention",
+  or add lint or architecture rules that stop one module importing another's
+  internals — "วาง convention",
   "ตั้ง architecture", "ล็อกโครงสร้าง", "ทำ lint กัน import ข้าม feature",
   "เปลี่ยน error format", "set up conventions for this repo", "agents keep
-  putting files in the wrong place", "re-prove the boundary checks". Not for
-  building or changing a unit (build-unit), or fixing code that
-  breaks a convention (refactor).
+  putting files in the wrong place"; a new check is built and proven here.
+  Not for re-proving checks that already exist (prove), formatter or style settings with no unit rule, building or
+  changing a unit (build-unit), or fixing code that breaks a convention
+  (refactor).
 ---
 
 # Conventions

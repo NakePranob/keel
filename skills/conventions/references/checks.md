@@ -37,7 +37,14 @@ violation probes:
 
 Some rules have no off-the-shelf tool anywhere (which module owns which
 table, a tenant filter on every query, migration pairs); a short test is
-normal for those. Every check prints the rule id and the offending file when
+normal for those. A rule the compiler or build already holds (Go refuses
+import cycles and imports of another tree's `internal/`) names that
+enforcer and gets no code of its own; its probe still runs. Record per rule
+which rung was tried and why it could not catch the probe. A checker the
+project writes for itself is code someone maintains: when it grows past a
+short test (a pilot on Go wrote 486 lines for seven rules where a linter
+config could hold some), list it in the report for the owner's yes, with
+the maintained tool that would replace part of it. Every check prints the rule id and the offending file when
 it fails, so a failure leads back to the decision. The check command runs
 every step and fails at the end, not `a && b && c`: a compiler that stops
 first never prints a rule id, and the probe looks uncaught. It includes the

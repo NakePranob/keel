@@ -4,7 +4,7 @@
  {"query": "we want to switch our error responses to RFC 9457 problem+json across the whole codebase, and make sure nobody writes the old shape again", "should_trigger": true},
  {"query": "ทำ lint กันไม่ให้ feature import ไส้ใน feature อื่นได้ไหม แล้วพิสูจน์ด้วยว่ามันจับได้จริง", "should_trigger": true},
  {"query": "starting a new expo mobile app with my team, before anyone writes screens I want us to agree on how a feature is laid out and lock it in", "should_trigger": true},
- {"query": "the boundary checks in .conventions were written months ago, can you re-prove they still catch violations after the eslint upgrade?", "should_trigger": true},
+ {"query": "the boundary checks in .conventions were written months ago, can you re-prove they still catch violations after the eslint upgrade?", "should_trigger": false},
  {"query": "ตกลงกันว่า module คุยกันยังไงดี ตอนนี้บางที่ import ตรง บางที่ผ่าน interface", "should_trigger": true},
  {"query": "fix the eslint errors in src/features/cart/cart.ts", "should_trigger": false},
  {"query": "add a wishlist feature where customers save products for later", "should_trigger": false},
