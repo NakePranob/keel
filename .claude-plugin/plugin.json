@@ -1,7 +1,7 @@
 {
   "name": "keel",
   "description": "Keep any codebase built one way: agree its conventions once, prove the checks bite, spec and review every change, and turn repeated mistakes into rules.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "Pranob Onphaeng"
   },

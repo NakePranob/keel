@@ -61,8 +61,10 @@ generator wrote may make claims; keep only what is true. Claude Code reads
 
 In the same section, list every place that holds a decision an agent must
 read before working, each with one line on what it holds: the glossary, the
-ADR log, each `.conventions/`, other agent docs, spec folders. List only
-paths that exist; never point to a file that is not there.
+ADR log, each `.conventions/`, other agent docs, spec folders. Add each
+skill `sources.md` recorded, with the topic it owns and the line "where it
+disagrees with `.conventions/`, the record wins". List only paths that
+exist; never point to a file that is not there.
 
 ## Who may change the record
 

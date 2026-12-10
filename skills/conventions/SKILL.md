@@ -28,7 +28,8 @@ proves the check fails on a real violation.
 This file is the session guide. The mechanics live in `references/` and are
 read only when that step is running: `grilling.md` (how to ask), `checks.md`
 (building a check), `record.md` (ADRs, `AGENTS.md`, ownership),
-`deciding.md` (one open point), `escalation.md` (when to stop), and
+`deciding.md` (one open point), `escalation.md` (when to stop),
+`sources.md` (where knowledge of the stack comes from), and
 `rules-format.md` (the JSON).
 
 ## Start here
@@ -61,6 +62,13 @@ ways — an agent copies whichever side it reads first.
 No code yet: ask workload, which parts exist and whether they share a repo,
 each part's stack, how code splits into units, and what is inside a unit — in
 that order, each answer shaping the next.
+
+Then find the sources for each part's stack (with no code yet, right after
+the stack is answered, before asking how code splits): installed skills
+first, else the official docs a subagent reads; a skill is installed only on
+the owner's yes. Write them to `interview.md`. `references/sources.md` is
+the method. Recommendations from here on rest on those sources, not on
+memory.
 
 **2. Confirm the structure in one message** the owner can answer "yes" to or
 correct line by line:

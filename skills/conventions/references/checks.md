@@ -111,12 +111,11 @@ has: every later unit copies one. So a template is earned, not invented.
 Copy the best real unit, trimmed to one of each thing it does, and record
 where it came from in `templates[].from` (`unit`, `commit`, `checked`). When
 no real unit fits — a project with no code, or a pattern the owner chose
-that the code does not have yet — get its shape, in this order, from: a
-skill already installed for that stack or pattern (in the project's skill
-folders or the session's skill list); a subagent that reads the framework's
-or pattern's current official docs and returns the file layout with
-sources; a registry search for a skill, only with the owner's yes, since
-that installs outside code. What comes back is a proposal: show the owner
+that the code does not have yet — get its shape from the sources setup
+step 1 recorded for that part (`references/sources.md`: an installed skill,
+then the official docs a subagent reads, then a skill installed on the
+owner's yes); for a pattern not looked up then, find its source the same
+way now. What comes back is a proposal: show the owner
 the layout, and where it disagrees with what the owner decided, the owner's
 decision wins. Record `from: {"source": ..., "checked": ...}`. Sources often
 show only the outer layout, rarely what goes inside a unit; for the part no

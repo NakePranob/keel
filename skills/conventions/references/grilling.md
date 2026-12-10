@@ -48,8 +48,10 @@ ADRs, `GLOSSARY.md`. Ask the owner only what the project cannot answer.
 Never ask a fact question ("which test runner?") when `package.json` says it.
 
 When a tool, version or default is part of the recommendation, check the real
-thing (`--version`, `--help`, official docs) and name the source. An
-unverified recommendation is a guess with a citation painted on.
+thing (`--version`, `--help`, official docs) and name the source. A
+recommendation about structure or a pattern names the source from
+`sources.md` it rests on, or says it rests on none. An unverified
+recommendation is a guess with a citation painted on.
 
 ## Stop at the rule
 

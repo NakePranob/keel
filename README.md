@@ -210,6 +210,18 @@ breaks a new rule can stay as an exception with an expiry date.
 - **An AI reviewer on every PR** catches problems after they are written,
   every time. keel decides once and lets a deterministic check hold it.
 
+## With other skills
+
+keel holds what your project decided; it carries no React, Go or database
+know-how of its own. Before it asks how your code should be split, it looks
+for a source for your stack: a skill you already have installed, otherwise a
+subagent that reads the official docs for the versions in your manifest. It
+offers to install a skill only if you want one, says what it overlaps with,
+and reads it first. Each topic gets one source, and `AGENTS.md` says that
+where a skill and your `.conventions/` disagree, your record wins. A skill's
+advice becomes a rule only when you decide it, and is then checked by your
+own linter like any other rule.
+
 ## Status
 
 - **Tested on:** TypeScript projects, all run by the authors: a Node API,
