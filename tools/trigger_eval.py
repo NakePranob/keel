@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Does a skill's description make Claude pick the skill?
 
-  python3 tools/trigger_eval.py skills/add-unit --fixture <project dir> [--runs 2]
+  python3 tools/trigger_eval.py skills/build-unit --fixture <project dir> [--runs 2]
 
 Reads <skill>/evals/trigger.json ([{"query", "should_trigger"}]), runs each
 query with `claude -p` in a fresh copy of a real project, and counts a

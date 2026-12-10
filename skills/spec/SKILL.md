@@ -12,7 +12,7 @@ description: >-
   behaviour, the rules and ADRs it must keep (by rule id), the one seam the
   tests use, what is out of scope, acceptance criteria, and each ticket's
   blocker. Not for interviewing the owner about conventions (conventions),
-  for building the unit (add-unit/change-unit), or for restructuring code
+  for building the unit (build-unit), or for restructuring code
   (refactor). Do not publish to a tracker.
 ---
 
@@ -123,8 +123,7 @@ the tickets follow them.
 
 ## 7. Hand off
 
-The next ticket whose blockers are all done goes to `add-unit` (a new area)
-or `change-unit` (an existing one), with the spec path and the ticket id.
+The next ticket whose blockers are all done goes to `build-unit`, with the spec path and the ticket id.
 When the work is a restructure, it goes to `refactor`. Do not start coding
 here, and do not close tickets: the skill that builds them does. When all
 tickets are done, `verify` shows the feature works, then `review` checks the

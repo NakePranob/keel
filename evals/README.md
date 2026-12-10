@@ -15,7 +15,7 @@ setup case is long: keep `--runs 1` while iterating.
 Results go to `evals/results/` (gitignored). Trigger evals stay in
 `skills/*/evals/trigger.json` and run against a real project:
 
-    python3 tools/trigger_eval.py skills/add-unit --fixture <project dir>
+    python3 tools/trigger_eval.py skills/build-unit --fixture <project dir>
 
 To run every skill's trigger cases and compare them in one table:
 

@@ -35,8 +35,7 @@ A short section saying where units go, that `<check command>` must pass, and
 these lines adapted to the project's words:
 
 ```text
-Add a unit: the add-unit skill.
-Change a unit, even slightly: the change-unit skill.
+Add a unit, change one even slightly, or fix a bug in one: the build-unit skill.
 Restructure code without changing what it does: the refactor skill.
 Plan a decided feature: the spec skill.
 Review a diff against the rules and the spec: the review skill.
@@ -51,7 +50,7 @@ Before editing a unit, read .conventions/rules.json and the ADRs it names.
 ```
 
 Name skills plainly so every agent finds them; add the Claude Code form
-(`/keel:add-unit`) beside it only when the project uses Claude Code. Point to
+(`/keel:build-unit`) beside it only when the project uses Claude Code. Point to
 the ADRs; do not restate them. Add a "Run locally" line. An `AGENTS.md` a
 generator wrote may make claims; keep only what is true. Claude Code reads
 `CLAUDE.md`, not `AGENTS.md`: if there is no `CLAUDE.md`, create one holding

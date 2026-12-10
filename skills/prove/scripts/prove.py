@@ -190,7 +190,7 @@ READ_DIRS = (".conventions", "docs/adr", ".claude", ".cursor", ".github")
 
 
 def form_map(name):
-    """The case forms add-unit renames: Tag, tag, tags, TAG, tag_item, tag-item, tagItem, TagItem."""
+    """The case forms build-unit renames: Tag, tag, tags, TAG, tag_item, tag-item, tagItem, TagItem."""
     words = [w for w in re.split(r"[-_\s]+", str(name)) if w]
     if not words:
         return {}
@@ -221,7 +221,7 @@ def form_map(name):
 def rename_tree(dst, old, new):
     """Rename every case form of old to new in file names and text; return what is left.
 
-    This is the copy step add-unit does by hand. A template that keeps its
+    This is the copy step build-unit does by hand. A template that keeps its
     placeholder in a path or a file is copied with it, so prove fails it here.
     """
     if len(str(old)) < 3:
@@ -618,13 +618,13 @@ def hygiene(root, rules, today=None):
     for t in templates:
         name = t.get("name") or t.get("dir") or "?"
         if name in seen_names:
-            out.append(f"template {name}: two templates share this name: add-unit cannot tell which one to copy")
+            out.append(f"template {name}: two templates share this name: build-unit cannot tell which one to copy")
         seen_names.add(name)
         d = os.path.join(root, str(t.get("dir", "")))
         if not t.get("dir"):
-            out.append(f"template {name}: no \"dir\": add-unit has nothing to copy")
+            out.append(f"template {name}: no \"dir\": build-unit has nothing to copy")
         elif not os.path.isdir(d):
-            out.append(f"template {name}: dir {t['dir']} does not exist: add-unit would copy nothing")
+            out.append(f"template {name}: dir {t['dir']} does not exist: build-unit would copy nothing")
         elif not any(fs for _, _, fs in os.walk(d)):
             out.append(f"template {name}: {t['dir']} is empty: a template with no file teaches nothing")
         ph = t.get("placeholder") or os.path.basename(str(t.get("dir", "")).rstrip("/"))
@@ -683,7 +683,7 @@ def hygiene(root, rules, today=None):
                 if not re.search(r"(?<![\w-])" + re.escape(layer) + r"/", text, re.I):
                     out.append(f"template {name}: {doc} does not explain {layer}/: say what it holds and what it may import")
             if ph and str(ph) not in text:
-                out.append(f"template {name}: {doc} does not name the placeholder {ph!r}: add-unit renames it, so the doc says what becomes what")
+                out.append(f"template {name}: {doc} does not name the placeholder {ph!r}: build-unit renames it, so the doc says what becomes what")
         for layer in layers or []:
             rule = next((r for r in rules.get("rules", []) if r["id"] == f"layer-{layer}"), None)
             if rule and any(rule.get(k) for k in SKIPS):  # the owner decided this layer does not apply

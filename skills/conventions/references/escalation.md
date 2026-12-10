@@ -1,6 +1,6 @@
 # When to stop and ask
 
-add-unit, change-unit and audit all meet decisions the record does not make:
+build-unit and audit both meet decisions the record does not make:
 the first soft delete, the first money field, the first public route, two
 error shapes already in the code. This file is the one policy they follow;
 each skill hands the point to conventions ("Point (one open decision)"), which

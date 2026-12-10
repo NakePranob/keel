@@ -13,7 +13,7 @@ description: >-
   "ตั้ง architecture", "ล็อกโครงสร้าง", "ทำ lint กัน import ข้าม feature",
   "เปลี่ยน error format", "set up conventions for this repo", "agents keep
   putting files in the wrong place", "re-prove the boundary checks". Not for
-  adding a unit (add-unit), changing one (change-unit), or fixing code that
+  building or changing a unit (build-unit), or fixing code that
   breaks a convention (refactor).
 ---
 
@@ -38,7 +38,7 @@ read only when that step is running: `grilling.md` (how to ask), `checks.md`
 |---|---|
 | No `.conventions/rules.json` | **Setup** below. Small is the default. |
 | Record exists, rule changes | **Revise** below. |
-| One point is undecided (from add-unit, change-unit, audit) | **Point** below. |
+| One point is undecided (from build-unit, audit) | **Point** below. |
 | `interview.md` exists from a stopped session | **Resume** below. |
 | Only the checks need re-proving | the `prove` skill. |
 
@@ -146,7 +146,7 @@ monitoring, cost, and what agents may do on a machine.
 
 ## Point (one open decision)
 
-add-unit, change-unit or audit hit a decision the record does not make.
+build-unit or audit hit a decision the record does not make.
 `references/deciding.md` holds the five steps; `references/escalation.md`
 says when to stop and ask: money, deleting data, permissions, a schema, or a
 public contract. Decide one point, not the pack around it.

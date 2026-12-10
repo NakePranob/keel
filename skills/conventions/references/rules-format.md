@@ -1,7 +1,7 @@
 # `.conventions/rules.json`
 
 One file per independently built half. `prove.py` reads `check` and `rules`;
-add-unit and change-unit read `units` and `templates`. Other keys are free:
+build-unit reads `units` and `templates`. Other keys are free:
 the project may add what its own checks read.
 
 ```json
@@ -82,10 +82,10 @@ the project may add what its own checks read.
   crashes on every input looks like it catches everything. Written by the owner's confirmation in step 2, each
   file alone into a scratch copy. Use a probe-looking name (`zz_probe`) so a
   leftover is obvious.
-- `templates[]`: what add-unit copies. `dir` is the unit folder itself, or a
+- `templates[]`: what build-unit copies. `dir` is the unit folder itself, or a
   folder that mirrors project paths with the unit innermost; it must exist
   and hold at least one file. `placeholder` is the name used inside it
-  (`sample-item`); add-unit renames every case form of it, so pick one of
+  (`sample-item`); build-unit renames every case form of it, so pick one of
   three characters or more.
 - `templates[].sample` (required): the path prove copies the template to, in
   scratch only, to rename the placeholder and run the check with it placed.

@@ -53,8 +53,7 @@ module, a web route, a mobile screen or a background job.
 | `conventions` | once to set up the core, then one decision at a time |
 | `spec` | after a decision, to write the spec and its tickets |
 | `prove` | to show every check catches its violation, and seal it |
-| `add-unit` | a new feature, module, page, screen or job |
-| `change-unit` | any change to an existing one, however small |
+| `build-unit` | a new feature, module, page, screen or job; any change to an existing one, however small; a bug fixed from a failing reproduction |
 | `refactor` | fix code that breaks a rule, merge duplicates, split what grew too big, without changing behaviour |
 | `verify` | to show a finished feature works when the app runs |
 | `review` | to review a diff against the rules and the spec, and what it could break |
@@ -62,7 +61,7 @@ module, a web route, a mobile screen or a background job.
 | `audit` | to find where the code has drifted |
 | `brief` | one page of state for the next session |
 
-You don't need to name the skill. "add a settings screen" picks `add-unit`
+You don't need to name the skill. "add a settings screen" picks `build-unit`
 on its own.
 
 **Two ways in.** Plan first (`conventions` → `spec` → `prove`), or start
@@ -119,7 +118,7 @@ past their expiry date, rules that point at folders that no longer exist, and
 accepted decisions nobody signed.
 
 Templates get the same treatment. prove.py copies each one to its `sample`
-path, renames the placeholder the way add-unit does, and runs the check with
+path, renames the placeholder the way build-unit does, and runs the check with
 it placed — so a template that stops compiling, or keeps its old name in a
 path, fails CI even after real units exist. A template also needs `from`
 (the unit or source it came from, and when it was last compared) and a
@@ -290,6 +289,21 @@ install: they do nothing there, while the lint and CI checks still hold. The
 while it works, and it exists in Claude Code only; elsewhere, CI and branch
 protection are what hold `.conventions/`.
 
+## Upgrading from 1.0
+
+`add-unit` and `change-unit` are now one skill, `build-unit`, which also
+fixes a one-off bug from a failing reproduction (before, no skill took a
+first-time bug). The old names are gone.
+
+- In each `AGENTS.md` keel wrote, replace the two lines "Add a unit: the
+  add-unit skill." and "Change a unit, even slightly: the change-unit
+  skill." with "Add a unit, change one even slightly, or fix a bug in one:
+  the build-unit skill." (`/keel:build-unit` in Claude Code).
+- Nothing in `.conventions/` changes.
+- `conventions` now looks up a source for your stack (an installed skill,
+  else the official docs) before it asks how code is split, and lists the
+  skills it relies on in `AGENTS.md` "Read first".
+
 ## Upgrading from 0.4
 
 keel 1.0 adds six skills: `spec`, `prove`, `review`, `correct`, `verify`
@@ -382,7 +396,7 @@ python3 tools/stale-claims.py
 
 CI runs these on every push and pull request
 (`.github/workflows/ci.yml`). Trigger evals need a real project:
-`python3 tools/trigger_eval.py skills/add-unit --fixture <project dir>`.
+`python3 tools/trigger_eval.py skills/build-unit --fixture <project dir>`.
 Behavioural evals need Claude Code 2.1.269+ and a model call:
 `claude plugin eval . --scaffold --allow-tools Write Edit Bash --runs 1`.
 

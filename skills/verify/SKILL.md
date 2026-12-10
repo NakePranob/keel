@@ -8,7 +8,7 @@ description: >-
   someone asks "does it really work", "test this feature", "prove the feature
   works", "ลองรันจริง", "พิสูจน์ว่าฟีเจอร์นี้ทำงาน", "ทดสอบก่อนส่ง", or after
   a unit is built and before review. Not for proving a check catches
-  violations (prove), for writing unit tests (add-unit/change-unit), or for
+  violations (prove), for writing unit tests (build-unit), or for
   a whole-repo audit (audit).
 ---
 
@@ -19,7 +19,7 @@ loads, the endpoint answers, or the migration ran. Verify drives the feature
 the way a user would and leaves artifacts someone else can open.
 
 This skill runs things. It does not change product code; a bug it finds is a
-finding for `change-unit`, not a fix here.
+finding for `build-unit`, not a fix here.
 
 ## 1. Know what to prove
 

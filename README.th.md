@@ -48,8 +48,7 @@ keel เรียก feature ว่า *unit* คือสิ่งที่โ�
 | `conventions` | ครั้งแรกเพื่อวางแกน แล้วตัดสินทีละเรื่องหลังจากนั้น |
 | `spec` | หลังตัดสินใจแล้ว เขียน spec และ ticket |
 | `prove` | พิสูจน์ว่า check แต่ละข้อจับของผิดได้จริง แล้ว seal |
-| `add-unit` | feature, module, หน้า, หน้าจอ หรือ job ใหม่ |
-| `change-unit` | แก้ unit ที่มีอยู่ เล็กแค่ไหนก็ใช้ |
+| `build-unit` | feature, module, หน้า, หน้าจอ หรือ job ใหม่ แก้ unit ที่มีอยู่ เล็กแค่ไหนก็ใช้ และแก้บั๊กโดยเริ่มจาก repro ที่ fail |
 | `refactor` | แก้โค้ดที่ผิดกฎ รวมโค้ดซ้ำ แยกส่วนที่ใหญ่เกิน โดยพฤติกรรมไม่เปลี่ยน |
 | `verify` | พิสูจน์ว่าฟีเจอร์ที่ทำเสร็จทำงานจริงเมื่อรันแอป |
 | `review` | ตรวจ diff กับกฎและ spec และสิ่งที่มันอาจไปพัง |
@@ -57,7 +56,7 @@ keel เรียก feature ว่า *unit* คือสิ่งที่โ�
 | `audit` | หาว่าโค้ดเพี้ยนไปตรงไหน |
 | `brief` | สรุปหน้าเดียวสำหรับ session ถัดไป |
 
-ไม่ต้องเรียกชื่อ skill เอง พูดว่า "เพิ่มหน้า settings" agent จะเลือก `add-unit` ให้
+ไม่ต้องเรียกชื่อ skill เอง พูดว่า "เพิ่มหน้า settings" agent จะเลือก `build-unit` ให้
 
 **ทางเข้า 2 แบบ** วางแผนก่อน (`conventions` → `spec` → `prove`) หรือเริ่มจาก
 ความเสียหาย: เมื่อเจ้าของต้องแก้เรื่องเดิมครั้งที่สอง `correct` จะสร้างกฎจาก
@@ -106,7 +105,7 @@ probe และ `coverage.json` พร้อมกัน ซึ่งเป็�
 ที่ไม่มีแล้ว และการตัดสินใจที่ accepted แต่ไม่มีใครเซ็น
 
 template ได้การตรวจแบบเดียวกัน prove.py ก๊อปทุก template ไปที่ path `sample`
-เปลี่ยนชื่อ placeholder แบบที่ add-unit ทำ แล้วรัน check กับมัน — template ที่เลิกคอมไพล์
+เปลี่ยนชื่อ placeholder แบบที่ build-unit ทำ แล้วรัน check กับมัน — template ที่เลิกคอมไพล์
 หรือยังเก็บชื่อเดิมไว้ใน path จะ fail ใน CI แม้มี unit จริงแล้ว และ template ต้องมี `from`
 (unit หรือแหล่งที่มา พร้อมวันที่เทียบครั้งล่าสุด) กับ `<dir>.md` ที่บอกแต่ละโฟลเดอร์เก็บอะไร
 และ import อะไรได้ ไม่งั้น `unit-shape` จะทำให้ template ที่ผิดกลายเป็นมาตรฐาน
@@ -264,6 +263,21 @@ Claude Code ที่ `conventions` ติดตั้งให้ ซึ่ง�
 ยังทำงานอยู่ แต่ guard เดียวที่กัน agent แก้ record ระหว่างทำงานคือ hook `PreToolUse`
 ซึ่งมีเฉพาะ Claude Code นอกนั้น CI กับ branch protection คือสิ่งที่กัน `.conventions/`
 
+## อัปเกรดจาก 1.0
+
+`add-unit` กับ `change-unit` รวมเป็น skill เดียวชื่อ `build-unit` และรับแก้บั๊กที่เจอ
+ครั้งแรกด้วย โดยเริ่มจาก repro ที่ fail (ก่อนหน้านี้ไม่มี skill ไหนรับบั๊กครั้งแรก)
+ชื่อเดิมใช้ไม่ได้แล้ว
+
+- ใน `AGENTS.md` ที่ keel เขียนไว้ ให้แทนสองบรรทัด "Add a unit: the add-unit
+  skill." และ "Change a unit, even slightly: the change-unit skill." ด้วย "Add a
+  unit, change one even slightly, or fix a bug in one: the build-unit skill."
+  (`/keel:build-unit` ใน Claude Code)
+- ไม่ต้องแก้อะไรใน `.conventions/`
+- `conventions` จะหาแหล่งความรู้ของ stack ก่อน (skill ที่ติดตั้งไว้ หรือ docs ทางการ)
+  แล้วค่อยถามว่าจะแบ่งโค้ดยังไง และใส่ skill ที่ใช้อ้างอิงไว้ใน "Read first" ของ
+  `AGENTS.md`
+
 ## อัปเกรดจาก 0.4
 
 keel 1.0 เพิ่ม 6 skill: `spec`, `prove`, `review`, `correct`, `verify`
@@ -350,7 +364,7 @@ python3 tools/stale-claims.py
 
 CI รันชุดนี้ทุก push และ pull request (`.github/workflows/ci.yml`)
 trigger eval ต้องชี้โปรเจกต์จริง:
-`python3 tools/trigger_eval.py skills/add-unit --fixture <project dir>`
+`python3 tools/trigger_eval.py skills/build-unit --fixture <project dir>`
 behavioural eval ต้องใช้ Claude Code 2.1.269+ และมีการเรียกโมเดล:
 `claude plugin eval . --scaffold --allow-tools Write Edit Bash --runs 1`
 

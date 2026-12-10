@@ -12,9 +12,8 @@ description: >-
   one component", "fix what the boundary check flags", "the exception for
   legacy expires next week", "ทำ spec refactor", "แก้โค้ดที่ไม่ตรง convention",
   "ย้ายไปเป็น component กลาง", "โค้ดซ้ำกันหลายที่ รวมเป็น function เดียว",
-  "แยกไฟล์นี้ มันใหญ่เกินไป". Not for changing what a unit does (change-unit),
-  adding a unit (add-unit), deciding a convention (conventions), or fixing a
-  bug.
+  "แยกไฟล์นี้ มันใหญ่เกินไป". Not for adding a unit, changing what it does or fixing a bug
+  (build-unit), or deciding a convention (conventions).
 ---
 
 # Refactor

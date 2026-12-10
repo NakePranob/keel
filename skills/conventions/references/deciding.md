@@ -1,12 +1,12 @@
 # Point (one open decision)
 
-add-unit, change-unit or audit hit a decision the record does not make (the
+build-unit or audit hit a decision the record does not make (the
 first soft delete, the first money field, two error shapes in the code).
 Decide that one point, not the pack around it. This file is the detail behind
 `conventions` → "Point (one open decision)".
 
-**When to ask.** `references/escalation.md` holds the policy add-unit,
-change-unit, audit and this skill all follow: stop for money, deleting data,
+**When to ask.** `references/escalation.md` holds the policy build-unit,
+audit and this skill all follow: stop for money, deleting data,
 permissions, a schema or a public contract; otherwise take the narrowest
 local choice, comment the open point, and ask the rest together when the
 work is done.

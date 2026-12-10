@@ -8,7 +8,7 @@ description: >-
   rule with a probe — fixes the existing occurrences, and seals the proof.
   Use for "this happened again", "we reverted this before", "the owner keeps
   fixing the same thing", "เกิดขึ้นอีกแล้ว", "แก้เรื่องเดิมซ้ำ", "revert
-  เรื่องนี้อีกแล้ว", "ทำไมพลาดเรื่องนี้อีก". Not for a one-off bug (change-unit),
+  เรื่องนี้อีกแล้ว", "ทำไมพลาดเรื่องนี้อีก". Not for a one-off bug (build-unit),
   for a first-time convention (conventions), or for restructuring code
   without a repeated mistake (refactor).
 ---
@@ -31,7 +31,7 @@ review comment naming the same cause. Acceptable evidence:
 - two review comments on different changes with one cause;
 - an incident the owner describes with a date and what broke.
 
-If there is only one occurrence, stop: that is `change-unit`, and a rule
+If there is only one occurrence, stop: that is `build-unit`, and a rule
 built on one accident is a rule nobody needed. Write the mistake as one
 sentence: "an order is deleted when it should move to cancelled", not
 "cancel is broken".
@@ -102,7 +102,7 @@ the edit, put the same text in a `decision` issue for the owner and say so.
 ## 5. Fix the occurrences and prove
 
 Hand the existing code that still has the mistake to `refactor` (same
-behaviour, new rule) or `change-unit` when behaviour must change, one spec
+behaviour, new rule) or `build-unit` when behaviour must change, one spec
 per rule. Then run:
 
 ```bash
