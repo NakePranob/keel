@@ -9,8 +9,17 @@
  {"query": "งานนี้ทำตาม rule ข้อไหนบ้าง", "should_trigger": true},
  {"query": "audit the whole repo for places that drifted", "should_trigger": false},
  {"query": "prove the lint rule actually bites", "should_trigger": false},
- {"query": "run the app and verify checkout works", "should_trigger": false},
  {"query": "fix the file the boundary check flags", "should_trigger": false},
  {"query": "write a spec and break it into tickets", "should_trigger": false},
- {"query": "add a cancel endpoint to orders", "should_trigger": false}
+ {"query": "add a cancel endpoint to orders", "should_trigger": false},
+ {"query": "does the checkout feature actually work end to end", "should_trigger": true},
+ {"query": "run the app and prove the booking flow works", "should_trigger": true},
+ {"query": "verify this feature before we release it", "should_trigger": true},
+ {"query": "show me evidence the new screen works, not just tests", "should_trigger": true},
+ {"query": "drive the cancel flow and save a screenshot", "should_trigger": true},
+ {"query": "พิสูจน์ว่าฟีเจอร์นี้ทำงานจริง ไม่ใช่แค่ check ผ่าน", "should_trigger": true},
+ {"query": "ลองรันจริงแล้วทดสอบฟีเจอร์ให้หน่อย", "should_trigger": true},
+ {"query": "ทดสอบก่อนส่งงาน เก็บหลักฐานด้วย", "should_trigger": true},
+ {"query": "prove that the lint rule catches a violation", "should_trigger": false},
+ {"query": "add a booking feature", "should_trigger": false}
 ]

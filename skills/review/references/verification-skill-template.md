@@ -8,7 +8,7 @@ description: >-
 # Verify <project>
 
 The specifics for this project. The method (what counts as evidence, what to
-clean up) is the `verify` skill; this file holds the commands.
+clean up) is the `review` skill (`references/run.md`); this file holds the commands.
 
 ## Launch
 

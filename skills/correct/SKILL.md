@@ -76,7 +76,7 @@ filter. Do not invent a cleaner violation — the clean one may pass while the
 real one does not. A behavioural rule's probe **replaces the source file**
 with the version that had the mistake: a new file alone cannot make a
 behaviour wrong, and a test that names the rule id plus the file is what
-lets `prove` see it was caught.
+lets the prove script see it was caught.
 
 Run it against the code **before** the fix. It must fail, and the failure
 must name the rule id and the file. If it passes, the check is wrong or the

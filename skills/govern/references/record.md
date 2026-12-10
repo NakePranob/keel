@@ -39,9 +39,9 @@ Add a unit, change one even slightly, or fix a bug in one: the build-unit skill.
 Restructure code without changing what it does: the refactor skill.
 Decide what a feature must do, its business rules and terms: the grill skill.
 Plan a decided feature into tickets: the spec skill.
-Review a diff against the rules and the spec: the review skill.
-Show a feature works when the app runs: the verify skill.
-Prove a check catches its violation: the prove skill.
+Check finished work (the diff against the rules and the feature file, and
+the feature run for real): the review skill.
+Set up or change how code is built, or re-prove the checks: the govern skill.
 The same mistake a second time: the correct skill.
 Start a new session: the brief skill.
 A decision the record does not make: stop and ask through the govern
@@ -68,16 +68,19 @@ Flows. Copy the matching flow into your task list before starting; keep a
 skipped step in the list with the reason. Open each skill's SKILL.md when
 its step starts; do not act on this summary of it.
 
-Feature: grill → spec → build-unit (per ticket) → check → verify → review.
-  docs/specs/ already has an accepted file for it: start at spec, or at
-  build-unit with its next startable ticket.
+Feature: grill → build-unit → check → review.
+  spec between grill and build-unit when the work spans more than one
+  session, has a step that needs the owner (money, data deletion, a
+  schema), or the owner asks for a plan.
+  docs/specs/ already has an accepted file for it: start at build-unit
+  (its next startable ticket, if it has a plan).
   One behaviour that an accepted spec, ADR or the request fully states
-  (who, the rule, the refusal): build-unit → check → verify → review.
+  (who, the rule, the refusal): build-unit → check → review.
   Needs a build decision the record does not make (layout, errors, a
   shared contract): govern (one point) first.
 Small change (one function, field or rule, no new decision):
-  build-unit → check. verify only when a user can see it.
-Bug: build-unit (bug path: failing reproduction first) → check → verify.
+  build-unit → check. review only when a user can see it.
+Bug: build-unit (bug path: failing reproduction first) → check → review.
   The same mistake before (a revert, an earlier fix): correct instead.
 Drift or a check that flags old code: audit → refactor or govern.
 Starting or handing off a session: brief.

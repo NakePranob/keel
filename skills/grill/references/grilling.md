@@ -8,7 +8,7 @@ Where answers go depends on the skill:
 
 | Skill | Running notes | Decisions |
 |---|---|---|
-| `grill` | the feature file's `Interview` section | the feature file, `GLOSSARY.md`, an ADR for a lasting business rule |
+| `grill` | the feature file itself (its `Open` list) | the feature file, `GLOSSARY.md`, an ADR for a lasting business rule |
 | `govern` | `.conventions/interview.md` | the ADR and its `rules.json` entry |
 
 ## The design tree
@@ -45,6 +45,13 @@ Q4. How do features talk to each other?
     b) Anything goes. Costs: every feature can break every other.
     Recommended: a), and the existing cart import becomes the first fix.
 ```
+
+## Words
+
+The owner reads every question. Say "a file the check must refuse", not
+probe; "where the tests enter", not seam; "what we decide next", not
+frontier. Rule ids and state names (`candidate`, `proseOnly`) belong in the
+record, not in a question.
 
 ## Find facts yourself
 

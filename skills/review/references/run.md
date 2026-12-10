@@ -1,38 +1,20 @@
----
-name: verify
-description: >-
-  Show that a finished feature actually works, not only that its checks pass:
-  launch the app, check it is healthy, drive the behaviour the spec promised,
-  save the evidence (logs, exit codes, screenshots), then clean up. Keeps a
-  feature map of how to launch and drive each feature next time. Use when
-  someone asks "does it really work", "test this feature", "prove the feature
-  works", "ลองรันจริง", "พิสูจน์ว่าฟีเจอร์นี้ทำงาน", "ทดสอบก่อนส่ง", or after
-  a unit is built and before review. Not for proving a check catches
-  violations (prove), for writing unit tests (build-unit), or for
-  a whole-repo audit (audit).
----
+# Run the feature
 
-# Verify
+The mechanics behind `review` step 5: a green check says the code obeys the
+rules, not that the screen loads or the endpoint answers. Drive the feature
+the way a user would and leave evidence someone else can open. This changes
+no product code; a bug found here is a `must` finding for `build-unit`.
 
-A green check says the code obeys the rules. It does not say the screen
-loads, the endpoint answers, or the migration ran. Verify drives the feature
-the way a user would and leaves artifacts someone else can open.
+Run it only when there is something to launch that the tests do not
+already exercise: a server, a screen, a CLI, a job, a migration. When the
+feature is reachable only through the same function calls the tests make,
+the passing tests are the evidence: say so and stop here.
 
-This skill runs things. It does not change product code; a bug it finds is a
-finding for `build-unit`, not a fix here.
+The script is the feature file's numbered rules and their examples, plus
+the feature map (`docs/verify/feature-map.md`) when it exists. Do not invent extra scenarios to look thorough. No feature
+file → the request's own words, and say so.
 
-## 1. Know what to prove
-
-Read the spec (`docs/specs/`), its user-visible behaviour and acceptance
-criteria, the rule ids it keeps, and the feature map
-(`docs/verify/feature-map.md`) when it exists. The acceptance criteria are
-the script; do not invent extra scenarios to look thorough.
-
-No spec → use the request's own words as the criteria and say the spec is
-missing. No `.conventions/` → say so; the feature can still be driven, but
-the rules it should keep are unknown.
-
-## 2. Launch
+## 1. Launch
 
 Find how the project runs, in this order: the README's "Run locally", the
 package manifest scripts, a compose file, the CI file, `AGENTS.md`. Record
@@ -43,7 +25,7 @@ production or at data the owner did not offer.
 Keep every process you start in a list with its PID and working directory,
 so cleanup is exact.
 
-## 3. Doctor
+## 2. Doctor
 
 Before driving the feature, check that the environment can answer:
 
@@ -56,7 +38,7 @@ If any of these fails, stop and report **fail** with what is missing and
 the command output. An app that cannot start is not "verified". Never skip
 the scenario and call it a pass.
 
-## 4. Drive
+## 3. Drive
 
 Act through the highest seam the spec names: the route handler, the use case,
 or the UI. Do what the acceptance criterion describes, in order, with real
@@ -71,41 +53,38 @@ production account. A behaviour that deletes data: use the scratch copy.
 Anything that would send, pay or post outside the machine is out of scope;
 say it was not driven.
 
-## 5. Evidence
+## 4. Evidence
 
-Write to `docs/verify/<YYYY-MM-DD>-<slug>/`:
+Put the evidence in the review report, one line per rule: `Rule 1: pass —
+<what you saw>`. Save files to `docs/verify/<YYYY-MM-DD>-<slug>/` only for
+what a line cannot hold: a screenshot, an HTML snapshot, a wide response
+body. Never commit a run log; it is stale after the next commit.
 
-- `run.log` — the launch command, the drive steps, exit codes, and errors,
-  with secrets and personal data removed;
-- `evidence.md` — one line per acceptance criterion: `AC 1: pass — <what you
-  saw> (screenshot.png)`;
-- screenshots, HTML snapshots or response bodies when the result is visual
-  or wide. An assertion in a log is not an artifact a reviewer can open.
-
-Do not write a summary that says "works" without the per-AC lines. A
+Do not write a summary that says "works" without the per-rule lines. A
 criterion that was not driven is `not run` with the reason, never `pass`.
 
-## 6. Clean up
+## 5. Clean up
 
 Stop every process you started, remove scratch data and volumes, restore
 files you changed for the test, and confirm the port is free. Say what was
 cleaned and what was left, and why. A verification that leaves a server
 running is a bug in the verification.
 
-## 7. Update the feature map
+## 6. Update the feature map
 
-In `docs/verify/feature-map.md`, one row per feature: what it is, how to
+Only when the app has a launch command a later run would have to
+rediscover: in `docs/verify/feature-map.md`, one row per feature: what it is, how to
 launch it, the seam to drive, one known-good evidence folder, and anything
 that must exist first (seed data, a local account). This is what makes the
 next verification minutes instead of an investigation. Keep it current when
 a feature's entry point moves.
 
-## 8. Report
+## 7. Report
 
 ```text
 Feature: <name>   Spec: <path | none>
 Launch: <command> (pid …, port …) — up | failed
-AC 1: pass | fail | not run — <what you saw>
+Rule 1: pass | fail | not run — <what you saw>
 …
 Evidence: docs/verify/<date>-<slug>/
 Cleanup: <stopped, removed>

@@ -12,11 +12,12 @@ description: >-
   internals — "วาง convention",
   "ตั้ง architecture", "ล็อกโครงสร้าง", "ทำ lint กัน import ข้าม feature",
   "เปลี่ยน error format", "set up conventions for this repo", "agents keep
-  putting files in the wrong place"; a new check is built and proven here.
-  Formerly named conventions. Not for what a feature must do or its business
-  rules (grill), re-proving checks that already exist (prove), formatter or
-  style settings with no unit rule, building or changing a unit
-  (build-unit), or fixing code that breaks a convention (refactor).
+  putting files in the wrong place", "re-prove the checks after the
+  upgrade", "พิสูจน์ว่า check จับได้จริง". Every check is proven to fail on a
+  planted violation and sealed. Formerly conventions and prove. Not for what
+  a feature must do (grill), formatter or style settings with no unit rule,
+  building or changing a unit (build-unit), or fixing code that breaks a
+  convention (refactor).
 ---
 
 # Govern
@@ -33,29 +34,43 @@ read only when that step is running: `../grill/references/grilling.md`
 (how to ask, shared with `grill`), `checks.md`
 (building a check), `record.md` (ADRs, `AGENTS.md`, ownership),
 `deciding.md` (one open point), `escalation.md` (when to stop),
-`sources.md` (where knowledge of the stack comes from), and
-`rules-format.md` (the JSON).
+`sources.md` (where knowledge of the stack comes from), `prove.md`
+(planting violations and sealing), and `rules-format.md` (the JSON).
 
 ## Start here
 
 | Situation | Do |
 |---|---|
-| No `.conventions/rules.json` | **Setup** below. Small is the default. |
+| No `.conventions/rules.json` | **Setup** below. |
 | Record exists, rule changes | **Revise** below. |
 | One point is undecided (from build-unit, audit) | **Point** below. |
 | `interview.md` exists from a stopped session | **Resume** below. |
-| Only the checks need re-proving | the `prove` skill. |
+| The checks need re-proving (an upgrade, a rename) | **Re-prove** below. |
 
 Do not interview a project that already has a record, and do not re-ask what
 `interview.md` answers.
 
 ## Setup
 
-Ask once: **small** (default) or **full**, and write the choice in
-`interview.md`. Small decides only what the first unit cannot be built
-without; everything else waits for a Point or an audit. It also skips the
-CODEOWNERS and hook offers — list them as next steps in the report. Full runs
-every step over every pack. The steps are the same.
+Three sizes; recommend one, ask once, and write the choice in
+`interview.md`:
+
+- **quick** — the default when the project already has code. Read the code
+  (step 1), confirm the structure in one message (step 2, without the file
+  pairs), then record (step 4): one ADR for the structure, `rules.json` with
+  the check command the project already runs and every structural rule as
+  `candidate` with a `revisit` date, and `AGENTS.md` with the guidance and
+  the Flows. No interview beyond step 2, no new check, no prove. It takes
+  minutes; the report says plainly that no rule is checked yet, and that
+  the `correct` skill builds a check the first time a rule is broken (or
+  run small later to build them now).
+- **small** — the default for a project with no code yet, or when the owner
+  wants checks now. Decides only what the first unit cannot be built
+  without, builds and proves those checks, and skips the CODEOWNERS and
+  hook offers (listed as next steps).
+- **full** — every step over every pack.
+
+Quick runs steps 1, 2, 4 and 7; small and full run all of them.
 
 **1. Read before asking.** The request; `AGENTS.md`/`CLAUDE.md`;
 `GLOSSARY.md` or `CONTEXT.md`; `docs/adr/`; README, lint/build config, CI,
@@ -126,8 +141,10 @@ one rule at a time and run `prove.py --rule <id>` before the next.
 `references/checks.md` holds the enforcer ladder, hooks, `covers`, probes and
 templates. Hooks and `CODEOWNERS` need the owner's yes.
 
-**6. Prove.** Hand the built rules to the `prove` skill; it plants each
-violation and seals `coverage.json`. Before handing off, follow the "Run
+**6. Prove.** Run `scripts/prove.py` (next to this file) as
+`references/prove.md` says: it plants each violation in a scratch copy and
+seals `coverage.json`. Copy it to `.conventions/prove.py` and put
+`--verify` in CI. Before handing off, follow the "Run
 locally" line once. A probe that is not caught means the check is wrong:
 fix the check, never weaken the probe.
 
@@ -141,12 +158,20 @@ monitoring, cost, and what agents may do on a machine.
 ## Revise
 
 1. A new ADR supersedes the old; update `rules.json` (and probes), the
-   enforcer, templates and guidance; run `prove`.
+   enforcer, templates and guidance; re-prove.
 2. List the existing units that now break the rule and ask: fix now (the
    `refactor` skill, one spec per rule) or record exceptions.
 3. Never change a rule's probes and its check in the same step without the
    owner seeing the new probes first. Unreachable owner → a fresh subagent
    writes the probes, as in step 2. This skill does not rewrite units.
+
+## Re-prove
+
+After a tool or linter upgrade, a unit rename, a template change, a removed
+exception or a change to `units.at`, run the whole set again and seal it;
+`references/prove.md` has the commands and how to read a failure. A
+violation that passes means the check is wrong: fix the check, never the
+probe. Report rule by rule, never "all good".
 
 ## Point (one open decision)
 
@@ -173,7 +198,10 @@ record puts the same text in a `decision` issue instead of forcing the edit.
 - The probe is fixed before the check; never weaken it to get green.
 - A README that rules something out is a decision; what it leaves unclear is
   a question. Never create a directory the project does not have.
-- Small is the default. `deferred` is for what no unit needs yet.
+- Quick is the default on existing code, small on a new project.
+  `deferred` is for what no unit needs yet.
+- Talk to the owner in their words: "a file the check must refuse", not
+  probe; "not checked yet", not `candidate`.
 - This skill never writes `GLOSSARY.md` and never rewrites units.
 
 ## Done when
@@ -181,7 +209,8 @@ record puts the same text in a `decision` issue instead of forcing the edit.
 - [ ] `rules.json` validates and every ADR decision has an entry.
 - [ ] Every enforced rule cites a real mistake; the rest has a state and,
       where needed, a `revisit` date.
-- [ ] Every rule is proven: violation caught, legal file passes.
-- [ ] The template has `from`, `sample` and its `<dir>.md`.
+- [ ] Small and full: every enforced rule is proven (violation caught,
+      legal file passes) and the template has `from`, `sample` and its
+      `<dir>.md`. Quick: no rule is enforced, and the report says so.
 - [ ] `AGENTS.md` has the guidance, the Flows and a "Run locally" line.
 - [ ] The report lists what is open and what still needs the owner's yes.

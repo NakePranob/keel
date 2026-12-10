@@ -52,18 +52,23 @@ module, a web route, a mobile screen or a background job.
    feature is driven on the running app; and the same mistake twice becomes
    a rule, not a third fix.
 
+Every feature goes through three, with a plan in between when it is big:
+
 | Skill | When |
 |---|---|
-| `govern` | once to set up how code is built and checked, then one decision at a time (was `conventions`) |
-| `grill` | before a feature: what it must do, its business rules and terms |
-| `spec` | after `grill`, to plan the feature into tickets you confirm |
-| `prove` | to show every check catches its violation, and seal it |
-| `build-unit` | a new feature, module, page, screen or job; any change to an existing one, however small (tests written first); a bug fixed from a failing reproduction |
-| `refactor` | fix code that breaks a rule, merge duplicates, split what grew too big, without changing behaviour |
-| `verify` | to show a finished feature works when the app runs |
-| `review` | to review a diff against the rules and the spec, and what it could break |
-| `correct` | the same mistake a second time, turned into a rule |
-| `audit` | to find where the code has drifted |
+| `grill` | what the feature must do: numbered rules, each with an example you confirm |
+| `spec` | only for work that spans sessions or needs you mid-way: a short table of tickets you confirm |
+| `build-unit` | build or change it, tests first; or fix a bug from a failing reproduction |
+| `review` | check the diff against the rules and the feature file, and run it for real |
+
+And five now and then:
+
+| Skill | When |
+|---|---|
+| `govern` | once to set up how code is built (quick takes minutes), then one decision at a time; also re-proves the checks |
+| `correct` | the same mistake a second time, turned into a check |
+| `refactor` | fix code that breaks a rule, merge duplicates, split what grew too big |
+| `audit` | find where the code has drifted |
 | `brief` | one page of state for the next session |
 
 You don't need to name the skill. "add a settings screen" picks `build-unit`
@@ -160,9 +165,12 @@ Then, in your project:
 you: set up conventions for this repo
 ```
 
-**What the first session does.** The agent reads your code, states the
-structure in one message for you to confirm or correct, then asks only what
-the first unit cannot be built without. Ask for **full** instead and it goes
+**What the first session does.** The agent reads your code and states the
+structure in one message for you to confirm or correct. On a project that
+already has code that is the whole session (**quick**): it writes
+`AGENTS.md` with the order the skills run in, and builds a check only when
+a rule is first broken. Ask for **small** and it also asks what the first
+unit cannot be built without and builds those checks now. Ask for **full** instead and it goes
 through every topic (errors, money, time, auth, testing, Git and more) up
 front: around 20 questions and 30–50 minutes in our runs. Small mode has not
 been timed with a real owner yet; on an existing Next.js + Supabase app it
@@ -302,7 +310,7 @@ protection are what hold `.conventions/`.
 
 ## Upgrading from 1.0
 
-Two renames and one new skill; the old names are gone.
+Two renames, two merges and one new skill; the old names are gone.
 
 - `conventions` is now `govern`: it decides how code is built and keeps it
   checked. "set up conventions" still reaches it, and `.conventions/` keeps
@@ -312,11 +320,22 @@ Two renames and one new skill; the old names are gone.
   `GLOSSARY.md` and business-rule ADRs, and writes a feature file in
   `docs/specs/` that `spec` continues. A spec written before 2.0 keeps
   working; new ones use the new two-part file.
-- `spec` now numbers stories, marks each ticket `agent` or `owner`, asks you
-  to confirm the cut, and publishes tickets to your tracker only when you
-  ask.
+- `spec` is now optional: used when work spans sessions or needs you
+  mid-way. It adds a short ticket table under the feature file, marks each
+  ticket `agent` or `owner`, asks you to confirm the cut, and publishes
+  tickets to your tracker only when you ask.
 - `build-unit` writes failing tests from the acceptance criteria before the
   code, for new units and changes too, not only bugs.
+- `prove` is now part of `govern` (its script moved to
+  `skills/govern/scripts/prove.py`); "re-prove the checks" reaches govern.
+  A project's `.conventions/prove.py` copy is unaffected.
+- `verify` is now part of `review`, which runs the feature when a user can
+  see the change. Replace "the verify skill" and "the prove skill" lines in
+  `AGENTS.md` with the guidance in `skills/govern/references/record.md`.
+- `govern` has a **quick** setup for a project that already has code: it
+  confirms the structure in one message and writes `AGENTS.md` with the
+  Flows, building no check until a rule is broken (then `correct` builds
+  it).
 
 `add-unit` and `change-unit` are now one skill, `build-unit`, which also
 fixes a one-off bug from a failing reproduction (before, no skill took a
@@ -340,7 +359,8 @@ keel 1.0 adds six skills: `spec`, `prove`, `review`, `correct`, `verify`
 and `brief`. Nothing in `.conventions/` has to change; the new skills read
 the same record.
 
-- `prove.py` now lives in `skills/prove/scripts/` (it was
+- `prove.py` now lives in `skills/prove/scripts/` (2.0 moved it to
+  `skills/govern/scripts/`; it was
   `skills/conventions/scripts/`). A project's copy at `.conventions/prove.py`
   keeps working; copy the new file over it when you upgrade and run it once
   to re-seal.
@@ -417,7 +437,7 @@ what it reports before you commit the new `coverage.json`:
 ```bash
 claude --plugin-dir .                       # try it in one session
 claude plugin validate . --strict
-python3 skills/prove/scripts/test_prove.py
+python3 skills/govern/scripts/test_prove.py
 python3 skills/audit/scripts/test_scan.py
 python3 tools/skill-size.py
 python3 tools/trigger_matrix.py --fixture <project dir> --runs 1

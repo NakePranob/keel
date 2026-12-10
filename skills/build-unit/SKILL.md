@@ -73,7 +73,7 @@ already use): one per acceptance criterion of the ticket, or per behaviour
 the request states, with the worked examples as their cases. Run them and
 see each fail for the right reason (missing behaviour, not a typo or a
 broken import). Then build until they pass. A behaviour no test can reach
-is driven through the `verify` feature map instead, and named in the
+is driven through the feature map (`docs/verify/feature-map.md`) instead, and named in the
 report.
 
 ## 3. New: copy, rename, make real
@@ -127,7 +127,7 @@ internals; use the boundary the rules name. Then step 6.
 
 1. **Reproduce** before touching code: a test in the project's runner that
    fails for the reported reason, at the seam the unit's tests already use.
-   When no test can reach it, use the `verify` feature map to drive it and
+   When no test can reach it, use the feature map (`docs/verify/feature-map.md`) to drive it and
    save the failing evidence. No reproduction → report what was tried and
    stop; a fix you cannot see fail is a guess.
 2. **Find the cause**, not the line that shows it. Name the competing
@@ -174,6 +174,5 @@ Then read each rule no check enforces (`proseOnly`, `open`, `deferred`,
 `candidate`, and anything marked `proposed`) against the diff and say, per
 rule, whether the work keeps it. Report what was created or changed, what
 was wired, the check result, those verdicts, and every choice the record
-did not settle. When the work is visible to a user, drive it through
-`verify` — a green check is not evidence that the feature runs — and hand
-the diff to `review` when the owner asks.
+did not settle. Then hand it to `review`, which also runs the feature when a
+user can see it: a green check is not evidence that the feature runs.

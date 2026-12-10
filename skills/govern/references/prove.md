@@ -1,51 +1,31 @@
----
-name: prove
-description: >-
-  Prove that a project's convention checks actually catch what they claim:
-  plant each rule's violation in a scratch copy, run the project's check, and
-  show the rule id and file it caught, then seal the results so a later edit
-  to a rule, its probes or its check cannot go unnoticed. Re-prove after a
-  tool upgrade, after units were renamed, or when someone asks whether a
-  check has ever failed. Use for "prove the check bites", "re-prove the
-  boundary checks", "the check has never failed", "coverage.json", "put
-  prove --verify in CI", "พิสูจน์ว่า check จับได้จริง", "re-prove หลังอัปเกรด",
-  "เช็กว่า gate ยังทำงาน". Not for deciding or changing a convention
-  (govern), for showing that a feature works at runtime (verify), or
-  for reviewing a diff (review). The script lives at `scripts/prove.py` next
-  to this file.
----
-
 # Prove
 
-A check nobody has seen fail may be checking nothing. Proving a rule means
-planting the mistake it exists for in a scratch copy, running the project's
-own check, and seeing the rule id and the offending file come back. Then the
-result is sealed so that dropping, weakening or quietly editing the rule
-shows up in review.
-
-`prove` does one job: make the check honest. It does not decide what the
-rules should be, and it does not show that a feature runs.
+The mechanics behind govern step 6 and "Re-prove". A check nobody has seen
+fail may be checking nothing. Proving a rule means planting the mistake it
+exists for in a scratch copy, running the project's own check, and seeing
+the rule id and the offending file come back. Then the result is sealed so
+that dropping, weakening or quietly editing the rule shows up in review.
 
 ## 1. Read what is being proven
 
 Read `.conventions/rules.json` (`check`, `timeout`, `rules`, `templates`,
 `units`) and `.conventions/coverage.json` when it exists. Read the ADRs the
 rules name when a failure is not obvious. Do not edit rules, probes or
-`AGENTS.md` here: a wrong rule goes back to govern.
+`AGENTS.md` here: a wrong rule is changed through Revise in govern's SKILL.md.
 
 No `.conventions/` → say so and stop. There is nothing to prove.
 
 ## 2. Run it
 
 ```bash
-python3 <skill-dir>/scripts/prove.py --root .
+python3 <govern-dir>/scripts/prove.py --root .
 ```
 
-`<skill-dir>` is the folder holding this SKILL.md (`${CLAUDE_SKILL_DIR}` in
+`<govern-dir>` is the folder holding govern's SKILL.md (`${CLAUDE_SKILL_DIR}` in
 Claude Code). To prove one rule while iterating:
 
 ```bash
-python3 <skill-dir>/scripts/prove.py --root . --rule <rule-id>
+python3 <govern-dir>/scripts/prove.py --root . --rule <rule-id>
 ```
 
 The script copies the project to scratch and, for every enforced rule:
@@ -64,7 +44,7 @@ Before proving, follow the project's "Run locally" line once when it has one:
 start it, sign in the local way, call one route of the template's sample.
 Every check can pass on a project nobody can start. When it cannot be started
 here, say so in the report and leave that gap as an `open` item. Showing that
-a feature works at runtime is the `verify` skill's job, not this one.
+a feature works at runtime is `review`'s job, not this one.
 
 ## 3. Read failures correctly
 
@@ -77,10 +57,9 @@ a feature works at runtime is the `verify` skill's job, not this one.
   the rule.
 - **A rule has no exam** → it needs `notApplicable`, `deferred`,
   `proseOnly`, `candidate` or `retired` with a reason, or an `open`
-  question. Hand that to govern; do not invent probes here.
+  question. Decide it with the owner; never invent probes to get green.
 - **A rule fails for a broken record** (missing ADR, expired exception, a
-  unit no rule touches, a path that matches nothing) → hand it to
-  govern with the exact message.
+  unit no rule touches, a path that matches nothing) → fix the record with the exact message in hand.
 
 Only one rule is fixed at a time: a run with several new failures has several
 causes, and fixing them together turns into guessing.

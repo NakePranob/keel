@@ -68,3 +68,20 @@ them are `true` for grill; build-unit's description now says it takes work
 whose behaviour is decided. A request that states its rule ("cancel unless
 shipped; refuse with ORDER_SHIPPED") is a grill negative. The remaining
 build-unit misses were not inspected case by case.
+
+## 2026-12-11: all skills after prove → govern and verify → review
+
+| Skill | Passed | False +/- |
+|---|---|---|
+| audit | 10/10 | 0/0 |
+| brief | 13/14 | 0/1 |
+| build-unit | 27/34 | 1/6 |
+| correct | 14/14 | 0/0 |
+| govern | 25/26 | 0/1 |
+| grill | 20/20 | 0/0 |
+| refactor | 8/13 | 0/5 |
+| review | 20/23 | 0/3 |
+| spec | 14/15 | 0/1 |
+
+One run per case, before the template cut. build-unit fell from 29 to 27
+and refactor stayed low; neither was inspected case by case.

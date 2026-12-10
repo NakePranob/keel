@@ -1,17 +1,20 @@
 ---
 name: review
 description: >-
-  Review a diff, branch or pull request against the project's own record: the
-  rules and ADRs it must keep, and the spec it is meant to satisfy. Two
-  separate passes — Standards and Spec — each finding with the rule id or
-  spec line it breaks, what in the diff triggers it, and the shortest fix.
+  Check finished work against the project's own record: review a diff,
+  branch or pull request against the rules and ADRs it must keep and the
+  feature file it is meant to satisfy (two separate passes, Standards and
+  Spec, each finding with the rule or line it breaks, what triggers it and
+  the shortest fix), then run the app and drive the feature, saving the
+  evidence.
   Use when someone asks to review code, a PR, a branch, uncommitted
   changes, a diff before commit, or changes since a commit — "review this",
   "code review", "review since main", "ตรวจ diff",
-  "รีวิว PR", "ตรวจงานก่อน merge", "งานนี้ทำตาม spec ไหม". Read-only: it
-  changes no code. Not for auditing the whole repository (audit), for
-  proving a check catches violations (prove), or for running the app
-  (verify).
+  "รีวิว PR", "ตรวจงานก่อน merge", "งานนี้ทำตาม spec ไหม", "does it really
+  work", "test this feature for real", "ลองรันจริง", "ทดสอบก่อนส่ง". Changes
+  no code (formerly also the verify skill). Not for auditing the whole
+  repository (audit), proving a check catches violations (govern), or
+  writing unit tests (build-unit).
 ---
 
 # Review
@@ -21,8 +24,10 @@ rules, not the behaviour the owner asked for. Review answers two questions
 separately — did this diff keep the project's standards, and did it do what
 the spec said — then reports both without letting one hide the other.
 
-This skill is read-only. It does not fix, format, comment on the PR, or
-commit.
+This skill changes no code. It does not fix, format, comment on the PR, or
+commit; running the app (step 5) touches only scratch data it cleans up.
+
+Asked only "does it really work", with no diff to read: do step 5 alone.
 
 ## 1. Fix the point
 
@@ -87,7 +92,16 @@ Read the spec's user-visible behaviour and acceptance criteria. For each:
 A spec that is itself wrong or contradicts an ADR is reported as such; the
 diff is not failed for following a bad spec without saying so.
 
-## 5. Blast radius, when the change is shared
+## 5. Run it, when a user can see it
+
+When the change is something a user or another system can see, launch the
+app, check it is healthy, drive each confirmed example from the feature
+file, save the evidence in `docs/verify/<date>-<slug>/` and clean up;
+`references/run.md` holds the steps. An app that cannot start is a `must`
+finding, never "partially verified". A change no one can see (a rename, an
+internal helper) skips this and says so.
+
+## 6. Blast radius, when the change is shared
 
 A diff can be correct inside its own lines and still break a caller. Run
 this step when the diff changes or removes something another part of the
@@ -119,7 +133,7 @@ This is a gate, not a third axis: it produces at most one `must` (a caller
 that breaks) and one `unproven` line. Leave it out when the diff only
 touches code inside one unit and no shared contract.
 
-## 6. Keep the axes apart
+## 7. Keep the axes apart
 
 Run the two passes in separate contexts when subagents are available: one
 gets the standards and the diff, the other the spec and the diff. Do not let
@@ -142,12 +156,13 @@ Cap each axis at five findings. Merge the same cause; move the rest to a
 short "also seen, not detailed" list with paths only. A review that lists
 twenty nits hides the one that matters.
 
-## 7. Report
+## 8. Report
 
 ```text
 Reviewed: <ref>@<sha> (untracked: <n> files)
 Spec: <path> | intent (unwritten) | none
 Blast radius: not needed | <the fact> [ran] | unproven: <what settles it>
+Run: skipped (<why>) | <launch command> — Rule 1 pass | fail | not run …, evidence docs/verify/<date>-<slug>/
 Standards
 - must: <file:line> [read|ran|repro] — <rule id or judgement>: <trigger> → <shortest fix>
 - should: …

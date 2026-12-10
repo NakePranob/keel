@@ -1,48 +1,29 @@
 # <Feature>
 
-Status: proposed | accepted
-Date: <YYYY-MM-DD>
-Owner: <who accepted it>
-Glossary: <terms added or changed in GLOSSARY.md, or none>
-ADR: <docs/adr/NNNN-*.md for a lasting business rule, or none>
-
-## Problem
-
-What is wrong or missing today, and for whom. Two or three sentences.
-
-## Who
-
-| Actor | May | May not |
-|---|---|---|
-| customer | cancel own booking | cancel another customer's booking |
-
-## Stories
-
-1. A <actor> can <do something> so that <reason>.
-2. …
+Status: proposed | accepted (<owner>, <YYYY-MM-DD>)
+Why: <one sentence: what is missing today, and for whom>
 
 ## Rules
 
-| Rule | Worked example (confirmed) |
-|---|---|
-| Cancel up to 2 h before start | booking 14:00, cancel 11:59 → refunded; 12:01 → refused |
+Numbered; each with the example the owner confirmed. Refusals and edge
+cases are rules too. Mark a choice the owner did not make with *rec*.
 
-## Refusals
+1. <rule> — <input> → <result>; <input> → refused `<CODE>`, <what stays as it was>.
+2. …
 
-| When | The user is told | What stays as it was |
-|---|---|---|
-| too late to cancel | `CANCEL_TOO_LATE` | booking and payment unchanged |
+## Not doing
 
-## Edge cases
-
-- <the case> → <what happens> (example)
-
-## Out of scope
-
-- …
-
-## Interview
-
-Q1. <question> — <answer, who answered, date>
+- <only what a reader would otherwise expect>
 
 <!-- spec continues here -->
+
+## Plan
+
+Keeps: <rule ids, ADRs>. Tests enter at: <route | use case | command>.
+
+| # | Ticket | Rules | After | Who |
+|---|---|---|---|---|
+| T1 | <one behaviour> | 1, 2 | – | agent |
+| T2 | <one behaviour> | 3 | T1 | owner: <why> |
+
+Cut confirmed: <owner, date | not yet: QUESTIONS.md Q<n>>

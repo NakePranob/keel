@@ -15,13 +15,13 @@ jobs:
           python-version: "3.12"
 
       - name: compile scripts
-        run: python3 -m py_compile skills/prove/scripts/prove.py skills/audit/scripts/scan.py tools/trigger_eval.py tools/trigger_matrix.py tools/skill-size.py tools/stale-claims.py
+        run: python3 -m py_compile skills/govern/scripts/prove.py skills/audit/scripts/scan.py tools/trigger_eval.py tools/trigger_matrix.py tools/skill-size.py tools/stale-claims.py
 
       - name: skill body size
         run: python3 tools/skill-size.py
 
       - name: prove.py self-check
-        run: python3 skills/prove/scripts/test_prove.py
+        run: python3 skills/govern/scripts/test_prove.py
 
       - name: scan.py self-check
         run: python3 skills/audit/scripts/test_scan.py
