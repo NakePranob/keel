@@ -729,4 +729,22 @@ code, out = prove(d); assert code == 1 and "kebab-case" in out, out
 # evidence may be an incident (a commit or revert that is not in this repo)
 d = project([{**good, "evidence": [{"kind": "incident", "ref": "revert of #212", "date": "2026-01-15"}]}])
 code, out = prove(d); assert code == 0, out
+# --verify alone reads seals and runs no check; --verify --full re-runs the probes
+d = project([good]); prove(d)
+open(f"{d}/check.py", "w").write("import sys; sys.exit(0)\n")  # the check stops biting, the record is untouched
+code, out = prove(d, "--verify"); assert code == 0 and "no check run" in out, out
+code, out = prove(d, "--verify", "--full"); assert code == 1 and "differs" in out, out
+# an owner's accepted ADR is evidence; an ADR without Decided-by is not
+d = project([{**good, "adr": "docs/adr/0001-x.md", "evidence": [{"kind": "decision", "ref": "docs/adr/0001-x.md", "date": "2026-01-15"}]}])
+os.makedirs(f"{d}/docs/adr"); open(f"{d}/docs/adr/0001-x.md", "w").write("# x\nStatus: accepted\nDecided-by: owner, 2026-01-15\nRules: no-cross-import\n")
+code, out = prove(d); assert code == 0, out
+open(f"{d}/docs/adr/0001-x.md", "w").write("# x\nStatus: proposed\nRules: no-cross-import\n")
+code, out = prove(d); assert code == 1 and "not an accepted ADR" in out, out
+# a compiler-held rule passes when its failure names the probe file, without the rule id
+COMPILER = "import os, sys\nbad = [f for d, _, fs in os.walk('src') for f in fs if 'import other' in open(os.path.join(d, f)).read() and 'public' not in f]\nfor b in bad: print('use of internal package not allowed:', b)\nsys.exit(1 if bad else 0)\n"
+d = project([{**good, "enforcer": {"tool": "go build", "names": "file"}}])
+open(f"{d}/check.py", "w").write(COMPILER)
+code, out = prove(d); assert code == 0, out
+d = project([good]); open(f"{d}/check.py", "w").write(COMPILER)
+code, out = prove(d); assert code == 1 and "does not name both" in out, out
 print("ok")

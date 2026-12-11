@@ -29,15 +29,16 @@ Keep to files, not a code tour; a brief takes about a minute.
 - `.conventions/interview.md` and `QUESTIONS.md`: what still waits for the
   owner.
 - `docs/issues/*.md`: `Status: open`, and which blockers are still open.
-- `docs/specs/`: the newest spec and its first startable ticket.
-- `docs/audit/` and `docs/verify/`: the last run's date and its one-line
-  result.
+- `docs/specs/`: the newest feature file, and the first ticket in its
+  `Plan` table whose `After` tickets are done.
+- `docs/audit/`: the last run's date and its one-line result.
 - `AGENTS.md` and `GLOSSARY.md`: paths only, to point the reader.
 - `git log --oneline -10` and `git status --short`: what changed and what is
   uncommitted.
 
-Run `python3 <prove-skill-dir>/scripts/prove.py --verify --root .` when the
-script is present: its result is the seal status. Do not run the project's
+Run `python3 .conventions/prove.py --verify --root .` (or govern's
+`scripts/prove.py` when the project has no copy): it compares seals only and
+takes seconds; its result is the seal status. Do not run the project's
 full check here; it is slow and belongs to the working skill.
 
 ## 2. Write the page

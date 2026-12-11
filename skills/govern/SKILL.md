@@ -190,7 +190,9 @@ record puts the same text in a `decision` issue instead of forcing the edit.
 
 - One decision, one `rules.json` entry — enforced or one of the named
   not-enforced states.
-- Enforced needs real evidence; no evidence means `candidate` + revisit.
+- Enforced needs real evidence: a mistake, or the owner's accepted ADR
+  (`decision`, as for a new project's structure in small mode); an agent's
+  own recommendation is `candidate` + revisit.
 - A rule no check can see is `proseOnly` with a reason and a revisit date.
 - Ask only what changes a rule, a template or the next unit; find facts
   yourself.

@@ -8,7 +8,7 @@ Where answers go depends on the skill:
 
 | Skill | Running notes | Decisions |
 |---|---|---|
-| `grill` | the feature file itself (its `Open` list) | the feature file, `GLOSSARY.md`, an ADR for a lasting business rule |
+| `grill` | `QUESTIONS.md` for what is still open | the feature file, `GLOSSARY.md`, an ADR for a lasting business rule |
 | `govern` | `.conventions/interview.md` | the ADR and its `rules.json` entry |
 
 ## The design tree

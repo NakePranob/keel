@@ -32,7 +32,10 @@ review comment naming the same cause. Acceptable evidence:
 - an incident the owner describes with a date and what broke.
 
 If there is only one occurrence, stop: that is `build-unit`, and a rule
-built on one accident is a rule nobody needed. Write the mistake as one
+built on one accident is a rule nobody needed. One exception: a breach of a
+rule the record already holds unchecked (`candidate`, as `govern` quick
+setup writes them) is enough, because the owner already decided the rule;
+cite the breach as its evidence. Write the mistake as one
 sentence: "an order is deleted when it should move to cancelled", not
 "cancel is broken".
 
@@ -106,7 +109,7 @@ behaviour, new rule) or `build-unit` when behaviour must change, one spec
 per rule. Then run:
 
 ```bash
-python3 <prove-skill-dir>/scripts/prove.py --root .
+python3 .conventions/prove.py --root .   # or <govern-dir>/scripts/prove.py
 ```
 
 The new rule is caught, the old rules still pass, and `coverage.json` is

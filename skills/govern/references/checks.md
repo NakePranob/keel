@@ -39,13 +39,18 @@ Some rules have no off-the-shelf tool anywhere (which module owns which
 table, a tenant filter on every query, migration pairs); a short test is
 normal for those. A rule the compiler or build already holds (Go refuses
 import cycles and imports of another tree's `internal/`) names that
-enforcer and gets no code of its own; its probe still runs. Record per rule
-which rung was tried and why it could not catch the probe. A checker the
-project writes for itself is code someone maintains: when it grows past a
-short test (a pilot on Go wrote 486 lines for seven rules where a linter
-config could hold some), list it in the report for the owner's yes, with
-the maintained tool that would replace part of it. Every check prints the rule id and the offending file when
-it fails, so a failure leads back to the decision. The check command runs
+enforcer and gets no code of its own: set `"enforcer": {"tool": "go
+build", "names": "file"}` and its probe passes when the failure names the
+probe file, since a compiler cannot print the rule id. Never wrap a compiler
+or a maintained linter in a script only to re-print a rule id.
+
+A checker the project writes for itself is code someone maintains. Before
+writing one, name in `interview.md`, per rule, the maintained tools for that
+rule and stack (`tool-hints.md`, the sources from step 1) and the probe each
+could not catch; no such line, no home-made checker. One over about 60
+lines (a pilot on Go wrote 486 for seven rules) goes to the owner's yes
+with the tool that would replace part of it. Every other check prints the
+rule id and the offending file when it fails, so a failure leads back to the decision. The check command runs
 every step and fails at the end, not `a && b && c`: a compiler that stops
 first never prints a rule id, and the probe looks uncaught. It includes the
 build, not only the type-check, and gives tests a timeout, so a hung test

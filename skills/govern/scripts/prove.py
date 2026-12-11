@@ -181,7 +181,7 @@ def with_files(base, probes, cmd, timeout=TIMEOUT):
 
 MAX_DAYS = 366  # the furthest an exception may expire or a deferred rule be revisited; past that, "permanent" in an ADR
 SKIPS = ("notApplicable", "deferred", "proseOnly", "retired")  # statuses prove.py does not run probes for
-EVIDENCE = {"incident", "commit", "review", "test"}  # the mistake a rule answers to
+EVIDENCE = {"incident", "commit", "review", "test", "decision"}  # the mistake a rule answers to, or the owner's accepted decision
 LAYER_NAMES = {"domain", "application", "usecases", "use-cases", "use_cases", "ports",
                "adapters", "adapter", "infrastructure", "infra"}
 HIDDEN = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
@@ -432,6 +432,9 @@ def hygiene(root, rules, today=None):
                     elif kind == "commit" and commit_exists(root, ref) is False:
                         out.append(f"{r['id']}: evidence commit {ref} is not in this repository: a made-up sha is not "
                                    "evidence; cite a real commit, or use kind incident or review")
+                    elif kind == "decision" and not (os.path.isfile(os.path.join(root, ref))
+                                                     and "Decided-by:" in open(os.path.join(root, ref), encoding="utf-8", errors="ignore").read()):
+                        out.append(f"{r['id']}: evidence decision {ref} is not an accepted ADR: it must exist and carry the owner's Decided-by: line")
                     elif kind == "test" and not glob.glob(os.path.join(root, ref), recursive=True):
                         out.append(f"{r['id']}: evidence test {ref} does not exist: the test that shows the rule bites is gone")
                     seen = date(e.get("date"))
@@ -707,9 +710,14 @@ def hygiene(root, rules, today=None):
     return out
 
 
-def names(rid, paths, new):
-    """The failure names the rule and at least one probe file, on lines a passing run does not print."""
-    return rid in new and any(os.path.basename(p["path"]) in new for p in paths)
+def names(rid, paths, new, file_only=False):
+    """The failure names the rule and at least one probe file, on lines a passing run does not print.
+
+    file_only: the enforcer is the compiler or a maintained tool whose message
+    cannot carry the rule id (Go's "use of internal package not allowed");
+    naming the probe file is enough, so nobody wraps the compiler in a script."""
+    hit = any(os.path.basename(p["path"]) in new for p in paths)
+    return hit if file_only else (rid in new and hit)
 
 
 def commit_exists(root, ref):
@@ -786,6 +794,49 @@ def sealed(root, rules, only=None):
         h.update(json.dumps([r.get("violation"), r.get("legal"), r.get("exceptions")], sort_keys=True).encode())
         out[r["id"]] = h.hexdigest()
     return out
+
+
+def quick_verify(root, rules, only=None):
+    """--verify without --full: the record still matches what was proven, judged
+    by the seals alone. No scratch copy and no check run, so it costs seconds.
+    It cannot see a rule that stopped biting after a tool upgrade with no edit
+    to the record; --full (nightly, or when .conventions/ changes) does."""
+    manifest = os.path.join(root, ".conventions/coverage.json")
+    if not os.path.exists(manifest):
+        print("no .conventions/coverage.json: run prove.py once and commit the result")
+        return 1
+    raw = json.load(open(manifest))
+    if "sealed" not in raw:
+        print("coverage.json has no seals: it was written by an older prove.py; run prove.py once to re-seal")
+        return 1
+    if "templates" not in raw:
+        print("coverage.json has no template results: it was written by an older prove.py; run prove.py once to re-seal")
+        return 1
+    bad = False
+    for p in hygiene(root, rules):
+        print("FAIL: " + p)
+        bad = True
+    now = sealed(root, rules, only)
+    old = raw.get("sealed", {})
+    ids = {r["id"] for r in rules.get("rules", []) if not only or r["id"] == only}
+    old_ids = {k for k in raw.get("rules", {}) if not only or k == only}
+    if only:
+        old = {k: v for k, v in old.items() if k == only}
+    tmpl_now = sorted(t.get("name") or t.get("dir") for t in rules.get("templates", []))
+    tmpl_old = sorted(raw.get("templates", {}))
+    if now != old or ids != old_ids or (not only and tmpl_now != tmpl_old):
+        changed = sorted(set(now) ^ set(old) | {k for k in now if old.get(k) != now[k]} | (ids ^ old_ids))
+        print("coverage.json differs from this run: a rule was added, dropped or stopped being caught, "
+              "or its text, check, enforcer, probes, exceptions, evidence, units or covers changed since it was written"
+              + (f" ({', '.join(changed)})" if changed else " (templates)")
+              + "; run prove.py and commit coverage.json")
+        bad = True
+    if any(str(v).startswith("FAIL") for v in raw.get("rules", {}).values()) or raw.get("clean") not in (None, "pass"):
+        print("coverage.json records a failure: run prove.py and fix it")
+        bad = True
+    if not bad:
+        print(f"verify: {len(now)} sealed rules match the record (no check run; --full re-runs the probes)")
+    return 1 if bad else 0
 
 
 def prove(root, only=None):
@@ -886,7 +937,8 @@ def prove(root, only=None):
                     fails.append(f"{label}: {out[9:]}; a hung check is not a caught violation")
                 elif code == 0:
                     fails.append(f"{label} passed the check")
-                elif not names(rid, group, "\n".join(l for l in out.splitlines() if l not in clean_out[key])):
+                elif not names(rid, group, "\n".join(l for l in out.splitlines() if l not in clean_out[key]),
+                               (r.get("enforcer") or {}).get("names") == "file"):
                     fails.append(f"{label} failed, but the output does not name both '{rid}' and a probe file")
             for p in r.get("legal", []):
                 group = p if isinstance(p, list) else [p]
@@ -915,10 +967,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
     ap.add_argument("--rule")
-    ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--verify", action="store_true",
+                    help="compare the seals in coverage.json with the record, without running the check (fast; for every push)")
+    ap.add_argument("--full", action="store_true",
+                    help="with --verify: also re-run every probe (slow; nightly, after a tool upgrade, or when .conventions/ changes)")
     a = ap.parse_args()
     root = os.path.abspath(a.root)
     rules = json.load(open(os.path.join(root, ".conventions/rules.json")))
+    if a.verify and not a.full:
+        sys.exit(quick_verify(root, rules, a.rule))
     res = prove(root, a.rule)
     res["sealed"] = sealed(root, rules, a.rule)
     by_id = {r["id"]: r for r in rules.get("rules", [])}

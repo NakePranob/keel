@@ -38,7 +38,7 @@ the report carry `Audited: <ref>@<short sha>`; a new SHA is a new audit.
 Then read `.conventions/rules.json`, the ADRs, `QUESTIONS.md`, `AGENTS.md`, the
 templates, `docs/refactor/`, earlier `docs/audit/` reports, and the
 issues of step 4 (so a finding already handled is not raised again). No `.conventions/` → say so
-once in the report and recommend govern in small mode; the audit still
+once in the report and recommend govern (quick on existing code); the audit still
 runs, and the "two ways" questions become its first decisions.
 
 ## 2. Gather
@@ -85,7 +85,7 @@ loops whose quoting breaks between shells.
   access, auth checks, shared components, dates, money, state; with no
   record, all of them, in that order), search how units do it. More than one way across units is a
   finding even if each looks fine alone. Add the topics of the stack's pack
-  (`conventions/references/packs/`); for a UI, count these, since no linter
+  (`govern/references/packs/`); for a UI, count these, since no linter
   does:
   - a primitive the project already has, bypassed: an installed icon
     library next to inline `<svg>`, a shared `Button`/`Field` next to
@@ -118,7 +118,7 @@ enforces access; `references/security.md` has the test and the routing.
 - **Two ways, no rule** (or the target is in question) → a question for the
   owner in govern's "Point" form: what the code does in
   each place, the options, your recommendation, as a `decision` issue;
-  never into `QUESTIONS.md` or `rules.json`. Conventions records it once
+  never into `QUESTIONS.md` or `rules.json`. Govern records it once
   someone takes it up.
 - **One-off** (one bad file, one dead function) → a line in one backlog
   issue (a checklist), with the file and a sentence.

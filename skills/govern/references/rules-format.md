@@ -110,10 +110,13 @@ the project may add what its own checks read.
 - `proposed`: on any rule, while its decision awaits the owner
   (`"proposed": "QUESTIONS.md Q3"`); prove.py marks the rule unconfirmed.
 - `evidence`: required on every enforced rule: the mistake the rule answers
-  to, as a list of `{"kind": "incident"|"commit"|"review"|"test", "ref":
+  to, as a list of `{"kind": "incident"|"commit"|"review"|"test"|"decision", "ref":
   "...", "date": "YYYY-MM-DD"}`. `ref` is an issue or incident id, a short or
   full commit sha that exists in this repository's history, a review or PR
-  reference, or a test path that must exist;
+  reference, a test path that must exist, or for `decision` the path of an
+  accepted ADR with the owner's `Decided-by:` line (the owner chose the rule
+  up front, as in a new project's structure; an agent's own recommendation
+  is never a decision);
   a date in the future fails. A shallow clone cannot see older commits, so
   prove.py does not fail an absent commit there (set `fetch-depth: 0` to check
   it); evidence from another repository is `incident`, `review` or `test`, never

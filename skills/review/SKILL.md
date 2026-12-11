@@ -50,7 +50,8 @@ Read `.conventions/rules.json`, the ADRs it names that the diff touches,
 Find the spec in this order and stop at the first that exists:
 
 1. an issue id in the commit subjects or bodies (`#123`, `Closes #45`),
-   resolved through `docs/issues/<id>.md` or the tracker when reachable;
+   resolved through the tracker when reachable, or the `docs/issues/` file
+   that names that id;
 2. a spec path linked from the request or the branch name;
 3. the newest `docs/specs/*.md` whose behaviour covers this change;
 4. the PR body, when the host is reachable;

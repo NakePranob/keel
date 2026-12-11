@@ -12,8 +12,8 @@ the way it happened to see last.
   <br><sub>The code, check and prove results come from a real run on a sample shop.</sub>
 </p>
 
-> **Version 1.0.** Tested by its authors on a handful of TypeScript
-> projects. Expect gaps; reports from other stacks are welcome.
+> **Version 2.0.** Tested by its authors on a handful of TypeScript
+> projects, one Go module and one Python service. Expect gaps; reports from other stacks are welcome.
 
 ## Sound familiar?
 
@@ -33,7 +33,9 @@ module, a web route, a mobile screen or a background job.
 
 1. **Agree a small core.** What a unit is, where it lives, who may use whom,
    one template and one check command. Each decision is written down in
-   your repo and turned into a check that runs in CI.
+   your repo; a check that runs in CI holds it once a mistake or your
+   decision calls for one (quick setup writes the rules first and builds
+   each check the first time the rule is broken).
 2. **Build from it.** New units are copied from the template; changes follow
    how the unit already works. CI fails when anyone breaks a rule.
 3. **Decide the rest when it comes up.** The first time a unit needs
@@ -112,12 +114,14 @@ The check gets fixed, not the probe. Once the boundary check resolves the
 path instead of matching the string, the same run catches it.
 
 Every enforced rule also cites the mistake it answers to — an incident, a
-commit, a review or a test — with a date. A rule no mistake has called for is
+commit, a review or a test, or your own accepted ADR — with a date. A rule no mistake has called for is
 a `candidate` with a revisit date, not an enforced check. That is what keeps a
 rule list a record of harm avoided instead of a pile of lint.
 
-Put `prove.py --verify` in CI, and a rule that is added, dropped or stops
-being caught shows up in review. `examples/github-actions.yml` is a small
+Put `prove.py --verify` in CI on every push (it compares seals and takes
+seconds) and `--verify --full` nightly (it re-plants every probe: one full
+check run each), and a rule that is added, dropped or stops being caught
+shows up in review. `examples/github-actions.yml` is a small
 workflow to copy. `coverage.json` is sealed to each rule's
 exam — its text, check, enforcer config, probes, exceptions, the evidence
 that called for it and the dates that defer or retire it — so editing
@@ -211,8 +215,9 @@ breaks a new rule can stay as an exception with an expiry date.
 ## Why not just AGENTS.md, or a lint rule?
 
 - **AGENTS.md alone** is prose. The agent may skim it, and nothing fails
-  when code ignores it. keel still writes one, but every rule in it also has
-  a check.
+  when code ignores it. keel still writes one, and each rule in it gets a
+  proven check once it is enforced; until then the record says plainly that
+  it is not checked.
 - **A lint rule alone** (eslint-plugin-boundaries, dependency-cruiser,
   ArchUnit) can enforce a rule, but someone has to decide the rule, keep the
   config honest, and show that it actually fails. keel does the deciding

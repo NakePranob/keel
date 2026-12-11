@@ -66,17 +66,20 @@ causes, and fixing them together turns into guessing.
 
 ## 4. Seal and verify
 
-A normal run seals `coverage.json`. In CI, run:
+A normal run seals `coverage.json`. CI runs two jobs:
 
 ```bash
-python3 <script> --verify --root .
+python3 .conventions/prove.py --verify --root .          # every push: seconds
+python3 .conventions/prove.py --verify --full --root .   # nightly, and when .conventions/ or a linter version changes
 ```
 
-`--verify` fails when a rule, its text, check, enforcer config, probes,
-exceptions, evidence, `covers`, `units`, or a defer/retire date changed since
-the seal. It also fails on expired exceptions, a `revisit` date past, a rule
-that stops being caught, an accepted ADR with no `Decided-by:`, and hidden
-characters in the files agents read as instructions.
+`--verify` compares the seals with the record and runs no check: it fails
+when a rule, its text, check, enforcer config, probes, exceptions, evidence,
+`covers`, `units`, or a defer/retire date changed since the seal, and on
+expired exceptions, a `revisit` date past, an accepted ADR with no
+`Decided-by:`, and hidden characters in the files agents read. `--full`
+also re-plants every probe, which is the only way to see a rule that
+stopped biting after a tool upgrade; it costs one full check per probe.
 
 Show the seal working once when asked: edit a copy of `coverage.json`, run
 `--verify`, see it fail, then restore. The point is that the diff shows the
@@ -92,7 +95,7 @@ to re-seal.
 Run the whole set again after: a tool or linter upgrade, a unit rename, a
 template change, an exception removed, or a change to `units.at`. A path
 that matches nothing silently empties a rule; `--verify` reports it, but only
-a run proves the new tree.
+a full run proves the new tree.
 
 ## 6. Report
 

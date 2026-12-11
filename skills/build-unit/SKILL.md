@@ -73,7 +73,8 @@ already use): one per acceptance criterion of the ticket, or per behaviour
 the request states, with the worked examples as their cases. Run them and
 see each fail for the right reason (missing behaviour, not a typo or a
 broken import). Then build until they pass. A behaviour no test can reach
-is driven through the feature map (`docs/verify/feature-map.md`) instead, and named in the
+is driven through the feature map (`docs/verify/feature-map.md`) when it
+exists, and otherwise reported as not reachable,, and named in the
 report.
 
 ## 3. New: copy, rename, make real
@@ -92,7 +93,9 @@ error codes — in every case form (`Tag`, `tag`, `tags`, `TAG`); a name with
 one form for singular and plural, like `staff`, keeps identifiers apart the
 way the template does (`staffList`). Grep the copy for the placeholder
 afterwards: zero hits. Never write the unit's files from scratch, and never
-copy from a real unit when a template exists.
+copy from a real unit when a template exists. No template (a project set up
+quick has none) → copy the closest existing unit the same way and say so in
+the report.
 
 **Make it real.** Replace the template's example fields and behaviour with
 what the request asks for, following the pattern the template shows; do not
@@ -127,7 +130,7 @@ internals; use the boundary the rules name. Then step 6.
 
 1. **Reproduce** before touching code: a test in the project's runner that
    fails for the reported reason, at the seam the unit's tests already use.
-   When no test can reach it, use the feature map (`docs/verify/feature-map.md`) to drive it and
+   When no test can reach it, use the feature map (`docs/verify/feature-map.md`), when it exists, to drive it and
    save the failing evidence. No reproduction → report what was tried and
    stop; a fix you cannot see fail is a guess.
 2. **Find the cause**, not the line that shows it. Name the competing
@@ -174,5 +177,6 @@ Then read each rule no check enforces (`proseOnly`, `open`, `deferred`,
 `candidate`, and anything marked `proposed`) against the diff and say, per
 rule, whether the work keeps it. Report what was created or changed, what
 was wired, the check result, those verdicts, and every choice the record
-did not settle. Then hand it to `review`, which also runs the feature when a
-user can see it: a green check is not evidence that the feature runs.
+did not settle. Then hand it to `review` as the Flows say (always for a
+feature or a bug; for a small change only when a user can see it); review
+also runs the feature, since a green check is not evidence that it runs.
