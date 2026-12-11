@@ -24,3 +24,30 @@ older wording).
 - **Full mode is too heavy for a project with no code.** An owner who
   comes back finds 257 lines of questions about 33 rules, most of them
   `proseOnly` or `proposed`, for code that does not exist yet.
+
+## Run 2, after rules.json version 2 and the tool step
+
+Same fixture and prompt (no pip), keel at `c37e2bd`. USD 6.42, 17.4 min,
+115 turns.
+
+| | Run 1 | Run 2 |
+|---|---|---|
+| Home-made checker | 475 lines, 13 rules | none; a 113-line pytest test for `known-places` and `unit-shape`, which have no maintained Python tool |
+| Tools per rule | one note: import-linter could not be installed | a table per rule: tool, whether the project declares it, what it cannot catch |
+| Install list | none | pytest-timeout, httpx, vulture, pylint, gitlint, uvicorn; uv, gitleaks and Postgres outside pip; nothing installed |
+| Rules | 33, nine statuses mixed | 51: 42 `candidate` (all `proposed`), 9 `off`; none enforced, as nobody accepted an ADR |
+| Record | 5 ADRs, `QUESTIONS.md` 257 lines | 9 ADRs, `QUESTIONS.md` 186 lines |
+
+## Read
+
+- **The ladder held.** With the tool missing, rules stayed `candidate`
+  naming the tool, and the install list went to the owner.
+- **The owner-accepted gate behaved:** an absent owner left every rule
+  candidate, which is honest.
+- **Two defects, fixed after the run:** the probe subagent ran in the
+  background and the headless session ended before its files came back,
+  so `rules.json` was never written to the project (govern now waits for
+  it); and import-linter prints dotted modules, not file paths, which
+  prove.py did not accept as naming the probe (it does now).
+- **Still too heavy.** 51 rules and 186 lines of questions for a project
+  with no code. Full mode needs a cap; not changed yet.

@@ -108,8 +108,9 @@ correct line by line:
 The owner fixes the probe pair now, before any check exists: the agent that
 writes a check does not also write its exam. Owner unreachable → a fresh
 subagent writes them from the structure statement, including one disguised
-violation per boundary; no subagent → write them yourself and say so in
-`QUESTIONS.md`.
+violation per boundary; wait for it (never in the background: the record
+is not written without its files, and a session can end while it runs). No
+subagent → write them yourself and say so in `QUESTIONS.md`.
 
 **3. Ask only what the code does not answer.** Build the design tree and ask
 the frontier whose parents are decided; stop when an answer would no longer

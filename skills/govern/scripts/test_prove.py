@@ -694,6 +694,10 @@ COMPILER = "import os, sys\nbad = [f for d, _, fs in os.walk('src') for f in fs 
 d = project([{**good, "enforcer": {"tool": "go build", "names": "file"}}])
 open(f"{d}/check.py", "w").write(COMPILER)
 code, out = prove(d); assert code == 0, out
+# a tool that prints dotted modules (import-linter) names the probe by its module
+DOTTED = "import os, sys\nbad = [os.path.join(d, f) for d, _, fs in os.walk('src') for f in fs if 'import other' in open(os.path.join(d, f)).read() and 'public' not in f]\nfor b in bad: print('no-cross-import: broken contract:', os.path.splitext(b)[0].replace('/', '.'), '-> other (l.1)')\nsys.exit(1 if bad else 0)\n"
+d = project([good]); open(f"{d}/check.py", "w").write(DOTTED)
+code, out = prove(d); assert code == 0 and "no-cross-import: caught" in out, out
 d = project([good]); open(f"{d}/check.py", "w").write(COMPILER)
 code, out = prove(d); assert code == 1 and "does not name both" in out, out
 print("ok")

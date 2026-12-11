@@ -676,8 +676,14 @@ def names(rid, paths, new, file_only=False):
 
     file_only: the enforcer is the compiler or a maintained tool whose message
     cannot carry the rule id (Go's "use of internal package not allowed");
-    naming the probe file is enough, so nobody wraps the compiler in a script."""
-    hit = any(os.path.basename(p["path"]) in new for p in paths)
+    naming the probe file is enough, so nobody wraps the compiler in a script.
+    A tool that prints modules, not paths (import-linter: pkg.room.zz_probe),
+    names the probe by its dotted module."""
+    def named(path):
+        base = os.path.basename(path)
+        stem = os.path.splitext(base)[0]
+        return base in new or bool(re.search(r"\." + re.escape(stem) + r"(?![\w])", new))
+    hit = any(named(p["path"]) for p in paths)
     return hit if file_only else (rid in new and hit)
 
 
