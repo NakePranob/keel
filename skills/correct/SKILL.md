@@ -5,7 +5,8 @@ description: >-
   repeat: the same bug came back, a commit was reverted, the owner corrected
   the same thing again, or a review comment repeated. Finds the highest layer
   that can prevent it — architecture, then types, lint, test, and only last a
-  rule with a probe — fixes the existing occurrences, and seals the proof.
+  rule with a probe — fixes the existing occurrences, and proves the check
+  bites; the owner's yes on the ADR is what makes it enforced.
   Use for "this happened again", "we reverted this before", "the owner keeps
   fixing the same thing", "เกิดขึ้นอีกแล้ว", "แก้เรื่องเดิมซ้ำ", "revert
   เรื่องนี้อีกแล้ว", "ทำไมพลาดเรื่องนี้อีก". Not for a one-off bug (build-unit),
@@ -112,8 +113,10 @@ per rule. Then run:
 python3 .conventions/prove.py --root .   # or <govern-dir>/scripts/prove.py
 ```
 
-The new rule is caught, the old rules still pass, and `coverage.json` is
-sealed. Run `--verify` to confirm the seal. If the rule cannot be sealed
+The new rule is caught and the old rules still pass. It is sealed as
+enforced only once the owner has accepted its ADR (`Decided-by:` from their
+own answer); until then it stays `candidate`, its probe proven, and the
+report asks for that yes. Run `--verify` to confirm. If the rule cannot be sealed
 because another record item is broken, report that item instead of sealing
 around it.
 

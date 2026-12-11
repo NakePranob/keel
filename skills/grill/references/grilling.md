@@ -83,7 +83,7 @@ the other skill instead of answering it here.
 
 When the owner is unreachable, write the frontier to `QUESTIONS.md` with the
 same options and recommendation, mark what it decides as proposed (an ADR
-`Status: proposed`, a rule `"proposed": "QUESTIONS.md Q<n>"`, a feature
+`Status: proposed`, a rule `"status": "candidate"` with `"proposed": "QUESTIONS.md Q<n>"`, a feature
 file `Status: proposed`), and continue on the recommendation.
 Only the owner accepts a decision.
 

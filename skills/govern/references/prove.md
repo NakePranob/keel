@@ -36,9 +36,10 @@ The script copies the project to scratch and, for every enforced rule:
 - each `legal` file passes, which shows the check runs at all;
 - every template is copied to its `sample` path, renamed, and checked.
 
-It writes `.conventions/coverage.json`: each rule's result, and a seal of each
+It writes `.conventions/coverage.json`: each rule's result, a seal of each
 enforced rule's text, check, enforcer config, probes, exceptions, `covers` and
-`units`.
+`units`, and a hash of each candidate or off rule's decision (status, reason,
+revisit, question), so both `--verify` modes see the same edits.
 
 Before proving, follow the project's "Run locally" line once when it has one:
 start it, sign in the local way, call one route of the template's sample.

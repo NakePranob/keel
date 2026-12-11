@@ -501,6 +501,18 @@ rule(r, "later")["violation"][0]["content"] = "import other again\n"  # still ca
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d, "--verify"); assert code == 0, out
 
+# an off rule's reason or a candidate's question is a decision: fast and full --verify both see the edit
+d = project([good, off("paging", "later, ADR-0005"), {"id": "q", "status": "candidate", "proposed": "QUESTIONS.md Q1"}]); prove(d)
+for rid, key, val in (("paging", "off", {"reason": "never, ADR-0006"}), ("q", "proposed", None)):
+    r = json.load(open(f"{d}/.conventions/rules.json")); x = rule(r, rid)
+    if val is None: x.pop(key)
+    else: x[key] = val
+    json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
+    c1, o1 = prove(d, "--verify"); c2, o2 = prove(d, "--verify", "--full")
+    assert c1 == 1 and c2 == 1 and f"prove.py --rule {rid}" in o1, (rid, o1, o2)
+    prove(d, "--rule", rid); c1, o1 = prove(d, "--verify"); c2, o2 = prove(d, "--verify", "--full")
+    assert c1 == 0 and c2 == 0, (rid, o1, o2)
+
 # --rule drops the seal of a rule demoted to candidate; fast --verify names the command that re-seals
 d = project([good]); prove(d)
 r = json.load(open(f"{d}/.conventions/rules.json"))

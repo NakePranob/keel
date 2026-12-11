@@ -15,7 +15,7 @@ work is done.
    (every place, if more than one way).
 2. Ask the owner in the step 3 form: what the code does now, at least two
    options with what each costs later, your recommendation first.
-   Unreachable → `QUESTIONS.md` and `proposed`, as in step 3.
+   Unreachable → `QUESTIONS.md`, and the rule `candidate` with `proposed`, as in step 3.
 3. Write the decision as a change to the record on its own branch or in
    the task's PR: a new ADR (it says `Decided-by:` only from the owner's
    own answer, and `Rules:` naming the entry), the `rules.json` entry, the

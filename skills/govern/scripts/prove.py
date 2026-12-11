@@ -750,6 +750,20 @@ def report(problems):
     return bad
 
 
+def decided(rules, only=None):
+    """sha256 of each candidate and off rule's decision: its status, reason,
+    revisit and proposed. Not an exam (nothing trusts it), but turning a rule
+    off for a new reason, or answering its question, shows in the same diff,
+    and the fast and the full --verify agree on it."""
+    out = {}
+    for r in rules.get("rules", []):
+        if (only and r["id"] != only) or st(r) == "enforced":
+            continue
+        out[r["id"]] = hashlib.sha256(json.dumps(
+            {k: r.get(k) for k in ("status", "off", "revisit", "proposed")}, sort_keys=True).encode()).hexdigest()
+    return out
+
+
 def quick_verify(root, rules, only=None):
     """--verify without --full: the record still matches what was proven, judged
     by the seals alone. No scratch copy and no check run, so it costs seconds.
@@ -763,13 +777,12 @@ def quick_verify(root, rules, only=None):
     if "sealed" not in raw:
         print("coverage.json has no seals: it was written by an older prove.py; run prove.py once to re-seal")
         return 1
-    if "templates" not in raw:
-        print("coverage.json has no template results: it was written by an older prove.py; run prove.py once to re-seal")
+    if "templates" not in raw or "decided" not in raw:
+        print("coverage.json has no template results or decisions: it was written by an older prove.py; run prove.py once to re-seal")
         return 1
-    bad = False
     bad = report(hygiene(root, rules))
-    now = sealed(root, rules, only)
-    old = raw.get("sealed", {})
+    now = {**sealed(root, rules, only), **decided(rules, only)}  # an id is in one or the other, by status
+    old = {**raw.get("sealed", {}), **raw.get("decided", {})}
     ids = {r["id"] for r in rules.get("rules", []) if not only or r["id"] == only}
     old_ids = {k for k in raw.get("rules", {}) if not only or k == only}
     if only:
@@ -779,7 +792,8 @@ def quick_verify(root, rules, only=None):
     if now != old or ids != old_ids or (not only and tmpl_now != tmpl_old):
         changed = sorted(set(now) ^ set(old) | {k for k in now if old.get(k) != now[k]} | (ids ^ old_ids))
         print("coverage.json differs from the record: a rule was added, dropped, enforced or turned off, "
-              "or its text, check, enforcer config, probes, exceptions, units or covers changed since it was proven"
+              "its text, check, enforcer config, probes, exceptions, units or covers changed since it was proven, "
+              "or an off or candidate rule's reason, revisit or question changed"
               + (f" ({', '.join(changed)})" if changed else " (templates)")
               + "; re-prove and commit coverage.json:")
         for rid in changed:
@@ -922,6 +936,7 @@ def main():
         sys.exit(quick_verify(root, rules, a.rule))
     res = prove(root, a.rule)
     res["sealed"] = sealed(root, rules, a.rule)
+    res["decided"] = decided(rules, a.rule)
     by_id = {r["id"]: r for r in rules.get("rules", [])}
     for rid, v in res["rules"].items():
         print(f"{rid}: {v}")
@@ -946,7 +961,8 @@ def main():
             old = {"clean": old.get("clean"),
                    "templates": old.get("templates", {}),
                    "rules": {k: v for k, v in old.get("rules", {}).items() if k == a.rule},
-                   "sealed": {k: v for k, v in old.get("sealed", {}).items() if k == a.rule}}
+                   "sealed": {k: v for k, v in old.get("sealed", {}).items() if k == a.rule},
+                   "decided": {k: v for k, v in old.get("decided", {}).items() if k == a.rule}}
         if old is None:
             print("no .conventions/coverage.json: run prove.py once and commit the result")
             bad = True
@@ -967,6 +983,9 @@ def main():
             old.setdefault("sealed", {}).update(res["sealed"])
             if a.rule not in res["sealed"]:  # demoted to candidate: its old seal would vouch for an exam nothing trusts
                 old["sealed"].pop(a.rule, None)
+            old.setdefault("decided", {}).update(res["decided"])
+            if a.rule not in res["decided"]:  # now enforced: its seal replaces the decision
+                old["decided"].pop(a.rule, None)
             old.setdefault("templates", {}).update(res.get("templates", {}))
             old["clean"] = res["clean"]
             res = old
