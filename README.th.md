@@ -114,8 +114,21 @@ probe ยังรัน แต่ไม่ถูก seal และไม่บ�
 
 ใส่ `prove.py --verify` ใน CI ทุก push (เทียบ seal ใช้ไม่กี่วินาที) และ `--verify --full`
 ทุกคืน (ฝัง probe ใหม่ทุกตัว รัน check เต็มหนึ่งครั้งต่อ probe) แล้วกฎที่ถูกเพิ่ม ลบ
-หรือเลิกจับได้จะโผล่ให้เห็นตอน review
-ตัวอย่าง workflow สั้น ๆ อยู่ที่ `examples/github-actions.yml`
+หรือเลิกจับได้จะโผล่ให้เห็นตอน review:
+
+```yaml
+# .github/workflows/ci.yml ในโปรเจกต์ของคุณ
+on: { push: { branches: [main] }, pull_request: {} }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: <make check | npm run check | ./gradlew check>
+      - run: python3 .conventions/prove.py --verify --root .
+      # รันทุกคืน ไม่ใช่ทุก push: python3 .conventions/prove.py --verify --full --root .
+```
+
 `coverage.json` ถูกผูกกับข้อสอบของแต่ละกฎ (ข้อความกฎ, check, enforcer config, probe
 และ exception) แก้อย่างใดอย่างหนึ่งจึงเห็นเป็น diff ในรอบเดียวกัน และ `--verify` พิมพ์คำสั่งที่ใช้ seal ใหม่ให้
 วันที่ที่เลยกำหนด (revisit, วันหมดอายุของ exception) แค่เตือน ไม่ทำให้ CI แดง สิ่งที่มันกันไม่ได้คือ PR เดียวที่แก้กฎ

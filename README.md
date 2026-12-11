@@ -128,8 +128,22 @@ reason. Those three states are all there is.
 Put `prove.py --verify` in CI on every push (it compares seals and takes
 seconds) and `--verify --full` nightly (it re-plants every probe: one full
 check run each), and a rule that is added, dropped or stops being caught
-shows up in review. `examples/github-actions.yml` is a small
-workflow to copy. `coverage.json` is sealed to each rule's
+shows up in review:
+
+```yaml
+# .github/workflows/ci.yml in your project
+on: { push: { branches: [main] }, pull_request: {} }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: <make check | npm run check | ./gradlew check>
+      - run: python3 .conventions/prove.py --verify --root .
+      # nightly, not per push: python3 .conventions/prove.py --verify --full --root .
+```
+
+`coverage.json` is sealed to each rule's
 exam — its text, check, enforcer config, probes and exceptions — so editing
 one of those shows in the same diff, and `--verify` prints the command that
 re-seals it. A date that passes (a revisit, an exception's expiry) prints a
