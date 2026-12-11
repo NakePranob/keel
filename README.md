@@ -113,19 +113,21 @@ export { findProduct } from "../catalog/./products.ts";
 The check gets fixed, not the probe. Once the boundary check resolves the
 path instead of matching the string, the same run catches it.
 
-Every enforced rule also cites the mistake it answers to — an incident, a
-commit, a review or a test, or your own accepted ADR — with a date. A rule no mistake has called for is
-a `candidate` with a revisit date, not an enforced check. That is what keeps a
-rule list a record of harm avoided instead of a pile of lint.
+A rule is enforced only once you accept its ADR, which says what called for
+it: a mistake that happened, or a choice you made up front. A rule the agent
+recommends is a `candidate`: its probes run, but nothing is sealed and no
+unit is held to it. A rule that does not apply, or waits, is `off` with the
+reason. Those three states are all there is.
 
 Put `prove.py --verify` in CI on every push (it compares seals and takes
 seconds) and `--verify --full` nightly (it re-plants every probe: one full
 check run each), and a rule that is added, dropped or stops being caught
 shows up in review. `examples/github-actions.yml` is a small
 workflow to copy. `coverage.json` is sealed to each rule's
-exam — its text, check, enforcer config, probes, exceptions, the evidence
-that called for it and the dates that defer or retire it — so editing
-one of those shows in the same diff. What it cannot stop is a single PR that edits a
+exam — its text, check, enforcer config, probes and exceptions — so editing
+one of those shows in the same diff, and `--verify` prints the command that
+re-seals it. A date that passes (a revisit, an exception's expiry) prints a
+warning and never turns CI red. What it cannot stop is a single PR that edits a
 rule, its probes and `coverage.json` together: that is what CODEOWNERS on
 `.conventions/` (templates and their manifests included) and branch
 protection are for. It also fails on exceptions
@@ -197,7 +199,7 @@ added if you have none.
 
 `rules.json` always lists `known-places`, `unit-shape` and `no-cycles`
 (plus `shared-no-unit-import` once you have a shared folder); a project
-that does not want one says `notApplicable` and why. Every accepted ADR
+that does not want one turns it `off` and says why. Every accepted ADR
 carries a `Rules:` line naming the rule it decided, so an ADR cannot
 decide a shape that no check holds. Existing projects: add those rules and
 the `Rules:` lines once, then run `prove.py` to re-seal.
@@ -315,7 +317,18 @@ protection are what hold `.conventions/`.
 
 ## Upgrading from 1.0
 
-Two renames, two merges and one new skill; the old names are gone.
+Two renames, two merges, one new skill and a new `rules.json` format; the
+old names are gone.
+
+- `rules.json` is version 2. Every rule has a `status`: `enforced`,
+  `candidate` or `off`. Enforced needs its ADR accepted by you
+  (`Decided-by:`); `evidence` is gone, and the mistake goes into the ADR's
+  text. `notApplicable`, `deferred` and `proseOnly` become `off` with a
+  reason; `open` becomes a `candidate` with `proposed`; a retired rule is
+  deleted and its ADR superseded. The table in
+  `skills/govern/references/rules-format.md` maps each key. Copy the new
+  `prove.py` over `.conventions/prove.py`, rewrite `rules.json`, and run it
+  once to re-seal; it refuses a version 1 file and names any old key left.
 
 - `conventions` is now `govern`: it decides how code is built and keeps it
   checked. "set up conventions" still reaches it, and `.conventions/` keeps

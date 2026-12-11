@@ -24,8 +24,8 @@ Read-only. It does not update the record, close tickets or run the project.
 Keep to files, not a code tour; a brief takes about a minute.
 
 - `.conventions/rules.json` and `coverage.json`: counts by status
-  (enforced, candidate, deferred, proseOnly, open, retired), every `revisit`
-  or `expires` date within 60 days, and proposed rules.
+  (enforced, candidate, off), every `revisit` or `expires` date within 60
+  days or already past (prove.py prints those as `WARN`), and proposed rules.
 - `.conventions/interview.md` and `QUESTIONS.md`: what still waits for the
   owner.
 - `docs/issues/*.md`: `Status: open`, and which blockers are still open.

@@ -8,7 +8,7 @@ description: >-
   security problem (never a public issue), and one backlog issue for
   one-offs. Uses the project's own record (`.conventions/`), git history
   (files that change often and are large), duplicate and dead-code
-  detectors the project has, exceptions near expiry and deferred decisions
+  detectors the project has, exceptions near expiry and waiting decisions
   now due. Read-only: it changes no code. Use when the user asks to audit,
   review the whole repo, find drift or inconsistency, ask what should be
   decided next, or check how far the code has strayed — "audit this repo",
@@ -63,12 +63,12 @@ loops whose quoting breaks between shells.
   `supabase db advisors`, or `get_advisors` over its MCP; it catches a
   public bucket anyone can list, an always-true policy; checked 2026-11).
   Repo SQL that is run by hand cannot show what is live: say so.
-- **Record against time**: exceptions expiring within 30 days; `deferred`,
-  `proseOnly` or `candidate`
-  rules whose stated trigger has happened (lists past the size, a second
-  consumer) or whose `revisit` date is within 30 days; `permanent`
-  exceptions, listed so the owner sees them; enforced rules whose `evidence`
-  is a test path that no longer exists; `proposed` rules still unanswered; `open` items.
+- **Record against time**: exceptions expiring within 30 days or already
+  past; `off` or `candidate` rules whose stated trigger has happened (lists
+  past the size, a second consumer) or whose `revisit` date is within 30
+  days or past (prove.py only warns, so nothing else forces the question);
+  `permanent` exceptions, listed so the owner sees them; `proposed` rules
+  still unanswered.
 - **History**: rank files by commits in the last 90 days (all history if
   younger), ties broken by line count (`git log --since=90.days
   --name-only`, `wc -l`). The top of that list is where drift costs most:
@@ -112,7 +112,7 @@ enforces access; `references/security.md` has the test and the routing.
 - **Clear fix** → a `refactor` issue: the problem, every place, the target
   shape. The refactor skill writes the spec when someone takes it. A fix
   is clear when the target is not in question: code that
-  breaks a rule (a check failure, an exception, a `proseOnly` rule ignored),
+  breaks a rule (a check failure, an exception, an `off` rule ignored),
   copies of code that already has a shared home, dead code, a file past a
   recorded size limit.
 - **Two ways, no rule** (or the target is in question) → a question for the
@@ -129,8 +129,8 @@ enforces access; `references/security.md` has the test and the routing.
 
 Two more things belong in the report even when they are not drift:
 
-- rules with no enforcer (`proseOnly`, `open`, a `candidate` past its
-  revisit) and the count of each, so a rule that is only prose is visible;
+- rules no check holds (`off`, `candidate`, a revisit past) and the count
+  of each, so a rule that is only prose is visible;
 - architecture candidates: a module that is mostly pass-through, or a file
   nothing imports. Run a deletion test before proposing a merge: if deleting
   it does not move the complexity somewhere else, it is a deletion, not a

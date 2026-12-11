@@ -6,7 +6,7 @@ the project may add what its own checks read.
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "check": ["make", "check"],
   "timeout": 900,
   "shared": "../docs/adr/0004-error-body.md",
@@ -23,10 +23,10 @@ the project may add what its own checks read.
   "rules": [
     {
       "id": "no-cross-module-import",
+      "status": "enforced",
       "statement": "A service never imports another service; it declares an interface and wiring passes the implementation.",
       "adr": "docs/adr/0002-layout.md",
-      "evidence": [{"kind": "incident", "ref": "#212", "date": "2026-08-14"}],
-      "enforcer": {"tool": "golangci-lint depguard", "version": "2.1.6", "docs": "https://golangci-lint.run/...", "at": ".golangci.yml"},
+      "enforcer": {"tool": "golangci-lint depguard", "at": ".golangci.yml", "ref": "no-cross-module"},
       "violation": [
         {"path": "services/tag/zz_probe.go", "content": "package tag\n\nimport _ \"example.com/shop/services/order\"\n"}
       ],
@@ -35,12 +35,13 @@ the project may add what its own checks read.
       ],
       "exceptions": [{"path": "services/legacy/", "reason": "ADR-0007", "expires": "2027-03-31"}]
     },
-    {"id": "tenant-filter", "notApplicable": "single company, ADR-0001"},
-    {"id": "pagination", "deferred": "lists stay under 200 rows; add cursor paging past that, ADR-0005", "revisit": "2027-03-31"},
-    {"id": "utc-storage", "proseOnly": "no tool sees which clock a value came from, ADR-0003", "revisit": "2027-03-31"},
-    {"id": "soft-delete", "candidate": "no unit deletes anything yet", "revisit": "2027-03-31"},
-    {"id": "legacy-error-shape", "retired": "the old API is gone", "retiredOn": "2026-10-01", "replacedBy": "error-body"},
-    {"id": "audit", "open": "who changed what is undecided: QUESTIONS.md Q2"}
+    {"id": "tenant-filter", "status": "off", "off": {"reason": "single company, ADR-0001"}},
+    {"id": "pagination", "status": "off", "off": {"reason": "lists stay under 200 rows; cursor paging past that, ADR-0005", "revisit": "2027-03-31"}},
+    {"id": "no-direct-now", "status": "candidate", "adr": "docs/adr/0003-time.md",
+     "enforcer": {"tool": "ruff TID251", "at": "pyproject.toml", "ref": "datetime.datetime.now"},
+     "violation": [{"path": "app/orders/zz_probe.py", "content": "from datetime import datetime\nx = datetime.now()\n"}],
+     "legal": [{"path": "app/orders/zz_probe.py", "content": "from app.shared.clock import now\n"}]},
+    {"id": "audit", "status": "candidate", "proposed": "who changed what is undecided: QUESTIONS.md Q2"}
   ]
 }
 ```
@@ -68,7 +69,7 @@ the project may add what its own checks read.
 - `units.layers`: for a layered or hexagonal unit, its layer folders, inner
   first. Each needs a `layer-<name>` rule (what that layer may import: the
   layers inside it and shared code, with probes) or that id marked
-  `notApplicable`. The layer folder must hold at least one file, and the
+  `off`. The layer folder must hold at least one file, and the
   rule's legal probe must live inside that layer (`services/a/domain/x.go`):
   a layer with no code is a name, not a boundary. prove.py fails when a
   template has two or more layer folders (`domain`, `application`,
@@ -107,78 +108,65 @@ the project may add what its own checks read.
   inside it: inside, it would be copied into every unit.
 - `templates[].proposed`: the question the owner answers before units copy
   the template; prove.py marks it unconfirmed, like a proposed rule.
-- `proposed`: on any rule, while its decision awaits the owner
-  (`"proposed": "QUESTIONS.md Q3"`); prove.py marks the rule unconfirmed.
-- `evidence`: required on every enforced rule: the mistake the rule answers
-  to, as a list of `{"kind": "incident"|"commit"|"review"|"test"|"decision", "ref":
-  "...", "date": "YYYY-MM-DD"}`. `ref` is an issue or incident id, a short or
-  full commit sha that exists in this repository's history, a review or PR
-  reference, a test path that must exist, or for `decision` the path of an
-  accepted ADR with the owner's `Decided-by:` line (the owner chose the rule
-  up front, as in a new project's structure; an agent's own recommendation
-  is never a decision);
-  a date in the future fails. A shallow clone cannot see older commits, so
-  prove.py does not fail an absent commit there (set `fetch-depth: 0` to check
-  it); evidence from another repository is `incident`, `review` or `test`, never
-  a commit. A rule no mistake has called for is decoration:
-  leave it off `rules.json`, or mark it `candidate` with a `revisit` date. A
-  `proposed` rule waits for the owner's answer before it cites evidence.
-  Evidence is part of the seal: citing a different mistake re-opens `--verify`.
-- `candidate`: the rule is worth keeping in view but no mistake has called for
-  it yet. It needs `revisit` (`YYYY-MM-DD`, at most 366 days ahead), may not
-  carry `evidence`, and is reported as a candidate, so a caught probe never
-  reads as enforced. Its probes
-  still run and must bite, but the exam is not sealed: a check nothing trusts
-  must not be able to lock a later change. Once evidence exists, drop
-  `candidate` and enforce it; when the date passes, prove.py fails until it is
-  enforced or retired.
-- `retired`: the rule no longer applies. Needs `"retiredOn": "YYYY-MM-DD"`
-  (not in the future) and may name `"replacedBy": "<rule id>"`, which must
-  exist. A retired rule keeps its id so an older ADR's `Rules:` line still
-  resolves, and may not carry probes. It is listed as retired, never as caught.
-  Retire a rule once its mistake can no longer happen; do not leave it enforced
-  as decoration.
+- `status` (required), one of three:
+  - `enforced`: the check holds it in CI and its exam is sealed. Its `adr`
+    must be accepted by the owner (`Status: accepted` and a `Decided-by:`
+    line): the owner's decision, not the agent's, is what makes a rule bind
+    everyone. Write the mistake that called for it (an incident, a reverted
+    commit, a review comment) in that ADR's text; prove.py does not grade it.
+    It needs `violation` and `legal` probes.
+  - `candidate`: worth keeping in view, not yet the owner's. With probes, its
+    exam runs and must bite but is never sealed, so a check nothing trusts
+    cannot lock a later change; with none, it is listed. An undecided topic is
+    a candidate with `proposed`. When the owner accepts its ADR, make it
+    `enforced` and re-prove.
+  - `off`: it does not apply, or the owner chose to wait, or no tool can see
+    it. Needs `"off": {"reason": "...", "revisit": "YYYY-MM-DD"}`; the reason
+    names the ADR, `revisit` (at most 366 days ahead) is optional and says
+    when to look again. An off rule may not carry probes: prove.py never runs
+    them, and probes there make it look enforced. A decision to have none
+    ("no feature flags") is off with the ADR that says so.
+
+  Every decision in an ADR has a rule entry in one of these states. A
+  decision that lives only in an ADR's prose is copied wrongly the first time
+  it matters.
+- `revisit` (on a candidate, or inside `off`): once it passes, prove.py prints
+  a `WARN` line and still passes. A calendar day is not a code change, so it
+  never turns CI red; brief and audit list what is due.
+- Retiring a rule: delete its entry, and mark its ADR `Status: superseded by
+  <n>` (or rejected). An ADR that is neither accepted nor proposed may name
+  ids that no longer exist; git keeps the old entry.
+- `proposed`: on a candidate or off rule while its decision awaits the owner
+  (`"proposed": "QUESTIONS.md Q3"`); prove.py marks it unconfirmed. An
+  enforced rule is never proposed.
 - `exceptions`: existing code the owner chose to keep; each needs a reason
   that points to an ADR, and an `expires` date (`YYYY-MM-DD`) the owner
   picks, at most 366 days ahead: a date in 2999 is a permanent exception
-  nobody decided. prove.py fails once it has passed: fix the code, or renew it in a
-  new ADR. It also fails when the path (a glob) matches nothing: the code
+  nobody decided. Once it has passed, prove.py warns: fix the code, or renew
+  it in a new ADR. It fails when the path (a glob) matches nothing: the code
   was fixed or moved, and a stale exception would hide the next violation
   written there. The same holds for `units.at`, `units.shared`,
   `units.wiring` and `enforcer.at`: after a rename they match nothing and
   the rules that read them check an empty set (`units.at` is skipped while
-  a template `sample` stands in for the first unit). An exception meant to stay forever has no
-  `expires` and `"permanent": "docs/adr/0007-keep-legacy.md"` instead: that
-  ADR file must exist and name the exception's path. A rule turned off has `notApplicable`, never a
-  silent skip.
-- `notApplicable` means the decision does not apply to this project (no
-  tenants, no audit trail by design). A decision to have none ("no feature
-  flags") is `notApplicable` with the ADR that says so; a decision to have
-  something no check can see is `proseOnly`. `open` means it applies but is not
-  decided yet; prove.py lists it as open, and the report names it. Never put
-  an undecided topic under `notApplicable`.
-- `deferred`: the decision is "not yet" — it applies, the owner chose to wait.
-  Say what makes it due (a size, a second consumer), and give a `revisit`
-  date (`YYYY-MM-DD`, at most 366 days ahead); prove.py fails once it passes,
-  so the wait is decided again rather than forgotten. `proseOnly`: decided and
-  recorded, but no check can see a violation, or it is set once in config
-  (the stack, the database); say why, and give a `revisit` date the same way:
-  a prose reason is renewed or enforced, never left forever. `revisit` is part
-  of the seal: extending a wait re-opens `--verify`. Both are listed by
-  prove.py under their own names, never as caught. A rule carries at most
-  one of `notApplicable`, `deferred`, `proseOnly`, `candidate`, `retired` and
-  `open`; `notApplicable`, `deferred`, `proseOnly` and `retired` may not carry
-  probes (prove.py never runs them), while a candidate may: its exam is
-  proven but not sealed. Probes on a turned-off rule
-  make it look enforced. Every decision in an ADR
-  has a rule entry: enforced, or one of these, or `open`. A decision that
-  lives only in an ADR's prose is copied wrongly the first time it matters.
+  a template `sample` stands in for the first unit). An exception meant to
+  stay forever has no `expires` and `"permanent": "docs/adr/0007-keep-legacy.md"`
+  instead: that ADR file must exist and name the exception's path. Tool
+  ignore lists do not expire; this one does, which is why it lives here.
+- `enforcer`: `tool` (the maintained tool that holds the rule), `at` (its
+  config file, or a glob), `ref` (optional: the string in that file that is
+  this rule, such as the lint rule name or the import-linter contract name;
+  prove.py fails once the file no longer contains it, which catches a rule
+  deleted from the tool's config) and `names` (see checks.md). Versions and
+  docs links live in `interview.md` under Sources, not here. The whole `at`
+  file is part of the seal: editing it re-opens `--verify` for every rule
+  that reads it, and `--verify` prints the `--rule` commands that re-seal
+  them.
 - `rules[].check`: optional, a command for this rule alone, used instead of
   the top-level `check` when proving it. For what is not a file in the tree,
   such as a commit message: the violation is a probe message file and the
   command lints it.
   ```json
-  {"id": "commit-format", "statement": "Commit subjects are Conventional Commits in English.",
+  {"id": "commit-format", "status": "enforced", "statement": "Commit subjects are Conventional Commits in English.",
    "adr": "docs/adr/0008-git.md", "enforcer": {"tool": "commitlint", "at": ".commitlintrc.json"},
    "check": ["npx", "commitlint", "--edit", "zz_probe_msg"], "runs": ".husky/commit-msg",
    "violation": [{"path": "zz_probe_msg", "content": "added stuff\n"}],
@@ -188,8 +176,8 @@ the project may add what its own checks read.
   holds the rule; this command only proves the linter bites. `runs` names
   that hook or CI file, and prove.py fails the rule when it is missing. A
 file is not enough when it needs the owner's yes to run (a hook path to
-set, a CI workflow to adopt): until then the rule also carries `proposed`.
-- Structure rules, present in every project unless `notApplicable`:
+set, a CI workflow to adopt): until then the rule stays `candidate`.
+- Structure rules, present in every project unless `off`:
   `known-places` (a file outside unit, shared, wiring, migration and test
   places fails; root files, `docs/`, `.github/` and `.conventions/` are known
   places too), `unit-shape` (a folder inside a unit that its template lacks
@@ -199,25 +187,25 @@ set, a CI workflow to adopt): until then the rule also carries `proposed`.
   `shared-no-unit-import` is required too: shared code never imports a unit,
   or it becomes the one place every unit depends on and the boundary is gone.
   prove.py fails when one of these is missing from `rules.json`; a project
-  that does not want it says `notApplicable` with the ADR that says why.
+  that does not want it turns it `off` with the ADR that says why.
   ```json
-  {"id": "known-places", "statement": "Every file lives in a unit, shared code, wiring, migrations or tests.",
+  {"id": "known-places", "status": "enforced", "statement": "Every file lives in a unit, shared code, wiring, migrations or tests.",
    "adr": "docs/adr/0002-layout.md",
    "violation": [{"path": "internal/helpers/zz_probe.go", "content": "package helpers\n"}],
    "legal": [{"path": "services/tag/zz_probe.go", "content": "package tag\n"}]},
-  {"id": "unit-shape", "statement": "A unit has only the folders its template has.",
+  {"id": "unit-shape", "status": "enforced", "statement": "A unit has only the folders its template has.",
    "adr": "docs/adr/0002-layout.md",
    "violation": [{"path": "services/tag/zz_probe/x.go", "content": "package zz_probe\n"}],
    "legal": [{"path": "services/tag/domain/zz_probe.go", "content": "package domain\n"}]},
-  {"id": "no-cycles", "statement": "No import path returns to its start.",
+  {"id": "no-cycles", "status": "enforced", "statement": "No import path returns to its start.",
    "adr": "docs/adr/0002-layout.md",
-   "enforcer": {"tool": "dependency-cruiser", "version": "16.10.0", "docs": "https://github.com/sverweij/dependency-cruiser", "at": ".dependency-cruiser.js"},
+   "enforcer": {"tool": "dependency-cruiser", "at": ".dependency-cruiser.js"},
    "violation": [[{"path": "services/a/zz_probe.go", "content": "package a\n\nimport _ \"example.com/shop/services/b\"\n"},
                   {"path": "services/b/zz_probe.go", "content": "package b\n\nimport _ \"example.com/shop/services/a\"\n"}]],
    "legal": [{"path": "services/a/zz_probe.go", "content": "package a\n\nimport _ \"example.com/shop/lib/httpx\"\n"}]},
-  {"id": "shared-no-unit-import", "statement": "Shared code never imports a unit.",
+  {"id": "shared-no-unit-import", "status": "enforced", "statement": "Shared code never imports a unit.",
    "adr": "docs/adr/0002-layout.md",
-   "enforcer": {"tool": "eslint no-restricted-imports", "version": "9.17.0", "docs": "https://eslint.org/docs/latest/rules/no-restricted-imports", "at": "eslint.config.js"},
+   "enforcer": {"tool": "eslint no-restricted-imports", "at": "eslint.config.js"},
    "violation": [{"path": "lib/zz_probe.ts", "content": "import { x } from '../features/checkout/api'\n"}],
    "legal": [{"path": "lib/zz_probe.ts", "content": "import { x } from './x'\n"}]}
   ```
@@ -228,9 +216,9 @@ set, a CI workflow to adopt): until then the rule also carries `proposed`.
   package root); another unit imports that and never a file inside it. Add a
   `public-surface` rule when the language cannot hide the internals:
   ```json
-  {"id": "public-surface", "statement": "Another unit imports only a unit's entry file.",
+  {"id": "public-surface", "status": "enforced", "statement": "Another unit imports only a unit's entry file.",
    "adr": "docs/adr/0002-layout.md",
-   "enforcer": {"tool": "dependency-cruiser", "version": "16.10.0", "docs": "https://github.com/sverweij/dependency-cruiser", "at": ".dependency-cruiser.js"},
+   "enforcer": {"tool": "dependency-cruiser", "at": ".dependency-cruiser.js"},
    "violation": [{"path": "services/b/zz_probe.go", "content": "package b\n\nimport _ \"example.com/shop/services/a/internal/repo\"\n"}],
    "legal": [{"path": "services/b/zz_probe.go", "content": "package b\n\nimport _ \"example.com/shop/services/a\"\n"}]}
   ```
@@ -241,9 +229,9 @@ set, a CI workflow to adopt): until then the rule also carries `proposed`.
   the edge. Without them, `unit-shape` only proves the folder names and a
   domain file may import the database client.
   ```json
-  {"id": "domain-no-adapter-import", "statement": "The domain imports neither the adapters nor the database client.",
+  {"id": "domain-no-adapter-import", "status": "enforced", "statement": "The domain imports neither the adapters nor the database client.",
    "adr": "docs/adr/0003-hexagonal.md",
-   "enforcer": {"tool": "import-linter", "version": "2.1", "docs": "https://import-linter.readthedocs.io/", "at": ".importlinter"},
+   "enforcer": {"tool": "import-linter", "at": ".importlinter"},
    "violation": [{"path": "services/a/domain/zz_probe.go", "content": "package domain\n\nimport _ \"example.com/shop/services/a/adapters/postgres\"\n"}],
    "legal": [{"path": "services/a/domain/zz_probe.go", "content": "package domain\n\nimport _ \"example.com/shop/services/a/domain/money\"\n"}]}
   ```
@@ -256,4 +244,16 @@ set, a CI workflow to adopt): until then the rule also carries `proposed`.
   name the ids it decides, or `Rules: none` with the reason (a domain
   decision no check holds). This is what stops an ADR that decides a shape
   from sitting beside an empty `rules.json` while `--verify` stays green.
-- Bump `version` only when a key changes meaning.
+- `version` is 2. prove.py refuses any other, and names a version 1 key
+  left in a rule. Bump it only when a key changes meaning.
+
+From version 1, rewrite each rule once (2.0 has no converter):
+
+| Version 1 | Version 2 |
+|---|---|
+| no status key, with `evidence` | `"status": "enforced"`, its ADR accepted with `Decided-by:`; the evidence goes into the ADR's text |
+| `candidate`, `revisit` | `"status": "candidate"`, `revisit` kept |
+| `open` | `"status": "candidate"`, `"proposed"`: the question |
+| `notApplicable`, `deferred`, `proseOnly` | `"status": "off"`, `"off": {"reason", "revisit"}` |
+| `retired`, `retiredOn`, `replacedBy` | delete the entry; supersede its ADR |
+| `enforcer.version`, `enforcer.docs` | `interview.md` Sources |

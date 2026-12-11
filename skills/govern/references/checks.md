@@ -19,10 +19,10 @@ first rung first and rule last:
 If a higher rung removes the mistake, stop: a rule for something a type
 already prevents is a rule that will rot. Rules are for mechanical
 decisions; judgement calls belong in the reviewer's standards, not here.
-A rule also needs the mistake it answers to: one `evidence` entry — the
-incident, commit, review or test that called for it, with a date. Without
-one it is a `candidate` with a `revisit` date, not an enforced rule: a check
-nobody has needed yet is decoration, and the first unit will pay for it.
+A rule is enforced only once the owner accepts its ADR, which says what
+called for it (a mistake, a reverted commit, a review comment, or a choice
+made up front). Until then it is a `candidate`: its probes run, nothing is
+sealed, and the first unit is not held to it.
 
 For each rule, pick the enforcer by the first rung that can catch its
 violation probes:
@@ -32,7 +32,8 @@ violation probes:
    SPM module dependencies, TypeScript project references, database schemas
    and grants);
 3. a maintained, widely used tool for this ecosystem — read its current docs
-   first, write its config from those, record version and docs URL;
+   first, write its config from those, record version and docs URL in
+   `interview.md`;
 4. a short test in the project's own test runner, with no new dependency.
 
 Some rules have no off-the-shelf tool anywhere (which module owns which
@@ -47,7 +48,10 @@ or a maintained linter in a script only to re-print a rule id.
 A checker the project writes for itself is code someone maintains. Before
 writing one, name in `interview.md`, per rule, the maintained tools for that
 rule and stack (`tool-hints.md`, the sources from step 1) and the probe each
-could not catch; no such line, no home-made checker. One over about 60
+could not catch; no such line, no home-made checker. A tool that is not
+installed yet, or cannot be installed here, is never that reason: the rule
+stays `candidate` with `enforcer.tool` naming it, and the tool goes on the
+install list (`sources.md`). One over about 60
 lines (a pilot on Go wrote 486 for seven rules) goes to the owner's yes
 with the tool that would replace part of it. Every other check prints the
 rule id and the offending file when it fails, so a failure leads back to the decision. The check command runs

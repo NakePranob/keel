@@ -13,10 +13,15 @@ sys.exit(1 if bad else 0)
 
 
 DEFAULTS = [
-    {"id": "known-places", "notApplicable": "fixture: no units"},
-    {"id": "unit-shape", "notApplicable": "fixture: no units"},
-    {"id": "no-cycles", "notApplicable": "fixture: no imports"},
+    {"id": "known-places", "status": "off", "off": {"reason": "fixture: no units"}},
+    {"id": "unit-shape", "status": "off", "off": {"reason": "fixture: no units"}},
+    {"id": "no-cycles", "status": "off", "off": {"reason": "fixture: no imports"}},
 ]
+ADR = "docs/adr/0001-fixture.md"  # the owner's accepted decision every enforced fixture rule points at
+
+
+def off(rid, reason="x"):
+    return {"id": rid, "status": "off", "off": {"reason": reason}}
 
 
 def project(rules, defaults=True):
@@ -24,7 +29,18 @@ def project(rules, defaults=True):
     os.makedirs(f"{d}/src/a"); os.makedirs(f"{d}/.conventions")
     open(f"{d}/src/a/ok.txt", "w").write("hello\n")
     open(f"{d}/check.py", "w").write(CHECK)
-    json.dump({"version": 1, "check": [sys.executable, "check.py"], "rules": (DEFAULTS if defaults else []) + rules},
+    rules = [dict(r) for r in (DEFAULTS if defaults else []) + rules]
+    for r in rules:
+        r.setdefault("status", "enforced")
+        if r["status"] == "enforced" and "adr" not in r:
+            r["adr"] = ADR
+        if r.get("adr") is None:
+            r.pop("adr", None)
+    mine = [r["id"] for r in rules if r.get("adr") == ADR]
+    if mine:
+        os.makedirs(f"{d}/docs/adr")
+        open(f"{d}/{ADR}", "w").write("Status: accepted\nDecided-by: owner, 2026-01-01\nRules: " + ", ".join(mine) + "\n")
+    json.dump({"version": 2, "check": [sys.executable, "check.py"], "rules": rules},
               open(f"{d}/.conventions/rules.json", "w"))
     return d
 
@@ -38,7 +54,7 @@ def rule(rules, rid):
     return next(x for x in rules["rules"] if x["id"] == rid)
 
 
-good = {"id": "no-cross-import", "evidence": [{"kind": "commit", "ref": "a1b2c3d", "date": "2026-01-15"}],
+good = {"id": "no-cross-import", "status": "enforced",
         "violation": [{"path": "src/a/x.txt", "content": "import other\n"}],
         "legal": [{"path": "src/a/public.txt", "content": "import other\n"}]}
 
@@ -60,23 +76,22 @@ d = project([{"id": "x"}])
 code, out = prove(d); assert code == 1 and "no violation example" in out, out
 
 # not applicable passes; dropping a rule breaks --verify
-d = project([good, {"id": "tenant", "notApplicable": "single tenant, ADR-0003"}])
+d = project([good, off("tenant", "single tenant, ADR-0003")])
 code, _ = prove(d); assert code == 0
 rules = json.load(open(f"{d}/.conventions/rules.json")); rules["rules"] = [good]
 json.dump(rules, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d, "--verify"); assert code == 1 and "differs" in out, out
-# deferred and proseOnly: listed under their own names, not failed, not caught
-d = project([good, {"id": "paging", "deferred": "revisit past 200 rows, ADR-0005", "revisit": SOON}, {"id": "utc", "proseOnly": "no check sees time, ADR-0003", "revisit": SOON}])
-code, out = prove(d); assert code == 0 and "paging: deferred: revisit" in out and "utc: prose only: no check" in out, out
+# off: listed with its reason, not failed, not caught
+d = project([good, {"id": "paging", "status": "off", "off": {"reason": "wait past 200 rows, ADR-0005", "revisit": SOON}}])
+code, out = prove(d); assert code == 0 and "paging: off: wait past 200 rows" in out, out
 
-# open: listed, not failed, not caught
-d = project([good, {"id": "audit", "open": "QUESTIONS.md Q2"}])
-code, out = prove(d); assert code == 0 and "audit: open: QUESTIONS.md Q2" in out, out
+# undecided: a proposed candidate with no probes is listed, not failed, not caught
+d = project([good, {"id": "audit", "status": "candidate", "proposed": "QUESTIONS.md Q2"}])
+code, out = prove(d); assert code == 0 and "audit: candidate: no probes yet (proposed" in out, out
 
 # a rule with its own check: a commit-msg linter run on a probe message
 MSG = 'import sys; m = open("zz_probe_msg").read(); ok = m.startswith("feat: "); print("" if ok else "commit-format: zz_probe_msg"); sys.exit(0 if ok else 1)\n'
 cf = {"id": "commit-format", "check": [sys.executable, "msg.py"],
-      "evidence": [{"kind": "review", "ref": "PR #41", "date": "2026-02-01"}],
       "violation": [{"path": "zz_probe_msg", "content": "added stuff\n"}],
       "legal": [{"path": "zz_probe_msg", "content": "feat: add stuff\n"}]}
 d = project([good, cf])
@@ -87,12 +102,9 @@ d = project([good, {**cf, "runs": "hook"}]); open(f"{d}/hook", "w").write("msg.p
 open(f"{d}/msg.py", "w").write(MSG)
 code, out = prove(d); assert code == 0 and "commit-format: caught" in out, out
 
-# proposed: caught, but marked unconfirmed
-d = project([{**good, "proposed": "QUESTIONS.md Q1"}])
-code, out = prove(d); assert code == 0 and "caught (proposed" in out, out
 
 # --rule updates only that rule's line in coverage.json
-d = project([good, {"id": "tenant", "notApplicable": "x"}])
+d = project([good, off("tenant")])
 prove(d); code, _ = prove(d, "--rule", "tenant"); assert code == 0
 assert "no-cross-import" in json.load(open(f"{d}/.conventions/coverage.json"))["rules"]
 
@@ -112,21 +124,19 @@ d = project([{**good, "legal": []}])
 code, out = prove(d); assert code == 1 and "no legal example" in out, out
 
 # proposed shows on non-enforced statuses too
-d = project([good, {"id": "paging", "deferred": "later", "revisit": SOON, "proposed": "QUESTIONS.md Q2"}])
-code, out = prove(d); assert code == 0 and "paging: deferred: later (proposed" in out, out
+d = project([good, {"id": "paging", "status": "off", "off": {"reason": "later"}, "proposed": "QUESTIONS.md Q2"}])
+code, out = prove(d); assert code == 0 and "paging: off: later (proposed" in out, out
 
 # --verify with --rule compares that rule only
-d = project([good, {"id": "tenant", "notApplicable": "x"}])
+d = project([good, off("tenant")])
 prove(d); code, out = prove(d, "--rule", "tenant", "--verify"); assert code == 0, out
 
 # a probe in a new folder leaves no empty folder behind for the next probe
 EMPTY = 'import os, sys\nbad = [d for d, ds, fs in os.walk("src") if not ds and not fs]\nfor b in bad: print("no-empty:", b)\nsys.exit(1 if bad else 0)\n'
 d = project([{"id": "no-empty", "check": [sys.executable, "e.py"], "runs": "e.py",
-              "evidence": [{"kind": "incident", "ref": "#12", "date": "2026-01-15"}],
               "violation": [{"path": "src/a/x.txt", "content": "import other\n"}],
               "legal": [{"path": "src/new/deep/y.txt", "content": "ok\n"}]},
              {"id": "no-empty-2", "check": [sys.executable, "e.py"], "runs": "e.py",
-              "evidence": [{"kind": "incident", "ref": "#12", "date": "2026-01-15"}],
               "violation": [{"path": "src/a/x.txt", "content": "import other\n"}],
               "legal": [{"path": "src/a/z.txt", "content": "ok\n"}]}])
 open(f"{d}/e.py", "w").write(EMPTY)
@@ -157,9 +167,10 @@ r["templates"] = [{"name": "m", "dir": ".conventions/templates/m", "placeholder"
                    "from": {"source": "fixture", "checked": TODAY}}]
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d); assert code == 0 and "caught" in out, out
-# expired exception fails; a future one does not
+# an expired exception warns (a date is not a code change); a future one is quiet
 d = project([{**good, "exceptions": [{"path": "src/old/", "reason": "ADR-0007", "expires": "2000-01-01"}]}])
-code, out = prove(d); assert code == 1 and "expired 2000-01-01" in out, out
+os.makedirs(f"{d}/src/old")
+code, out = prove(d); assert code == 0 and "WARN:" in out and "expired 2000-01-01" in out, out
 d = project([{**good, "exceptions": [{"path": "src/old/", "reason": "ADR-0007", "expires": SOON}]}])
 os.makedirs(f"{d}/src/old")
 code, out = prove(d); assert code == 0, out
@@ -167,7 +178,7 @@ code, out = prove(d); assert code == 0, out
 os.rmdir(f"{d}/src/old")
 code, out = prove(d); assert code == 1 and "src/old/ matches nothing" in out, out
 # units and enforcer config that match nothing: a rule checking an empty set
-d = project([{**good, "enforcer": {"tool": "x", "at": ".lintrc"}}, {"id": "shared-no-unit-import", "notApplicable": "fixture"}])
+d = project([{**good, "enforcer": {"tool": "x", "at": ".lintrc"}}, off("shared-no-unit-import")])
 r = json.load(open(f"{d}/.conventions/rules.json")); r["units"] = {"at": "src/{name}", "shared": ["lib/"]}
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d); assert code == 1 and ".lintrc does not exist" in out and "lib/ does not exist" in out, out
@@ -195,7 +206,7 @@ code, out = prove(d); assert code == 0, out
 # a candidate cannot cover a unit: a rule nothing enforces is not coverage
 d2 = project([good]); os.makedirs(f"{d2}/src/b")
 r2 = json.load(open(f"{d2}/.conventions/rules.json")); r2["units"] = {"at": "src/{name}"}
-x2 = rule(r2, "no-cross-import"); x2["covers"] = ["b"]; x2.pop("evidence"); x2["candidate"] = "no mistake"; x2["revisit"] = SOON
+x2 = rule(r2, "no-cross-import"); x2["covers"] = ["b"]; x2["status"] = "candidate"
 json.dump(r2, open(f"{d2}/.conventions/rules.json", "w"))
 code, out = prove(d2); assert code == 1 and "unit b (src/b) has no rule" in out, out
 # an exemption needs a reason, and names a real unit
@@ -238,12 +249,12 @@ code, out = prove(d, "--verify"); assert code == 1 and "differs" in out, out
 d = project([{**good, "id": "imports", "statement": "A unit imports only its own code.",
               "adr": "docs/adr/0003.md",
               "violation": [{"path": "src/a/x.txt", "content": "fine\n"}]}])
-os.makedirs(f"{d}/docs/adr")
+os.makedirs(f"{d}/docs/adr", exist_ok=True)
 open(f"{d}/docs/adr/0003.md", "w").write("Status: accepted\nDecided-by: owner, 2026-01-01\nRules: imports\n")
 code, out = prove(d); assert code == 1, out
 assert "rule: A unit imports only its own code." in out and "decided in: docs/adr/0003.md" in out, out
 # accepted ADR needs Decided-by and a Rules: line that names the rule
-d = project([{**good, "adr": "docs/adr/0002.md"}]); os.makedirs(f"{d}/docs/adr")
+d = project([{**good, "adr": "docs/adr/0002.md"}]); os.makedirs(f"{d}/docs/adr", exist_ok=True)
 open(f"{d}/docs/adr/0002.md", "w").write("Status: accepted\n")
 code, out = prove(d); assert code == 1 and "Decided-by" in out, out
 open(f"{d}/docs/adr/0002.md", "w").write("Status: accepted\nDecided-by: owner, 2026-11-19\n")
@@ -254,17 +265,17 @@ code, out = prove(d); assert code == 0, out
 d = project([{**good, "adr": "docs/adr/0099.md"}])
 code, out = prove(d); assert code == 1 and "docs/adr/0099.md does not exist" in out, out
 # an ADR whose Rules: names a rule that is not in rules.json, or points elsewhere
-d = project([{**good, "adr": "docs/adr/0002.md"}]); os.makedirs(f"{d}/docs/adr")
+d = project([{**good, "adr": "docs/adr/0002.md"}]); os.makedirs(f"{d}/docs/adr", exist_ok=True)
 open(f"{d}/docs/adr/0002.md", "w").write("Status: accepted\nDecided-by: owner, 2026-11-19\nRules: no-cross-import, tenant-filter\n")
 code, out = prove(d); assert code == 1 and "tenant-filter" in out and "not in .conventions/rules.json" in out, out
 open(f"{d}/docs/adr/0002.md", "w").write("Status: accepted\nDecided-by: owner, 2026-11-19\nRules: no-cross-import\n")
 open(f"{d}/docs/adr/0003-other.md", "w").write("Status: accepted\nDecided-by: owner, 2026-11-19\nRules: no-cross-import\n")
 code, out = prove(d); assert code == 1 and "point them at each other" in out, out
 # the other direction: a rule whose ADR does not list it
-d = project([{**good, "adr": "docs/adr/0002.md"}]); os.makedirs(f"{d}/docs/adr")
+d = project([{**good, "adr": "docs/adr/0002.md"}]); os.makedirs(f"{d}/docs/adr", exist_ok=True)
 open(f"{d}/docs/adr/0002.md", "w").write("Status: accepted\nDecided-by: owner, 2026-11-19\nRules: none\n")
 code, out = prove(d); assert code == 1 and "does not list it in 'Rules:'" in out, out
-# a missing structure rule fails unless the owner says notApplicable
+# a missing structure rule fails unless the owner turns it off
 d = project([good], defaults=False)
 code, out = prove(d); assert code == 1 and "no known-places rule" in out and "no no-cycles rule" in out, out
 # shared code set but no shared-no-unit-import rule
@@ -280,7 +291,7 @@ code, out = prove(d); assert code == 0, out
 d = project([good]); open(f"{d}/GLOSSARY.md", "w").write("Account\u200b: a customer.\n")
 code, out = prove(d); assert code == 1 and "GLOSSARY.md:1: hidden character U+200B" in out, out
 # two ADRs with the same number
-d = project([good]); os.makedirs(f"{d}/docs/adr")
+d = project([good]); os.makedirs(f"{d}/docs/adr", exist_ok=True)
 open(f"{d}/docs/adr/0003-a.md", "w").write("x\n"); open(f"{d}/docs/adr/0003-b.md", "w").write("x\n")
 code, out = prove(d); assert code == 1 and "number 0003 is also used" in out, out
 os.rename(f"{d}/docs/adr/0003-b.md", f"{d}/docs/adr/0004-b.md")
@@ -344,7 +355,7 @@ cov = json.load(open(f"{d}/.conventions/coverage.json")); cov.pop("sealed")
 json.dump(cov, open(f"{d}/.conventions/coverage.json", "w"))
 code, out = prove(d, "--verify"); assert code == 1 and "no seals" in out, out
 # --rule re-seals its own line and leaves the other rules' seals alone
-d = project([good, {"id": "tenant", "notApplicable": "x"}])
+d = project([good, off("tenant")])
 prove(d)
 r = json.load(open(f"{d}/.conventions/rules.json"))
 rule(r, "no-cross-import")["legal"][0]["content"] = "changed\n"
@@ -377,10 +388,9 @@ if any(dfs(n) for n in list(edges)):
     sys.exit(1)
 sys.exit(0)
 '''
-d = project([{"id": "known-places", "notApplicable": "fixture"},
-             {"id": "unit-shape", "notApplicable": "fixture"},
+d = project([off("known-places"),
+             off("unit-shape"),
              {"id": "no-cycles", "check": [sys.executable, "cyc.py"], "runs": "cyc.py",
-              "evidence": [{"kind": "incident", "ref": "#7", "date": "2026-01-15"}],
               "violation": [[{"path": "src/a/x.txt", "content": "import ../b\n"},
                              {"path": "src/b/y.txt", "content": "import ../a\n"}]],
               "legal": [[{"path": "src/a/z.txt", "content": "import ../b\n"}]]}], defaults=False)
@@ -388,11 +398,10 @@ open(f"{d}/cyc.py", "w").write(CYCLE)
 code, out = prove(d); assert code == 0 and "no-cycles: caught" in out, out
 assert not os.path.exists(f"{d}/src/b/y.txt"), "a grouped probe left a file behind"
 # the same two files written one at a time would not form a cycle; the group is what makes it bite
-d2 = project([{"id": "known-places", "notApplicable": "fixture"},
-              {"id": "unit-shape", "notApplicable": "fixture"},
+d2 = project([off("known-places"),
+              off("unit-shape"),
               {"id": "no-cycles", "check": [sys.executable, "cyc.py"], "runs": "cyc.py",
-               "evidence": [{"kind": "incident", "ref": "#7", "date": "2026-01-15"}],
-               "violation": [{"path": "src/a/x.txt", "content": "import ../b\n"},
+                "violation": [{"path": "src/a/x.txt", "content": "import ../b\n"},
                              {"path": "src/b/y.txt", "content": "import ../a\n"}],
                "legal": [[{"path": "src/a/z.txt", "content": "import ../b\n"}]]}], defaults=False)
 open(f"{d2}/cyc.py", "w").write(CYCLE)
@@ -408,7 +417,7 @@ _, (code, out) = exc(expires="soon"); assert code == 1 and "not a YYYY-MM-DD dat
 d = project([{**good, "exceptions": [{"path": "src/a/", "expires": SOON}]}])
 code, out = prove(d); assert code == 1 and "has no reason" in out, out
 d, (code, out) = exc(permanent="docs/adr/0007.md"); assert code == 1 and "which does not exist" in out, out
-os.makedirs(f"{d}/docs/adr"); open(f"{d}/docs/adr/0007.md", "w").write("Status: proposed\nKeep the old code.\nRules: none\n")
+os.makedirs(f"{d}/docs/adr", exist_ok=True); open(f"{d}/docs/adr/0007.md", "w").write("Status: proposed\nKeep the old code.\nRules: none\n")
 code, out = prove(d); assert code == 1 and "does not name the path" in out, out
 open(f"{d}/docs/adr/0007.md", "w").write("Status: proposed\nKeep src/abc and lib/src/a forever.\nRules: none\n")
 code, out = prove(d); assert code == 1 and "does not name the path" in out, out  # src/abc is not src/a
@@ -416,95 +425,72 @@ open(f"{d}/docs/adr/0007.md", "w").write("Status: proposed\nKeep `src/a/` foreve
 code, out = prove(d); assert code == 0, out
 _, (code, out) = exc(permanent="docs/adr/0007.md", expires=SOON); assert code == 1 and "both permanent and expires" in out, out
 
-# a skipped status with probes hides an enforced rule: prove never runs them
-d = project([{**good, "notApplicable": "x"}])
-code, out = prove(d); assert code == 1 and "marked notApplicable but has probes" in out, out
-d = project([{**good, "proseOnly": "x"}])
-code, out = prove(d); assert code == 1 and "marked proseOnly but has probes" in out, out
-d = project([{"id": "t", "notApplicable": "x", "proseOnly": "y"}])
-code, out = prove(d); assert code == 1 and "notApplicable and proseOnly at once" in out, out
-d = project([{"id": "t", "notApplicable": "x", "open": "QUESTIONS.md Q1"}])
-code, out = prove(d); assert code == 1 and "notApplicable and open at once" in out, out
-d = project([good, {"id": "t", "open": "QUESTIONS.md Q1", "violation": good["violation"], "legal": good["legal"]}])
-code, out = prove(d); assert "at once" not in out and "has probes" not in out, out  # open with probes is proven, just undecided
-assert "t: caught (open: QUESTIONS.md Q1)" in out, out
+# an off rule with probes hides an enforced rule: prove never runs them
+d = project([{**good, "status": "off", "off": {"reason": "x"}}])
+code, out = prove(d); assert code == 1 and "off but has probes" in out, out
+d = project([{"id": "t", "status": "off"}])
+code, out = prove(d); assert code == 1 and 'off with no "off"' in out, out
+d = project([{"id": "t", "status": "skipped"}])
+code, out = prove(d); assert code == 1 and "is not one of enforced, candidate, off" in out, out
+d = project([good, {"id": "t", "status": "candidate", "proposed": "QUESTIONS.md Q1",
+                    "violation": good["violation"], "legal": good["legal"]}])
+code, out = prove(d); assert code == 0 and "t: caught (proposed" in out and "candidate: not enforced" in out, out
 
-# deferred needs a revisit date that has not passed and is not far away
+# a revisit date is checked for shape and distance; once it passes it warns and never fails CI
 past = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
 far = (datetime.date.today() + datetime.timedelta(days=400)).isoformat()
-for rv, msg in ((past, "has passed"), (far, "more than 366 days away"), ("later", "not a YYYY-MM-DD")):
-    d = project([good, {"id": "paging", "deferred": "x", "revisit": rv}])
+for rv, msg in ((far, "more than 366 days away"), ("later", "not a YYYY-MM-DD")):
+    d = project([good, {"id": "paging", "status": "off", "off": {"reason": "x", "revisit": rv}}])
     code, out = prove(d); assert code == 1 and msg in out, (rv, out)
+d = project([good, {"id": "paging", "status": "off", "off": {"reason": "x", "revisit": past}},
+             {"id": "later", "status": "candidate", "revisit": past}])
+code, out = prove(d); assert code == 0 and "WARN: paging: off, revisit" in out and "WARN: later: candidate, revisit" in out, out
 
-# an enforced rule cites the mistake it answers to (a proposed rule waits for the owner first)
-d = project([{**good, "evidence": []}])
-code, out = prove(d); assert code == 1 and 'has no "evidence"' in out, out
-d = project([{**good, "evidence": [], "proposed": "QUESTIONS.md Q1"}])
-code, out = prove(d); assert code == 0 and "caught (proposed" in out, out
-d = project([{**good, "evidence": [{"kind": "guess", "ref": "#4", "date": TODAY}]}])
-code, out = prove(d); assert code == 1 and "kind 'guess' is not one of" in out, out
-d = project([{**good, "evidence": [{"kind": "commit", "ref": "zzz", "date": TODAY}]}])
-code, out = prove(d); assert code == 1 and "not a short or full git sha" in out, out
-d = project([{**good, "evidence": [{"kind": "test", "ref": "gone_test.py", "date": TODAY}]}])
-code, out = prove(d); assert code == 1 and "test gone_test.py does not exist" in out, out
-d = project([{**good, "evidence": [{"kind": "incident", "ref": "#4"}]}])
-code, out = prove(d); assert code == 1 and 'has no "date"' in out, out
-tomorrow = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
-d = project([{**good, "evidence": [{"kind": "incident", "ref": "#4", "date": tomorrow}]}])
-code, out = prove(d); assert code == 1 and "is in the future" in out, out
-d = project([{**good, "evidence": [{"kind": "test", "ref": "check.py", "date": TODAY}]}])
-code, out = prove(d); assert code == 0 and "caught" in out, out  # a test path that exists is evidence
-
-# a candidate has no evidence yet, so it needs a deadline to find one
-d = project([good, {"id": "later", "candidate": "no mistake yet"}])
-code, out = prove(d); assert code == 1 and "candidate with no \"revisit\" date" in out, out
-d = project([good, {"id": "later", "candidate": "no mistake yet", "revisit": SOON}])
-code, out = prove(d); assert code == 0 and "later: candidate: no evidence yet; revisit" in out, out
-d = project([good, {"id": "later", "candidate": "no mistake yet", "revisit": SOON,
-                    "evidence": [{"kind": "incident", "ref": "#4", "date": TODAY}]}])
-code, out = prove(d); assert code == 1 and "marked candidate but cites evidence" in out, out
-d = project([{**good, "evidence": [], "candidate": "no mistake yet", "revisit": SOON}])
-code, out = prove(d); assert code == 0 and "caught (candidate: no evidence yet; revisit" in out, out  # the exam still runs
-d = project([good, {"id": "later", "candidate": "no mistake yet", "revisit": past}])
-code, out = prove(d); assert code == 1 and "candidate, revisit" in out and "has passed" in out, out
-
-# a retired rule records when and, if replaced, by which rule
-d = project([good, {"id": "old", "retired": "layout gone", "retiredOn": TODAY}])
-code, out = prove(d); assert code == 0 and f"old: retired: layout gone (on {TODAY})" in out, out
-d = project([good, {"id": "old", "retired": "layout gone"}])
-code, out = prove(d); assert code == 1 and 'retired with no "retiredOn" date' in out, out
-d = project([good, {"id": "old", "retired": "layout gone", "retiredOn": tomorrow}])
-code, out = prove(d); assert code == 1 and "is in the future" in out, out
-d = project([good, {"id": "old", "retired": "layout gone", "retiredOn": TODAY, "replacedBy": "nope"}])
-code, out = prove(d); assert code == 1 and "replacedBy nope is not a rule" in out, out
-d = project([good, {"id": "old", "retired": "layout gone", "retiredOn": TODAY, "replacedBy": "no-cross-import"}])
+# enforced means the owner accepted the ADR: an agent's choice stays candidate
+d = project([{**good, "adr": None}])
+code, out = prove(d); assert code == 1 and 'enforced with no "adr"' in out, out
+d = project([{**good, "adr": "docs/adr/0002-x.md"}]); os.makedirs(f"{d}/docs/adr", exist_ok=True)
+open(f"{d}/docs/adr/0002-x.md", "w").write("# x\nStatus: proposed\nRules: no-cross-import\n")
+code, out = prove(d); assert code == 1 and "is not accepted" in out, out
+open(f"{d}/docs/adr/0002-x.md", "w").write("# x\nStatus: accepted\nDecided-by: owner, 2026-01-15\nRules: no-cross-import\n")
 code, out = prove(d); assert code == 0, out
+d = project([{**good, "proposed": "QUESTIONS.md Q1"}])
+code, out = prove(d); assert code == 1 and "enforced and proposed at once" in out, out
+d = project([{**good, "status": "candidate", "adr": None}])
+code, out = prove(d); assert code == 0 and "caught (candidate: not enforced" in out, out  # the exam still runs
 
-# proseOnly is not a place to leave a decision: it gets a revisit date too
-d = project([good, {"id": "utc", "proseOnly": "no check sees time"}])
-code, out = prove(d); assert code == 1 and 'proseOnly with no "revisit" date' in out, out
-d = project([good, {"id": "utc", "proseOnly": "no check sees time", "revisit": past}])
-code, out = prove(d); assert code == 1 and "proseOnly, revisit" in out and "has passed" in out, out
-d = project([good, {"id": "utc", "proseOnly": "no check sees time", "revisit": SOON}])
-code, out = prove(d); assert code == 0, out
-
-# evidence is part of the seal: citing a different mistake re-opens prove
-d = project([good]); prove(d)
-r = json.load(open(f"{d}/.conventions/rules.json"))
-rule(r, "no-cross-import")["evidence"][0]["ref"] = "b2c3d4e"
+# a version 1 file is refused with the way out, and a leftover v1 key is named
+d = project([good]); r = json.load(open(f"{d}/.conventions/rules.json")); r["version"] = 1
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
-code, out = prove(d, "--verify"); assert code == 1 and "differs" in out, out
-prove(d); code, out = prove(d, "--verify"); assert code == 0, out
+code, out = prove(d); assert code == 1, out
+d = project([{**good, "evidence": [{"kind": "incident", "ref": "#4", "date": TODAY}]}])
+code, out = prove(d); assert code == 1 and "evidence is version 1" in out, out
 
-# a candidate's exam is not sealed: nothing trusts a rule with no evidence yet
-CAND = '''import os, sys
+# retiring a rule: delete it and supersede its ADR, whose Rules: line may then name a gone id
+d = project([good, {"id": "old", "status": "enforced", "adr": "docs/adr/0002-old.md",
+                    "violation": good["violation"], "legal": good["legal"]}])
+open(f"{d}/docs/adr/0002-old.md", "w").write("Status: accepted\nDecided-by: owner, 2026-01-15\nRules: old\n")
+r = json.load(open(f"{d}/.conventions/rules.json")); r["rules"] = [x for x in r["rules"] if x["id"] != "old"]
+json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
+code, out = prove(d); assert code == 1 and "Rules names old" in out, out
+open(f"{d}/docs/adr/0002-old.md", "w").write("Status: superseded by 0003\nDecided-by: owner, 2026-01-15\nRules: old\n")
+code, out = prove(d); assert code == 0, out
+
+# enforcer.ref: the tool config still holds the rule it names
+d = project([{**good, "enforcer": {"tool": "x", "at": ".lintrc", "ref": "no-import-other"}}])
+open(f"{d}/.lintrc", "w").write("rules: no-import-other\n")
+code, out = prove(d); assert code == 0, out
+open(f"{d}/.lintrc", "w").write("rules: something-else\n")
+code, out = prove(d); assert code == 1 and "no longer contains 'no-import-other'" in out, out
+
+# a candidate's exam is not sealed: nothing trusts a rule the owner has not accepted
+CAND = """import os, sys
 bad = [os.path.join(d, f) for d, _, fs in os.walk("src") for f in fs
        if "import other" in open(os.path.join(d, f)).read() and "public" not in f]
 for b in bad: print("later:", b)
 sys.exit(1 if bad else 0)
-'''
-d = project([good, {"id": "later", "check": [sys.executable, "cand.py"], "runs": "cand.py",
-                    "candidate": "no mistake yet", "revisit": SOON,
+"""
+d = project([good, {"id": "later", "check": [sys.executable, "cand.py"], "runs": "cand.py", "status": "candidate",
                     "violation": [{"path": "src/a/x.txt", "content": "import other\n"}],
                     "legal": [{"path": "src/a/public.txt", "content": "import other\n"}]}])
 open(f"{d}/cand.py", "w").write(CAND)
@@ -515,56 +501,15 @@ rule(r, "later")["violation"][0]["content"] = "import other again\n"  # still ca
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d, "--verify"); assert code == 0, out
 
-# --rule drops the seal of a rule demoted to candidate: a stale seal vouches for an exam nothing trusts
+# --rule drops the seal of a rule demoted to candidate; fast --verify names the command that re-seals
 d = project([good]); prove(d)
 r = json.load(open(f"{d}/.conventions/rules.json"))
-x = rule(r, "no-cross-import"); x.pop("evidence"); x["candidate"] = "no mistake"; x["revisit"] = SOON
+rule(r, "no-cross-import")["status"] = "candidate"
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
+code, out = prove(d, "--verify"); assert code == 1 and "prove.py --rule no-cross-import" in out, out
 code, out = prove(d, "--rule", "no-cross-import"); assert code == 0, out
 cov = json.load(open(f"{d}/.conventions/coverage.json")); assert "no-cross-import" not in cov["sealed"], cov
 code, out = prove(d, "--verify"); assert code == 0, out
-
-# renewing a deferred or proseOnly revisit is a decision, so it re-opens --verify
-later = (datetime.date.today() + datetime.timedelta(days=60)).isoformat()
-for status in ("deferred", "proseOnly"):
-    d = project([good, {"id": "p", status: "x", "revisit": SOON}]); prove(d)
-    r = json.load(open(f"{d}/.conventions/rules.json")); rule(r, "p")["revisit"] = later
-    json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
-    code, out = prove(d, "--verify"); assert code == 1 and "differs" in out, (status, out)
-    prove(d); code, out = prove(d, "--verify"); assert code == 0, out
-
-# a retired rule cannot still wait for the owner
-d = project([good, {"id": "old", "retired": "x", "retiredOn": TODAY, "proposed": "QUESTIONS.md Q1"}])
-code, out = prove(d); assert code == 1 and "retired and proposed at once" in out, out
-
-# a commit evidence ref must exist in this repository, not only look like a sha
-if shutil.which("git"):
-    d = project([good])
-    subprocess.run(["git", "init", "-q", d], check=True)
-    subprocess.run(["git", "-C", d, "add", "-A"], check=True)
-    subprocess.run(["git", "-C", d, "-c", "user.email=a@b.c", "-c", "user.name=t", "commit", "-qm", "x"], check=True)
-    sha = subprocess.run(["git", "-C", d, "rev-parse", "--short=7", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    r = json.load(open(f"{d}/.conventions/rules.json"))
-    rule(r, "no-cross-import")["evidence"] = [{"kind": "commit", "ref": sha, "date": TODAY}]
-    json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
-    code, out = prove(d); assert code == 0, out
-    rule(r, "no-cross-import")["evidence"][0]["ref"] = "abcdef1"
-    json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
-    code, out = prove(d); assert code == 1 and "is not in this repository" in out, out
-    # a shallow clone (actions/checkout default) lacks older commits: unverifiable, not a made-up sha
-    d = project([good])
-    subprocess.run(["git", "init", "-q", d], check=True)
-    subprocess.run(["git", "-C", d, "add", "-A"], check=True)
-    subprocess.run(["git", "-C", d, "-c", "user.email=a@b.c", "-c", "user.name=t", "commit", "-qm", "one"], check=True)
-    first = subprocess.run(["git", "-C", d, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    r = json.load(open(f"{d}/.conventions/rules.json"))
-    rule(r, "no-cross-import")["evidence"] = [{"kind": "commit", "ref": first, "date": TODAY}]
-    json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
-    subprocess.run(["git", "-C", d, "add", "-A"], check=True)
-    subprocess.run(["git", "-C", d, "-c", "user.email=a@b.c", "-c", "user.name=t", "commit", "-qm", "two"], check=True)
-    shallow = tempfile.mkdtemp(); os.rmdir(shallow)
-    subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + d, shallow], check=True)
-    code, out = prove(shallow); assert code == 0, out
 
 HANG = 'import os, sys, time\nif any("import other" in open(os.path.join(d, f)).read() for d, _, fs in os.walk("src") for f in fs): time.sleep(30)\n'
 d = project([good]); open(f"{d}/check.py", "w").write(HANG)
@@ -585,9 +530,8 @@ d = project([good])
 r = json.load(open(f"{d}/.conventions/rules.json")); r["units"] = {"layers": ["domain", "application"]}
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d); assert code == 1 and "no layer-domain rule" in out and "no layer-application rule" in out, out
-r["rules"] += [{"id": "layer-domain", "open": "QUESTIONS.md Q4",
-                "legal": [{"path": "src/a/domain/x.txt", "content": "ok\n"}]},
-               {"id": "layer-application", "notApplicable": "thin, ADR-0002"}]
+r["rules"] += [{"id": "layer-domain", "status": "candidate", "proposed": "QUESTIONS.md Q4"},
+               {"id": "layer-application", "status": "off", "off": {"reason": "thin, ADR-0002"}}]
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d); assert code == 0, out
 # a template with layer folders and no units.layers: declare them, or say [] when they are not layers
@@ -630,7 +574,7 @@ d = with_template(**{"from": {"source": "x", "checked": tomorrow}})
 code, out = prove(d); assert code == 1 and "in the future" in out, out
 old = (datetime.date.today() - datetime.timedelta(days=400)).isoformat()
 d = with_template(**{"from": {"source": "x", "checked": old}})
-code, out = prove(d); assert code == 1 and "more than 366 days old" in out, out
+code, out = prove(d); assert code == 0 and "WARN: template m: from.checked" in out and "more than 366 days old" in out, out
 d = with_template(**{"from": {"source": "x"}})
 code, out = prove(d); assert code == 1 and 'no "checked" date' in out, out
 d = with_template(**{"from": {"proposal": "QUESTIONS.md Q4"}})
@@ -661,7 +605,7 @@ d = with_template(); open(f"{d}/.conventions/templates/m.md", "w").write("Nothin
 code, out = prove(d); assert code == 1 and "does not name the placeholder" in out, out
 
 # a layer must hold code, and its rule's legal probe must come from inside it
-d = project([good, {"id": "layer-domain", "open": "QUESTIONS.md Q4"}])
+d = project([good, {"id": "layer-domain", "status": "candidate", "proposed": "QUESTIONS.md Q4"}])
 os.makedirs(f"{d}/.conventions/templates/m/domain")
 open(f"{d}/.conventions/templates/m/a.txt", "w").write("x\n")
 open(f"{d}/.conventions/templates/m.md", "w").write("sample-item domain/\n")
@@ -671,8 +615,10 @@ r["templates"] = [{"name": "m", "dir": ".conventions/templates/m", "placeholder"
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d); assert code == 1 and "domain/ is empty" in out, out
 open(f"{d}/.conventions/templates/m/domain/x.txt", "w").write("x\n")
+r = json.load(open(f"{d}/.conventions/rules.json")); rule(r, "layer-domain")["legal"] = [{"path": "src/a/x.txt", "content": "ok\n"}]
+json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d); assert code == 1 and "no legal probe inside domain/" in out, out
-r = json.load(open(f"{d}/.conventions/rules.json")); rule(r, "layer-domain")["legal"] = [{"path": "src/a/domain/x.txt", "content": "ok\n"}]
+rule(r, "layer-domain")["legal"] = [{"path": "src/a/domain/x.txt", "content": "ok\n"}]
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d); assert code == 0, out
 # an empty template teaches nothing
@@ -726,20 +672,11 @@ code, out = prove(d); assert code == 1 and "duplicate rule id" in out, out
 d = project([{**good, "id": "No Cross Import"}])
 code, out = prove(d); assert code == 1 and "kebab-case" in out, out
 
-# evidence may be an incident (a commit or revert that is not in this repo)
-d = project([{**good, "evidence": [{"kind": "incident", "ref": "revert of #212", "date": "2026-01-15"}]}])
-code, out = prove(d); assert code == 0, out
 # --verify alone reads seals and runs no check; --verify --full re-runs the probes
 d = project([good]); prove(d)
 open(f"{d}/check.py", "w").write("import sys; sys.exit(0)\n")  # the check stops biting, the record is untouched
 code, out = prove(d, "--verify"); assert code == 0 and "no check run" in out, out
 code, out = prove(d, "--verify", "--full"); assert code == 1 and "differs" in out, out
-# an owner's accepted ADR is evidence; an ADR without Decided-by is not
-d = project([{**good, "adr": "docs/adr/0001-x.md", "evidence": [{"kind": "decision", "ref": "docs/adr/0001-x.md", "date": "2026-01-15"}]}])
-os.makedirs(f"{d}/docs/adr"); open(f"{d}/docs/adr/0001-x.md", "w").write("# x\nStatus: accepted\nDecided-by: owner, 2026-01-15\nRules: no-cross-import\n")
-code, out = prove(d); assert code == 0, out
-open(f"{d}/docs/adr/0001-x.md", "w").write("# x\nStatus: proposed\nRules: no-cross-import\n")
-code, out = prove(d); assert code == 1 and "not an accepted ADR" in out, out
 # a compiler-held rule passes when its failure names the probe file, without the rule id
 COMPILER = "import os, sys\nbad = [f for d, _, fs in os.walk('src') for f in fs if 'import other' in open(os.path.join(d, f)).read() and 'public' not in f]\nfor b in bad: print('use of internal package not allowed:', b)\nsys.exit(1 if bad else 0)\n"
 d = project([{**good, "enforcer": {"tool": "go build", "names": "file"}}])

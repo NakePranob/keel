@@ -95,7 +95,7 @@ already answer it.
   in an ADR, pointed to from a Git section in `AGENTS.md`, held by a
   commit-msg hook or CI. PR size is checkable (lines changed against the
   base, lockfiles and generated code excluded) and a limit is a CI step;
-  what no tool sees (one PR does one thing) is `proseOnly`.
+  what no tool sees (one PR does one thing) is `off`, with that reason.
 - **Templates.** Which existing unit is the best to copy from. Template
   shows: every kind of thing a unit does here (each pack lists its own), so
   no unit invents its own way.

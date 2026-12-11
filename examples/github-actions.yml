@@ -14,8 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0        # prove.py checks evidence commits older than a shallow clone
 
       - name: the project's own check
         run: <make check | npm run check | ./gradlew check>

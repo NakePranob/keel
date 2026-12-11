@@ -103,16 +103,18 @@ export { findProduct } from "../catalog/./products.ts";
 สิ่งที่ถูกแก้คือ check ไม่ใช่ probe พอ check resolve path จริงแทนการเทียบข้อความ
 รอบเดียวกันก็จับได้
 
-กฎที่บังคับใช้ทุกข้อต้องอ้าง mistake ที่มันตอบ (incident, commit, review หรือ test) หรือ ADR ที่คุณตัดสินเอง (decision)
-พร้อมวันที่ กฎที่ยังไม่มี mistake เรียกร้องให้เป็น `candidate` พร้อมวัน revisit ไม่ใช่ check
-ที่บังคับใช้ นี่คือสิ่งที่ทำให้รายการกฎเป็นบันทึกของความเสียหายที่กันได้ ไม่ใช่กอง lint
+กฎจะบังคับใช้ได้ก็ต่อเมื่อคุณรับ ADR ของมันแล้ว และ ADR นั้นบอกว่าอะไรทำให้กฎเกิด:
+ความผิดที่เกิดขึ้นจริง หรือสิ่งที่คุณเลือกไว้ตั้งแต่ต้น กฎที่ agent แนะนำเป็น `candidate`:
+probe ยังรัน แต่ไม่ถูก seal และไม่บังคับ unit ไหน กฎที่ไม่ใช้หรือรอไว้ก่อนเป็น `off`
+พร้อมเหตุผล มีแค่สามสถานะนี้
 
 ใส่ `prove.py --verify` ใน CI ทุก push (เทียบ seal ใช้ไม่กี่วินาที) และ `--verify --full`
 ทุกคืน (ฝัง probe ใหม่ทุกตัว รัน check เต็มหนึ่งครั้งต่อ probe) แล้วกฎที่ถูกเพิ่ม ลบ
 หรือเลิกจับได้จะโผล่ให้เห็นตอน review
 ตัวอย่าง workflow สั้น ๆ อยู่ที่ `examples/github-actions.yml`
-`coverage.json` ถูกผูกกับข้อสอบของแต่ละกฎ (ข้อความกฎ, check, enforcer config, probe,
-exception, evidence ที่ทำให้กฎเกิด และวันที่เลื่อน/retire) แก้อย่างใดอย่างหนึ่งจึงเห็นเป็น diff ในรอบเดียวกัน สิ่งที่มันกันไม่ได้คือ PR เดียวที่แก้กฎ
+`coverage.json` ถูกผูกกับข้อสอบของแต่ละกฎ (ข้อความกฎ, check, enforcer config, probe
+และ exception) แก้อย่างใดอย่างหนึ่งจึงเห็นเป็น diff ในรอบเดียวกัน และ `--verify` พิมพ์คำสั่งที่ใช้ seal ใหม่ให้
+วันที่ที่เลยกำหนด (revisit, วันหมดอายุของ exception) แค่เตือน ไม่ทำให้ CI แดง สิ่งที่มันกันไม่ได้คือ PR เดียวที่แก้กฎ
 probe และ `coverage.json` พร้อมกัน ซึ่งเป็นหน้าที่ของ CODEOWNERS บน `.conventions/`
 (รวม template และ manifest ของมัน) และ branch protection มันยัง fail เมื่อเจอ exception ที่หมดอายุ กฎที่ชี้ไปที่โฟลเดอร์
 ที่ไม่มีแล้ว และการตัดสินใจที่ accepted แต่ไม่มีใครเซ็น
@@ -176,7 +178,7 @@ AGENTS.md            สิ่งที่ agent ทุกตัวต้อง�
 
 `rules.json` มี `known-places`, `unit-shape` และ `no-cycles` เสมอ (เพิ่ม
 `shared-no-unit-import` เมื่อมีโฟลเดอร์ shared) โปรเจกต์ที่ไม่ต้องการกฎไหน
-เขียน `notApplicable` พร้อมเหตุผล ทุก ADR ที่ accepted มีบรรทัด `Rules:`
+ตั้งเป็น `off` พร้อมเหตุผล ทุก ADR ที่ accepted มีบรรทัด `Rules:`
 บอกว่าตัวเองตัดสินกฎไหน เพื่อไม่ให้ ADR ตัดสินรูปร่างแล้ว `rules.json`
 ว่างเปล่าแต่ `--verify` ยังเขียว โปรเจกต์เดิม: เพิ่มกฎเหล่านี้กับบรรทัด
 `Rules:` ครั้งเดียว แล้วรัน `prove.py` เพื่อ seal ใหม่
@@ -283,7 +285,15 @@ Claude Code ที่ `govern` ติดตั้งให้ ซึ่งจะ
 
 ## อัปเกรดจาก 1.0
 
-เปลี่ยนชื่อสองอย่าง รวมสองคู่ และเพิ่ม skill ใหม่หนึ่งตัว ชื่อเดิมใช้ไม่ได้แล้ว
+เปลี่ยนชื่อสองอย่าง รวมสองคู่ เพิ่ม skill ใหม่หนึ่งตัว และเปลี่ยนรูปแบบ `rules.json` ชื่อเดิมใช้ไม่ได้แล้ว
+
+- `rules.json` เป็น version 2 ทุกกฎมี `status`: `enforced`, `candidate` หรือ `off`
+  enforced ต้องมี ADR ที่คุณรับแล้ว (`Decided-by:`) ไม่มี `evidence` แล้ว ให้เขียนความผิดไว้ใน ADR
+  `notApplicable`, `deferred`, `proseOnly` กลายเป็น `off` พร้อมเหตุผล `open` กลายเป็น
+  `candidate` ที่มี `proposed` กฎที่เลิกใช้ให้ลบทิ้งแล้ว supersede ADR ของมัน ตารางเทียบทุก key
+  อยู่ใน `skills/govern/references/rules-format.md` ก๊อป `prove.py` ใหม่ทับ
+  `.conventions/prove.py` เขียน `rules.json` ใหม่ แล้วรันหนึ่งครั้งเพื่อ seal ใหม่ มันจะไม่รับไฟล์
+  version 1 และบอก key เก่าที่เหลืออยู่
 
 - `conventions` เปลี่ยนเป็น `govern` ทำหน้าที่ตัดสินวิธีสร้างโค้ดและคุมด้วย check
   พูดว่า "set up conventions" ก็ยังเรียกมันได้ และโฟลเดอร์ `.conventions/` ใช้ชื่อเดิม

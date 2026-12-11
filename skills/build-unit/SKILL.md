@@ -173,8 +173,8 @@ record here. If `rules.json` still has a template `sample` and this was the
 first real unit, say so: govern should point the probes at the real
 unit.
 
-Then read each rule no check enforces (`proseOnly`, `open`, `deferred`,
-`candidate`, and anything marked `proposed`) against the diff and say, per
+Then read each rule no check enforces (`candidate`, `off`, and anything
+marked `proposed`) against the diff and say, per
 rule, whether the work keeps it. Report what was created or changed, what
 was wired, the check result, those verdicts, and every choice the record
 did not settle. Then hand it to `review` as the Flows say (always for a

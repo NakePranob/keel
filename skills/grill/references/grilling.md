@@ -50,7 +50,7 @@ Q4. How do features talk to each other?
 
 The owner reads every question. Say "a file the check must refuse", not
 probe; "where the tests enter", not seam; "what we decide next", not
-frontier. Rule ids and state names (`candidate`, `proseOnly`) belong in the
+frontier. Rule ids and state names (`candidate`, `off`) belong in the
 record, not in a question.
 
 ## Find facts yourself

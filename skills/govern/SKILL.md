@@ -59,7 +59,7 @@ Three sizes; recommend one, ask once, and write the choice in
   (step 1), confirm the structure in one message (step 2, without the file
   pairs), then record (step 4): one ADR for the structure, `rules.json` with
   the check command the project already runs and every structural rule as
-  `candidate` with a `revisit` date, and `AGENTS.md` with the guidance and
+  `candidate`, and `AGENTS.md` with the guidance and
   the Flows. No interview beyond step 2, no new check, no prove. It takes
   minutes; the report says plainly that no rule is checked yet, and that
   the `correct` skill builds a check the first time a rule is broken (or
@@ -85,7 +85,8 @@ that order, each answer shaping the next.
 Then find the sources for each part's stack (with no code yet, right after
 the stack is answered, before asking how code splits): installed skills
 first, else the official docs a subagent reads; a skill is installed only on
-the owner's yes. Write them to `interview.md`. `references/sources.md` is
+the owner's yes. Name the maintained tool for each check too; the ones the
+project lacks go on an install list in step 2. Write them to `interview.md`. `references/sources.md` is
 the method. Recommendations from here on rest on those sources, not on
 memory.
 
@@ -96,11 +97,12 @@ correct line by line:
   migrations and tests live;
 - which unit may use which, and through what (a public file, a port,
   nothing); for layers, one line per edge;
-- the check command the project already has, or that it has none;
+- the check command the project already has, or that it has none, and
+  the tools to add for the checks (small and full);
 - each place as a folder (`src/db/`, not `src/db/schema.ts`);
 - one file that must be refused and one that must pass per boundary,
-  including `known-places` and `unit-shape` unless the owner declines with
-  `notApplicable` and why;
+  including `known-places` and `unit-shape` unless the owner turns them
+  `off` and says why;
 - the names shared code exports, so a legal probe compiles.
 
 The owner fixes the probe pair now, before any check exists: the agent that
@@ -124,13 +126,13 @@ seat, stock), something that moves through stages (booked, shipped), and any
 "within N hours" rule each open a question. In small mode, cover only the
 "First unit runs" item and what the README or an ADR already decides; on a
 running project that item only records how it runs today — what is missing is
-`open`, not built now. An ambiguous term is a domain question for `grill`,
+a `candidate` with `proposed`, not built now. An ambiguous term is a domain question for `grill`,
 which owns `GLOSSARY.md`; this skill never writes it.
 
 **4. Record.** An ADR, its `rules.json` entry, and the `AGENTS.md` guidance
 and Flows, in the formats of `references/record.md`. Every decision gets exactly
-one entry; never leave one only in an ADR's prose. A rule no mistake has
-called for is `candidate` with a `revisit` date, not an enforced rule. Write
+one entry; never leave one only in an ADR's prose. A rule is `enforced`
+only once the owner accepts its ADR; until then it is `candidate`. Write
 answers to `interview.md` as they arrive; create it even when nothing was
 answered, listing what the request and README settled and pointing to
 `QUESTIONS.md`.
@@ -188,12 +190,11 @@ record puts the same text in a `decision` issue instead of forcing the edit.
 
 ## Rules of thumb
 
-- One decision, one `rules.json` entry — enforced or one of the named
-  not-enforced states.
-- Enforced needs real evidence: a mistake, or the owner's accepted ADR
-  (`decision`, as for a new project's structure in small mode); an agent's
-  own recommendation is `candidate` + revisit.
-- A rule no check can see is `proseOnly` with a reason and a revisit date.
+- One decision, one `rules.json` entry: `enforced`, `candidate` or `off`.
+- Enforced needs the owner's accepted ADR; an agent's own recommendation is
+  `candidate`.
+- A rule no check can see is `off` with the reason, and a `revisit` date
+  when a tool might see it later.
 - Ask only what changes a rule, a template or the next unit; find facts
   yourself.
 - Only the owner accepts a decision; until then it is `proposed`.
@@ -201,7 +202,7 @@ record puts the same text in a `decision` issue instead of forcing the edit.
 - A README that rules something out is a decision; what it leaves unclear is
   a question. Never create a directory the project does not have.
 - Quick is the default on existing code, small on a new project.
-  `deferred` is for what no unit needs yet.
+  What no unit needs yet is `off` with a `revisit` date.
 - Talk to the owner in their words: "a file the check must refuse", not
   probe; "not checked yet", not `candidate`.
 - This skill never writes `GLOSSARY.md` and never rewrites units.

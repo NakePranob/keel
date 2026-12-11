@@ -1,23 +1,21 @@
 #!/usr/bin/env python3
 """Prove a project's checks bite. Knows no language and no tool.
 
-Reads .conventions/rules.json:
+Reads .conventions/rules.json (version 2):
 
-  {"version": 1,
+  {"version": 2,
    "check": ["make", "check"],            # the project's own check command
    "rules": [
-     {"id": "no-cross-module-import",
+     {"id": "no-cross-module-import", "status": "enforced",
+      "adr": "docs/adr/0002-layout.md",   # accepted, with the owner's Decided-by: line
       "statement": "...",
-      "enforcer": {"tool": "...", "version": "...", "docs": "...", "at": "..."},
+      "enforcer": {"tool": "...", "at": "...", "ref": "..."},
       "violation": [{"path": "services/a/x.go", "content": "..."}],   # each must fail
       "legal":     [{"path": "services/a/y.go", "content": "..."}]},  # each must pass
        # an entry may be a list: those files are written together (a cycle needs both)
-     {"id": "...", "notApplicable": "why, and the ADR that says so"},
-     {"id": "...", "deferred": "decided to wait; revisit when X, ADR-0005", "revisit": "2027-03-31"},
-     {"id": "...", "proseOnly": "decided, no check can see it, ADR-0003", "revisit": "2027-03-31"},
-     {"id": "...", "candidate": "no mistake has called for it yet", "revisit": "2027-03-31"},
-     {"id": "...", "retired": "the layout that needed it is gone", "retiredOn": "2026-11-30"},
-     {"id": "...", "open": "undecided: QUESTIONS.md Q3"}],
+     {"id": "...", "status": "candidate", "violation": [...], "legal": [...]},  # proven, not yet the owner's
+     {"id": "...", "status": "candidate", "proposed": "QUESTIONS.md Q3"},       # undecided, no probes yet
+     {"id": "...", "status": "off", "off": {"reason": "why, ADR-0005", "revisit": "2027-03-31"}}],
    "templates": [{"name": "module", "dir": ".conventions/templates/module",
                   "placeholder": "sample-item", "sample": "internal/module",
                   "from": {"unit": "internal/tag", "checked": "2026-11-30"}}]}
@@ -31,53 +29,45 @@ linked, not copied, except node_modules in a Next project, which Turbopack
 will not follow out of the project): the clean tree passes; each
 violation file, written alone, makes the check exit non-zero with output
 naming the rule id and the file; each legal file, written alone, passes.
-A rule with no violation, no notApplicable/deferred/proseOnly/candidate/retired
-reason and no open question fails; open, deferred, proseOnly, candidate and
-retired rules are labelled as such, and a candidate's proven exam is still
-marked as not enforced. Every enforced rule cites
-its evidence — the incident, commit, review or test that called for it — or is
-a candidate with a revisit date: a rule no mistake has called for is decoration.
-A rule with its own "check" must name the file that "runs" it on
-real input (a hook, a CI step); a "proposed" rule is marked unconfirmed. Results go to
-.conventions/coverage.json (--rule updates only that rule); --verify fails if a fresh run differs from it.
-coverage.json is sealed to each rule's exam (its text, the check, the enforcer
-config, the probes, the exceptions, the evidence and the decisions/revisit
-dates), so editing one of those also fails
+An enforced rule with no violation fails. An enforced rule's adr is accepted
+by the owner (a Decided-by: line): an agent's own choice stays a candidate,
+whose exam is proven but never sealed. An off rule is listed with its reason
+and never run. A rule with its own "check" must name the file that "runs" it
+on real input (a hook, a CI step); a "proposed" rule is marked unconfirmed.
+Results go to .conventions/coverage.json (--rule updates only that rule).
+coverage.json is sealed to each enforced rule's exam (its text, the check, the
+enforcer config, the probes, the exceptions), so editing one of those fails
 --verify until a fresh prove run re-seals it, and the edit shows in the same diff.
+--verify alone compares the seals (seconds, every push); --verify --full re-runs
+every probe (nightly, after a tool upgrade).
 
 Every check run is killed after "timeout" seconds (default 900); a hung probe
 is a failure, never a catch.
 
-It also fails, outside coverage.json (these change with time, not with the rules), on:
-an exception with no reason, no "expires" (YYYY-MM-DD, at most 366 days ahead)
-and no "permanent" ADR that names its path, or whose date has passed, or whose
-path matches nothing; a "deferred" rule with no "revisit" date in that window;
-a rule marked notApplicable, deferred, proseOnly or retired that
-still has probes (they would never run), or that carries two of those, or one
-with candidate or open; a proseOnly or candidate rule with no "revisit" date in
-that window; a candidate that cites evidence; a retired rule with no
-"retiredOn" date, or a "replacedBy" that names no rule;
-an enforced rule with no "evidence" (a kind, a ref and a date, or a test path
-that exists); a units.layers layer with no
-layer-<name> rule, a layer-<name> rule with no legal probe inside that layer,
-and a template with layer folders and no units.layers; a template with no
-"from" (the unit or source it came from and when it was checked, or the
-proposal and its question), no "sample" path, no <dir>.md manifest naming
-every layer and the placeholder, an empty layer folder, or a sample path named
-after the placeholder; a
-units.at, units.shared, units.wiring or enforcer.at that matches nothing (a
-rename leaves a rule checking an empty set); a unit that units.at matches but
-no enforced rule touches (a probe inside it or a "covers" entry), or a
-units.exempt entry with no reason or no such unit; a missing structure rule
-(known-places, unit-shape, no-cycles, and shared-no-unit-import when units.shared
-is set) unless marked notApplicable; a rule whose adr file does not exist; an
-ADR whose "Rules:" line names a rule that is absent or points at another ADR, a
-rule whose ADR does not list it, and an accepted ADR with no "Rules:" line; two
-ADRs under docs/adr/ with the same number (two branches took the next one); an
-ADR a rule names that says "Status: accepted" with no "Decided-by:" line; and
-hidden characters (zero-width, bidi, tag) in the files agents read as
-instructions: AGENTS.md, CLAUDE.md, GLOSSARY.md, CONTEXT.md, QUESTIONS.md,
-.conventions/, docs/adr/, .claude/, .cursor/, .github/.
+It also fails, outside coverage.json, on: a rules.json that is not version 2;
+a status that is not enforced, candidate or off; an off rule with no reason or
+with probes; an enforced rule whose adr is missing or not accepted, or that is
+still proposed; an exception with no reason, or no "expires" (YYYY-MM-DD, at
+most 366 days ahead) and no "permanent" ADR that names its path, or whose path
+matches nothing; a units.layers layer with no layer-<name> rule, a
+layer-<name> rule with no legal probe inside that layer, and a template with
+layer folders and no units.layers; a template with no "from", no "sample"
+path, no <dir>.md manifest naming every layer and the placeholder, an empty
+layer folder, or a sample path named after the placeholder; a units.at,
+units.shared, units.wiring or enforcer.at that matches nothing, or an
+enforcer.at that no longer contains enforcer.ref; a unit that units.at matches
+but no enforced rule touches, or a units.exempt entry with no reason or no
+such unit; a missing structure rule (known-places, unit-shape, no-cycles, and
+shared-no-unit-import when units.shared is set) unless it is off; a rule whose
+adr file does not exist; an accepted ADR whose "Rules:" line names a rule that
+is absent or points at another ADR, a rule whose ADR does not list it, and an
+accepted ADR with no "Rules:" line; two ADRs under docs/adr/ with the same
+number; an accepted ADR with no "Decided-by:" line; and hidden characters
+(zero-width, bidi, tag) in the files agents read as instructions.
+
+A date that passes never turns CI red: an off or candidate rule past its
+"revisit", an exception past "expires" and a template not compared with its
+source for a year are printed as WARN, and brief and audit list them.
 
   prove.py [--root DIR] [--rule ID] [--verify]
 """
@@ -179,9 +169,23 @@ def with_files(base, probes, cmd, timeout=TIMEOUT):
                         os.rmdir(d)
 
 
-MAX_DAYS = 366  # the furthest an exception may expire or a deferred rule be revisited; past that, "permanent" in an ADR
-SKIPS = ("notApplicable", "deferred", "proseOnly", "retired")  # statuses prove.py does not run probes for
-EVIDENCE = {"incident", "commit", "review", "test", "decision"}  # the mistake a rule answers to, or the owner's accepted decision
+MAX_DAYS = 366  # the furthest an exception may expire or a rule be revisited; past that, "permanent" in an ADR
+STATUSES = ("enforced", "candidate", "off")
+V1_KEYS = ("notApplicable", "deferred", "proseOnly", "retired", "retiredOn", "replacedBy", "open", "evidence")
+WARN = "WARN: "  # a hygiene line that reports, never fails: a date passing is not a code change
+
+
+def st(r):
+    return r.get("status")
+
+
+def accepted(root, adr):
+    """The ADR exists and the owner accepted it: the gate between candidate and enforced."""
+    p = os.path.join(root, str(adr or ""))
+    if not adr or not os.path.isfile(p):
+        return False
+    text = open(p, encoding="utf-8", errors="ignore").read()
+    return bool(re.search(r"Status:\s*accepted", text, re.I) and re.search(r"Decided-by:\s*\S", text))
 LAYER_NAMES = {"domain", "application", "usecases", "use-cases", "use_cases", "ports",
                "adapters", "adapter", "infrastructure", "infra"}
 HIDDEN = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
@@ -359,91 +363,46 @@ def hygiene(root, rules, today=None):
             out.append(f"{rid}: duplicate rule id: two rules share one id, so a failure, an ADR or a review cannot say which rule it means")
             continue
         seen_ids.add(rid)
-        status = [k for k in SKIPS if r.get(k)]
-        if len(status) + bool(r.get("candidate")) + bool(r.get("open")) > 1:  # open is undecided; the others are decisions
-            out.append(f"{r['id']}: marked {' and '.join(status + ['candidate'] * bool(r.get('candidate')) + ['open'] * bool(r.get('open')))} at once: pick the one that is true")
-        if r.get("retired") and r.get("proposed"):  # a retired decision cannot still await the owner
-            out.append(f"{r['id']}: retired and proposed at once: retire it, or leave it proposed until the owner answers")
-        if status and (r.get("violation") or r.get("legal")):  # prove skips the probes, so a passing rule hides here
-            out.append(f"{r['id']}: marked {status[0]} but has probes, which prove.py never runs: "
-                       f"drop {status[0]} to enforce it, or drop the probes")
-        if r.get("deferred"):
-            due = date(r.get("revisit"))
-            if not r.get("revisit"):
-                out.append(f"{r['id']}: deferred with no \"revisit\" date (YYYY-MM-DD): a wait with no date is never revisited")
-            elif not due:
-                out.append(f"{r['id']}: revisit {r['revisit']} is not a YYYY-MM-DD date")
-            elif due < today:
-                out.append(f"{r['id']}: deferred, revisit {due} has passed: decide it now (enforce, keep waiting with a new date in an ADR, or notApplicable)")
+        old = [k for k in V1_KEYS if k in r]
+        if old:
+            out.append(f"{rid}: {', '.join(old)} is version 1: see the mapping in govern/references/rules-format.md")
+        status = st(r)
+        if status not in STATUSES:
+            out.append(f"{rid}: status {status!r} is not one of enforced, candidate, off")
+            continue
+        has_probes = bool(r.get("violation") or r.get("legal"))
+        if status == "off":
+            off = r.get("off") if isinstance(r.get("off"), dict) else {}
+            if not off.get("reason"):
+                out.append(f"{rid}: off with no \"off\": {{\"reason\": ...}}: say why it does not apply, or why it waits, and the ADR")
+            if has_probes:  # prove skips them, so a passing rule hides here
+                out.append(f"{rid}: off but has probes, which prove.py never runs: enforce it, or drop the probes")
+        elif r.get("off"):
+            out.append(f"{rid}: {status} but carries \"off\": drop one")
+        if status == "enforced":
+            if not r.get("adr"):
+                out.append(f"{rid}: enforced with no \"adr\": the owner's accepted decision is what makes a rule enforced; "
+                           "keep it candidate until the owner accepts one")
+            elif os.path.isfile(os.path.join(root, r["adr"])) and not accepted(root, r["adr"]):
+                out.append(f"{rid}: enforced, but {r['adr']} is not accepted (Status: accepted and the owner's Decided-by: line): "
+                           "keep it candidate until the owner accepts it")
+            if r.get("proposed"):
+                out.append(f"{rid}: enforced and proposed at once: the owner has not answered, so keep it candidate")
+        revisit = (r.get("off") or {}).get("revisit") if isinstance(r.get("off"), dict) else r.get("revisit")
+        if revisit is not None:
+            due = date(revisit)
+            if not due:
+                out.append(f"{rid}: revisit {revisit} is not a YYYY-MM-DD date")
             elif due > horizon:
-                out.append(f"{r['id']}: revisit {due} is more than {MAX_DAYS} days away: pick a nearer date")
-        if r.get("proseOnly"):
-            due = date(r.get("revisit"))
-            if not r.get("revisit"):
-                out.append(f"{r['id']}: proseOnly with no \"revisit\" date (YYYY-MM-DD): say when a check might see it, or the reason is never asked again")
-            elif not due:
-                out.append(f"{r['id']}: revisit {r['revisit']} is not a YYYY-MM-DD date")
+                out.append(f"{rid}: revisit {due} is more than {MAX_DAYS} days away: pick a nearer date")
             elif due < today:
-                out.append(f"{r['id']}: proseOnly, revisit {due} has passed: enforce it now, or renew the reason with a new date in an ADR")
-            elif due > horizon:
-                out.append(f"{r['id']}: revisit {due} is more than {MAX_DAYS} days away: pick a nearer date")
-        if r.get("candidate"):
-            due = date(r.get("revisit"))
-            if r.get("evidence"):
-                out.append(f"{r['id']}: marked candidate but cites evidence: evidence means a mistake called for it; "
-                           "drop candidate and enforce it")
-            if not r.get("revisit"):
-                out.append(f"{r['id']}: candidate with no \"revisit\" date (YYYY-MM-DD): a rule with no evidence and no deadline is a rule nobody decided")
-            elif not due:
-                out.append(f"{r['id']}: revisit {r['revisit']} is not a YYYY-MM-DD date")
-            elif due < today:
-                out.append(f"{r['id']}: candidate, revisit {due} has passed: cite the mistake it answers, or retire it")
-            elif due > horizon:
-                out.append(f"{r['id']}: revisit {due} is more than {MAX_DAYS} days away: pick a nearer date")
-        if r.get("retired"):
-            on = date(r.get("retiredOn"))
-            if not r.get("retiredOn"):
-                out.append(f"{r['id']}: retired with no \"retiredOn\" date (YYYY-MM-DD): say when its reason stopped applying")
-            elif not on:
-                out.append(f"{r['id']}: retiredOn {r['retiredOn']} is not a YYYY-MM-DD date")
-            elif on > today:
-                out.append(f"{r['id']}: retiredOn {on} is in the future: retire it on the day it stops applying")
-            rep = r.get("replacedBy")
-            if rep is not None and (not isinstance(rep, str) or rep not in ids):
-                out.append(f"{r['id']}: replacedBy {rep} is not a rule: name the rule that took over, or drop replacedBy")
-            elif rep == r["id"]:
-                out.append(f"{r['id']}: replacedBy itself: name the rule that took over, or drop replacedBy")
-        if not status and not r.get("open") and not r.get("proposed") and not r.get("candidate"):  # an enforced rule answers to a real mistake
-            ev = r.get("evidence")
-            if not ev:
-                out.append(f"{r['id']}: enforced rule has no \"evidence\": cite the incident, commit, review or test "
-                           "that called for it, or mark it candidate with a revisit date until one does")
-            elif not isinstance(ev, list) or not all(isinstance(e, dict) for e in ev):
-                out.append(f"{r['id']}: evidence must be a list of objects with kind, ref and date")
-            else:
-                for e in ev:
-                    kind, ref = e.get("kind"), str(e.get("ref") or "")
-                    if not isinstance(kind, str) or kind not in EVIDENCE:
-                        out.append(f"{r['id']}: evidence kind {kind!r} is not one of {', '.join(sorted(EVIDENCE))}")
-                    if not ref:
-                        out.append(f"{r['id']}: evidence has no \"ref\": name the incident, commit, review or test")
-                    elif kind == "commit" and not re.fullmatch(r"[0-9a-f]{7,40}", ref):
-                        out.append(f"{r['id']}: evidence commit {ref} is not a short or full git sha")
-                    elif kind == "commit" and commit_exists(root, ref) is False:
-                        out.append(f"{r['id']}: evidence commit {ref} is not in this repository: a made-up sha is not "
-                                   "evidence; cite a real commit, or use kind incident or review")
-                    elif kind == "decision" and not (os.path.isfile(os.path.join(root, ref))
-                                                     and "Decided-by:" in open(os.path.join(root, ref), encoding="utf-8", errors="ignore").read()):
-                        out.append(f"{r['id']}: evidence decision {ref} is not an accepted ADR: it must exist and carry the owner's Decided-by: line")
-                    elif kind == "test" and not glob.glob(os.path.join(root, ref), recursive=True):
-                        out.append(f"{r['id']}: evidence test {ref} does not exist: the test that shows the rule bites is gone")
-                    seen = date(e.get("date"))
-                    if not e.get("date"):
-                        out.append(f"{r['id']}: evidence has no \"date\" (YYYY-MM-DD)")
-                    elif not seen:
-                        out.append(f"{r['id']}: evidence date {e['date']} is not a YYYY-MM-DD date")
-                    elif seen > today:
-                        out.append(f"{r['id']}: evidence date {seen} is in the future")
+                out.append(f"{WARN}{rid}: {status}, revisit {due} has passed: enforce it, turn it off, or set a new date")
+        ref = (r.get("enforcer") or {}).get("ref")
+        at = (r.get("enforcer") or {}).get("at")
+        if ref and at:
+            texts = [open(x, encoding="utf-8", errors="ignore").read() for x in glob.glob(os.path.join(root, at)) if os.path.isfile(x)]
+            if texts and not any(str(ref) in t for t in texts):
+                out.append(f"{rid}: enforcer.at {at} no longer contains {ref!r}: the tool rule was removed or renamed")
         for e in r.get("exceptions", []):
             exp = date(e.get("expires"))
             if not e.get("reason"):
@@ -465,7 +424,7 @@ def hygiene(root, rules, today=None):
             elif not exp:
                 out.append(f"{r['id']}: exception {e.get('path')} expires {e['expires']}, which is not a YYYY-MM-DD date")
             elif exp < today:
-                out.append(f"{r['id']}: exception {e.get('path')} expired {e['expires']}: fix the code or renew it in a new ADR")
+                out.append(f"{WARN}{r['id']}: exception {e.get('path')} expired {e['expires']}: fix the code or renew it in a new ADR")
             elif exp > horizon:
                 out.append(f"{r['id']}: exception {e.get('path')} expires {exp}, more than {MAX_DAYS} days away: "
                            "pick a nearer date, or make it \"permanent\" with the ADR that says so")
@@ -505,7 +464,7 @@ def hygiene(root, rules, today=None):
                 exempt[name] = reason
         covered, unknown = set(), {}
         for r in rules.get("rules", []):
-            if any(r.get(k) for k in SKIPS) or r.get("candidate") or r.get("open"):
+            if st(r) != "enforced":
                 continue  # a rule nothing enforces cannot cover a unit
             covers = r.get("covers") or []
             if isinstance(covers, str):
@@ -571,12 +530,14 @@ def hygiene(root, rules, today=None):
         if r.get("adr") and not os.path.isfile(os.path.join(root, r["adr"])):
             out.append(f"{r['id']}: adr {r['adr']} does not exist: the rule cites a decision nothing records")
     for path, text in adrs.items():
-        accepted = re.search(r"Status:\s*accepted", text, re.I)
-        if accepted and not re.search(r"Decided-by:\s*\S", text):
+        is_accepted = re.search(r"Status:\s*accepted", text, re.I)
+        if is_accepted and not re.search(r"Decided-by:\s*\S", text):
             out.append(f"{path}: Status accepted but no 'Decided-by:' line: only the owner accepts a decision")
         listed = rules_line(text)
-        if accepted and listed is None:  # an accepted decision that no rule entry holds
+        if is_accepted and listed is None:  # an accepted decision that no rule entry holds
             out.append(f"{path}: Status accepted but no 'Rules:' line: name the rule ids it decides, or 'Rules: none' with the reason")
+        if not is_accepted and not re.search(r"Status:\s*proposed", text, re.I):
+            continue  # superseded or rejected: its ids may be gone, which is how a rule is retired
         for rid in listed or []:
             if rid.lower() == "none":
                 continue
@@ -590,9 +551,9 @@ def hygiene(root, rules, today=None):
         if rid not in (rules_line(adrs[adr]) or []):
             out.append(f"{rid}: adr {adr} does not list it in 'Rules:': the rule is not traceable to its decision")
 
-    for rid in ("known-places", "unit-shape", "no-cycles"):  # present unless the owner says notApplicable
+    for rid in ("known-places", "unit-shape", "no-cycles"):  # present unless the owner turns it off
         if rid not in ids:
-            out.append(f"rules.json has no {rid} rule: add it, or mark it notApplicable with the ADR that says why")
+            out.append(f"rules.json has no {rid} rule: add it, or add it with status off and the ADR that says why")
     if (rules.get("units") or {}).get("shared") and "shared-no-unit-import" not in ids:
         out.append("rules.json has no shared-no-unit-import rule although units.shared is set: shared code must not import a unit")
     layers = units.get("layers")
@@ -600,11 +561,11 @@ def hygiene(root, rules, today=None):
         for name in layers:
             if f"layer-{name}" not in ids:
                 out.append(f"units.layers names {name}, but rules.json has no layer-{name} rule: say what {name} may "
-                           "import (the layers inside it and shared code) with probes, or mark it notApplicable with the ADR")
+                           "import (the layers inside it and shared code) with probes, or add it with status off and the ADR")
             else:
                 rule = next(r for r in rules.get("rules", []) if r["id"] == f"layer-{name}")
                 probes = [p for group in rule.get("legal") or [] for p in (group if isinstance(group, list) else [group])]
-                if not any(rule.get(k) for k in SKIPS) and not rule.get("candidate") and not any(
+                if (st(rule) == "enforced" or rule.get("legal")) and st(rule) != "off" and not any(
                         f"/{name.lower()}/" in "/" + str(p.get("path", "")).lstrip("/").lower() for p in probes):
                     out.append(f"layer-{name}: no legal probe inside {name}/: the template's own file is the example "
                                "that keeps this edge honest; a probe written elsewhere proves nothing about the layer")
@@ -657,7 +618,7 @@ def hygiene(root, rules, today=None):
                     elif chk > today:
                         out.append(f"template {name}: from.checked {chk} is in the future")
                     elif chk < (datetime.date.fromisoformat(today) - datetime.timedelta(days=MAX_DAYS)).isoformat():
-                        out.append(f"template {name}: from.checked {chk} is more than {MAX_DAYS} days old: compare the template with its source again")
+                        out.append(f"{WARN}template {name}: from.checked {chk} is more than {MAX_DAYS} days old: compare the template with its source again")
                 if kinds[0] == "proposal" and not t.get("proposed"):
                     out.append(f"template {name}: from.proposal needs \"proposed\": the question the owner answers before units copy it")
         if not t.get("sample"):
@@ -689,7 +650,7 @@ def hygiene(root, rules, today=None):
                 out.append(f"template {name}: {doc} does not name the placeholder {ph!r}: build-unit renames it, so the doc says what becomes what")
         for layer in layers or []:
             rule = next((r for r in rules.get("rules", []) if r["id"] == f"layer-{layer}"), None)
-            if rule and any(rule.get(k) for k in SKIPS):  # the owner decided this layer does not apply
+            if rule and st(rule) == "off":  # the owner decided this layer does not apply
                 continue
             found = [x for x, _, _ in os.walk(d) if os.path.basename(x).lower() == layer.lower()]
             if not found:
@@ -720,29 +681,6 @@ def names(rid, paths, new, file_only=False):
     return hit if file_only else (rid in new and hit)
 
 
-def commit_exists(root, ref):
-    """True if this repository has the commit, False if it is absent, None if this checkout cannot tell.
-
-    A shallow clone (actions/checkout defaults to depth 1) genuinely lacks older
-    commits, so a miss there is not evidence of a made-up sha. Same for no git.
-    """
-    if not os.path.exists(os.path.join(root, ".git")):
-        return None
-    git = shutil.which("git")
-    if not git:
-        return None
-    try:
-        found = subprocess.run([git, "-C", root, "cat-file", "-e", f"{ref}^{{commit}}"],
-                               capture_output=True, text=True, timeout=15).returncode == 0
-        if found:
-            return True
-        shallow = subprocess.run([git, "-C", root, "rev-parse", "--is-shallow-repository"],
-                                 capture_output=True, text=True, timeout=15).stdout.strip() == "true"
-        return None if shallow else False
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-
-
 def fix_hint(result):
     """What to change, in the words of this failure: one line an agent can act on."""
     if 'no "runs" file' in result:
@@ -759,9 +697,10 @@ def fix_hint(result):
 
 
 def sealed(root, rules, only=None):
-    """sha256 of each rule's exam: its text, check, enforcer, probes, exceptions,
-    evidence, decisions (deferred/proseOnly/retired and revisit), the units it
-    reads and the units it claims to cover.
+    """sha256 of each enforced rule's exam: its text, check, enforcer and its
+    config file, probes, exceptions, the units it reads and the units it claims
+    to cover. Candidate and off rules are not sealed: nothing trusts them, and
+    turning a rule off drops its seal, which --verify sees.
 
     A rule, its probes and coverage.json edited in one PR can still pass --verify:
     this makes that edit visible in the diff, and a fresh prove run is what re-seals it.
@@ -772,17 +711,16 @@ def sealed(root, rules, only=None):
     for r in rules.get("rules", []):
         if only and r["id"] != only:
             continue
-        if r.get("candidate"):
-            continue  # a candidate is not enforced, so nothing trusts its exam: not sealed
+        if st(r) != "enforced":
+            continue
         h = hashlib.sha256()
         h.update(check.encode())
         h.update(units.encode())  # narrowing units.at or adding an exemption is a rule change
         h.update(json.dumps({k: r.get(k) for k in (
-            "statement", "check", "covers", "evidence", "deferred", "proseOnly", "revisit",
-            "candidate", "retired", "retiredOn", "replacedBy")},
+            "statement", "check", "covers", "adr")},
             sort_keys=True).encode())
         enforcer = r.get("enforcer") or {}
-        h.update(json.dumps({k: enforcer.get(k) for k in ("tool", "version", "docs")}, sort_keys=True).encode())
+        h.update(json.dumps({k: enforcer.get(k) for k in ("tool", "ref", "names")}, sort_keys=True).encode())
         at = enforcer.get("at")
         if at:
             paths = sorted(glob.glob(os.path.join(root, at))) or [os.path.join(root, at)]
@@ -794,6 +732,22 @@ def sealed(root, rules, only=None):
         h.update(json.dumps([r.get("violation"), r.get("legal"), r.get("exceptions")], sort_keys=True).encode())
         out[r["id"]] = h.hexdigest()
     return out
+
+
+VERSION_MSG = ("rules.json is not version 2: set \"version\": 2 and give every rule a status "
+               "(see the mapping in govern/references/rules-format.md)")
+
+
+def report(problems):
+    """Print hygiene lines; only those that are not WARN fail the run."""
+    bad = False
+    for p in problems:
+        if p.startswith(WARN):
+            print(p)
+        else:
+            print("FAIL: " + p)
+            bad = True
+    return bad
 
 
 def quick_verify(root, rules, only=None):
@@ -813,9 +767,7 @@ def quick_verify(root, rules, only=None):
         print("coverage.json has no template results: it was written by an older prove.py; run prove.py once to re-seal")
         return 1
     bad = False
-    for p in hygiene(root, rules):
-        print("FAIL: " + p)
-        bad = True
+    bad = report(hygiene(root, rules))
     now = sealed(root, rules, only)
     old = raw.get("sealed", {})
     ids = {r["id"] for r in rules.get("rules", []) if not only or r["id"] == only}
@@ -826,10 +778,14 @@ def quick_verify(root, rules, only=None):
     tmpl_old = sorted(raw.get("templates", {}))
     if now != old or ids != old_ids or (not only and tmpl_now != tmpl_old):
         changed = sorted(set(now) ^ set(old) | {k for k in now if old.get(k) != now[k]} | (ids ^ old_ids))
-        print("coverage.json differs from this run: a rule was added, dropped or stopped being caught, "
-              "or its text, check, enforcer, probes, exceptions, evidence, units or covers changed since it was written"
+        print("coverage.json differs from the record: a rule was added, dropped, enforced or turned off, "
+              "or its text, check, enforcer config, probes, exceptions, units or covers changed since it was proven"
               + (f" ({', '.join(changed)})" if changed else " (templates)")
-              + "; run prove.py and commit coverage.json")
+              + "; re-prove and commit coverage.json:")
+        for rid in changed:
+            print(f"  python3 .conventions/prove.py --rule {rid}")
+        if not changed or not only and tmpl_now != tmpl_old:
+            print("  python3 .conventions/prove.py")
         bad = True
     if any(str(v).startswith("FAIL") for v in raw.get("rules", {}).values()) or raw.get("clean") not in (None, "pass"):
         print("coverage.json records a failure: run prove.py and fix it")
@@ -844,6 +800,8 @@ def prove(root, only=None):
     if not os.path.exists(path):
         sys.exit(f"no {path}: run the govern skill first")
     rules = json.load(open(path))
+    if rules.get("version") != 2:
+        sys.exit(VERSION_MSG)
     cmd = rules.get("check")
     if not cmd:
         sys.exit("rules.json has no \"check\" command")
@@ -892,28 +850,14 @@ def prove(root, only=None):
             if only and rid != only:
                 continue
             print(f"proving {rid} ...", file=sys.stderr, flush=True)
-            if r.get("notApplicable"):
-                result["rules"][rid] = "not applicable: " + r["notApplicable"]
+            if st(r) == "off":
+                result["rules"][rid] = "off: " + str((r.get("off") or {}).get("reason"))  # listed, never run, never "caught"
                 continue
-            if r.get("deferred"):
-                result["rules"][rid] = "deferred: " + r["deferred"]  # decided to wait; names when to revisit
-                continue
-            if r.get("proseOnly"):
-                result["rules"][rid] = "prose only: " + r["proseOnly"]  # decided, no check can enforce it; listed, never "caught"
-                continue
-            if r.get("candidate") and not r.get("violation"):
-                result["rules"][rid] = (f"candidate: no evidence yet; revisit {r.get('revisit')}"
-                                        if r.get("revisit") else "candidate: no evidence yet, no revisit date")
-                continue
-            if r.get("retired"):
-                result["rules"][rid] = "retired: " + str(r["retired"]) + (
-                    f" (on {r['retiredOn']})" if r.get("retiredOn") else "")
-                continue
-            if r.get("open") and not r.get("violation"):
-                result["rules"][rid] = "open: " + r["open"]  # undecided, not enforced: listed, never passed off as done
+            if st(r) == "candidate" and not r.get("violation"):
+                result["rules"][rid] = "candidate: no probes yet"
                 continue
             if not r.get("violation"):
-                result["rules"][rid] = "FAIL: no violation example and no notApplicable, deferred, proseOnly or open reason"
+                result["rules"][rid] = "FAIL: no violation example: give one, or make the rule candidate or off"
                 continue
             if not r.get("legal"):
                 result["rules"][rid] = "FAIL: no legal example: without one, a check that crashes on every input looks caught"
@@ -952,12 +896,10 @@ def prove(root, only=None):
             v = result["rules"].get(r["id"])
             if r.get("proposed") and v and not v.startswith("FAIL"):
                 result["rules"][r["id"]] = v + " (proposed, owner has not confirmed: " + r["proposed"] + ")"
-            if r.get("candidate") and v and not v.startswith("FAIL") and not v.startswith("candidate:"):
-                # a candidate keeps its proven exam, but nothing trusts it: it is not sealed
-                result["rules"][r["id"]] = v + " (candidate: no evidence yet; revisit " + str(r.get("revisit")) + ")"
-            if r.get("open") and v and not v.startswith("FAIL") and not v.startswith("open:"):
-                # a proven exam on an undecided rule is evidence, not a decision
-                result["rules"][r["id"]] = v + " (open: " + str(r["open"]) + ")"
+            v = result["rules"].get(r["id"])
+            if st(r) == "candidate" and v and not v.startswith("FAIL") and not v.startswith("candidate:"):
+                # a candidate keeps its proven exam, but the owner has not made it a rule: not sealed
+                result["rules"][r["id"]] = v + " (candidate: not enforced until the owner accepts its ADR)"
         return result
     finally:
         shutil.rmtree(base, ignore_errors=True)
@@ -974,6 +916,8 @@ def main():
     a = ap.parse_args()
     root = os.path.abspath(a.root)
     rules = json.load(open(os.path.join(root, ".conventions/rules.json")))
+    if rules.get("version") != 2:
+        sys.exit(VERSION_MSG)
     if a.verify and not a.full:
         sys.exit(quick_verify(root, rules, a.rule))
     res = prove(root, a.rule)
@@ -993,9 +937,7 @@ def main():
     print(f"clean tree: {res['clean']}")
     bad = (res["clean"] != "pass" or any(v.startswith("FAIL") for v in res["rules"].values())
            or any(v.startswith("FAIL") for v in res.get("templates", {}).values()))
-    for p in hygiene(root, rules):
-        print("FAIL: " + p)
-        bad = True
+    bad = report(hygiene(root, rules)) or bad
     manifest = os.path.join(root, ".conventions/coverage.json")
     if a.verify:
         raw = json.load(open(manifest)) if os.path.exists(manifest) else None
@@ -1016,7 +958,7 @@ def main():
             bad = True
         elif old != res:
             print("coverage.json differs from this run: a rule was added, dropped or stopped being caught, "
-                  "or its text, check, enforcer, probes, exceptions, evidence, units or covers changed since it was written")
+                  "or its text, check, enforcer config, probes, exceptions, units or covers changed since it was proven")
             bad = True
     else:
         if a.rule and os.path.exists(manifest):  # one rule: update its line, keep the rest

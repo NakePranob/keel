@@ -22,11 +22,10 @@ business rules to, never a second one. One short paragraph: context, decision, w
 ## `rules.json`
 
 The machine-readable form: `references/rules-format.md`. One entry per
-decision the ADRs make, never only prose. Every rule names its ADR. Every
-enforced rule names the mistake it answers to (`evidence`: incident, commit,
-review or test with a date). A rule no mistake has called for is `candidate`
-with a `revisit` date. The other statuses are `deferred`, `proseOnly`,
-`retired`, `notApplicable` and `open`; `rules-format.md` defines each and the
+decision the ADRs make, never only prose. Every rule names its ADR and has a
+`status`: `enforced` (its ADR is accepted by the owner, and the ADR says what
+called for it), `candidate` (not yet the owner's; `proposed` when it is a
+question) or `off` (with the reason). `rules-format.md` defines each and the
 probe/exam rules.
 
 ## `AGENTS.md` — Guidance

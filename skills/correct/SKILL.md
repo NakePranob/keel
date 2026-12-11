@@ -34,8 +34,8 @@ review comment naming the same cause. Acceptable evidence:
 If there is only one occurrence, stop: that is `build-unit`, and a rule
 built on one accident is a rule nobody needed. One exception: a breach of a
 rule the record already holds unchecked (`candidate`, as `govern` quick
-setup writes them) is enough, because the owner already decided the rule;
-cite the breach as its evidence. Write the mistake as one
+setup writes them) is enough, because the owner already chose the rule;
+write the breach into its ADR. Write the mistake as one
 sentence: "an order is deleted when it should move to cancelled", not
 "cancel is broken".
 
@@ -64,7 +64,7 @@ Say in the record why every rung above it does not.
    or ordering convention). Add the rule with a probe from the real
    mistake, and say why the rungs above do not work.
 6. **Prose** — when even a probe cannot see it. Then the rule is
-   `proseOnly` with a reason and a `revisit` date no more than 90 days out,
+   `off` with the reason and a `revisit` date no more than 90 days out,
    and the lesson goes in the reviewer's standards. Never dress prose as an
    enforced check.
 
@@ -93,9 +93,9 @@ Write, on the task's branch or in one PR:
 
 - a new ADR in `docs/adr/` with the decision, `Decided-by:` only from the
   owner's own answer, and `Rules: <id>`;
-- the `rules.json` entry with `evidence` naming the real occurrences
-  (`{"kind": "commit"|"incident"|"review", "ref": ..., "date": ...}`) and
-  the probe;
+- the ADR names the real occurrences (commits, reverts, review comments,
+  with dates); the `rules.json` entry is `enforced` once the owner has
+  accepted that ADR, `candidate` until then, with the probe;
 - the `AGENTS.md` line only when an agent must read something new.
 
 This is the one skill besides govern and grill that may add to the record; it may
@@ -125,7 +125,7 @@ around it.
   error line);
 - the seal result;
 - the occurrences fixed and the ones left, with paths;
-- any rule left `proseOnly` with its revisit date.
+- any rule left `off` with its revisit date.
 
 Check the next review of the same area: if the owner corrects the same thing
 a third time, the layer was too low. Open that as a new correction rather

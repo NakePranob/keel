@@ -36,14 +36,14 @@ The script copies the project to scratch and, for every enforced rule:
 - each `legal` file passes, which shows the check runs at all;
 - every template is copied to its `sample` path, renamed, and checked.
 
-It writes `.conventions/coverage.json`: each rule's text, check, enforcer
-config, probes, exceptions, evidence, `covers`, `units`, and the dates that
-defer, retire or replace it.
+It writes `.conventions/coverage.json`: each rule's result, and a seal of each
+enforced rule's text, check, enforcer config, probes, exceptions, `covers` and
+`units`.
 
 Before proving, follow the project's "Run locally" line once when it has one:
 start it, sign in the local way, call one route of the template's sample.
 Every check can pass on a project nobody can start. When it cannot be started
-here, say so in the report and leave that gap as an `open` item. Showing that
+here, say so in the report and leave that gap as a question in `QUESTIONS.md`. Showing that
 a feature works at runtime is `review`'s job, not this one.
 
 ## 3. Read failures correctly
@@ -55,11 +55,11 @@ a feature works at runtime is `review`'s job, not this one.
 - **The clean tree fails** → the project is already violating a rule. That
   is a finding for refactor or the owner, not something to hide by editing
   the rule.
-- **A rule has no exam** → it needs `notApplicable`, `deferred`,
-  `proseOnly`, `candidate` or `retired` with a reason, or an `open`
-  question. Decide it with the owner; never invent probes to get green.
-- **A rule fails for a broken record** (missing ADR, expired exception, a
-  unit no rule touches, a path that matches nothing) → fix the record with the exact message in hand.
+- **A rule has no exam** → it is `candidate` (with `proposed` when it is a
+  question) or `off` with a reason. Decide it with the owner; never invent
+  probes to get green.
+- **A rule fails for a broken record** (missing or unaccepted ADR, a unit
+  no rule touches, a path that matches nothing) → fix the record with the exact message in hand.
 
 Only one rule is fixed at a time: a run with several new failures has several
 causes, and fixing them together turns into guessing.
@@ -74,10 +74,12 @@ python3 .conventions/prove.py --verify --full --root .   # nightly, and when .co
 ```
 
 `--verify` compares the seals with the record and runs no check: it fails
-when a rule, its text, check, enforcer config, probes, exceptions, evidence,
-`covers`, `units`, or a defer/retire date changed since the seal, and on
-expired exceptions, a `revisit` date past, an accepted ADR with no
-`Decided-by:`, and hidden characters in the files agents read. `--full`
+when a rule was added, dropped, enforced or turned off, or its text, check,
+enforcer config, probes, exceptions, `covers` or `units` changed since the
+seal (it prints the `--rule` commands that re-seal), and on an accepted ADR
+with no `Decided-by:` and hidden characters in the files agents read. An
+expired exception or a `revisit` date past prints `WARN` and passes: a
+calendar day never turns CI red. `--full`
 also re-plants every probe, which is the only way to see a rule that
 stopped biting after a tool upgrade; it costs one full check per probe.
 
