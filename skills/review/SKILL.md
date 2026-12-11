@@ -13,7 +13,7 @@ description: >-
   "รีวิว PR", "ตรวจงานก่อน merge", "งานนี้ทำตาม spec ไหม", "does it really
   work", "test this feature for real", "ลองรันจริง", "ทดสอบก่อนส่ง". Changes
   no code (formerly also the verify skill). Not for auditing the whole
-  repository (audit), proving a check catches violations (govern), or
+  repository or checking it is ready for production (audit), proving a check catches violations (govern), or
   writing unit tests (build-unit).
 ---
 

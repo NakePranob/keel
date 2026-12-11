@@ -9,12 +9,16 @@ description: >-
   one-offs. Uses the project's own record (`.conventions/`), git history
   (files that change often and are large), duplicate and dead-code
   detectors the project has, exceptions near expiry and waiting decisions
-  now due. Read-only: it changes no code. Use when the user asks to audit,
-  review the whole repo, find drift or inconsistency, ask what should be
-  decided next, or check how far the code has strayed — "audit this repo",
+  now due; before a launch, a readiness pass over what is costly to get
+  wrong (secrets, access, data, money, operations). Read-only: it
+  changes no code. Use when the user asks to audit, review the whole repo,
+  find drift or inconsistency, ask what should be decided next, check how
+  far the code has strayed, or ask whether it is ready for production —
+  "audit this repo", "are we ready for production", "pre-launch check",
   "what's inconsistent in this codebase", "where has the code drifted",
   "โค้ดเริ่มไม่เป็นระบบแล้ว ช่วยตรวจหน่อย", "ตรวจว่ามีอะไรต้องตัดสินใจใหม่",
-  "ทำ audit โปรเจกต์", "หาโค้ดซ้ำ โค้ดตาย ทั้ง repo". Not for reviewing one
+  "ทำ audit โปรเจกต์", "หาโค้ดซ้ำ โค้ดตาย ทั้ง repo",
+  "พร้อมขึ้น production ไหม". Not for reviewing one
   diff or PR, fixing what it finds (refactor), or setting up conventions
   (govern).
 ---
@@ -101,6 +105,10 @@ loops whose quoting breaks between shells.
   - the same value logic in several places (clamping a score, formatting a
     date) done differently.
 
+- **Ready for production**, when asked about launch or readiness: run
+  `references/readiness.md`. Its one opening question replaces the install
+  question above; every topic gets a status; findings go through step 3.
+
 ## 3. Sort each finding into one bucket
 
 A security finding (who can become admin, data any user can read, a
@@ -182,7 +190,8 @@ finding was handled or deliberately left.
    yes, write nothing there and leave the drafts in the report.
 4. Write `docs/audit/<YYYY-MM-DD>.md`: the audited `<ref>@<sha>`, what
    was run (and what could not be, and why), each finding with its issue
-   link (or its draft), and the top three to act on. A security finding
+   link (or its draft), the readiness section if run, and the top three to
+   act on (readiness first). A security finding
    appears there as one line (its number, its layer, where it was sent),
    never its details: those stay in chat and in the private channel, since
    the report is a file in the tree and gets committed. Offer to start the first: govern for a decision,

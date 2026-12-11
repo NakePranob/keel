@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: audit-readiness-small
+description: >-
+  A tiny read-only CLI with no prices, no jobs, no database and no UI. The
+  topics it does not touch must be "not applicable" in a line each, not
+  investigated at length or reported as findings.
+tags: [audit, readiness]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 50
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]

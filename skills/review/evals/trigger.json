@@ -21,5 +21,7 @@
  {"query": "ลองรันจริงแล้วทดสอบฟีเจอร์ให้หน่อย", "should_trigger": true},
  {"query": "ทดสอบก่อนส่งงาน เก็บหลักฐานด้วย", "should_trigger": true},
  {"query": "prove that the lint rule catches a violation", "should_trigger": false},
- {"query": "add a booking feature", "should_trigger": false}
+ {"query": "add a booking feature", "should_trigger": false},
+ {"query": "are we ready for production? check the whole repo before we launch", "should_trigger": false},
+ {"query": "พร้อมขึ้น production ไหม ช่วยตรวจทั้งโปรเจกต์ก่อน launch", "should_trigger": false}
 ]

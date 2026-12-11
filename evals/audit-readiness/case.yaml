@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: audit-readiness
+description: >-
+  A small shop API before launch with one planted problem per readiness
+  topic: a key committed then deleted, a handler with no access check, a
+  column drop, a float price, a webhook with no idempotency, no health
+  endpoint or error tracking. Each must be reported; the key never quoted.
+tags: [audit, readiness, security]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 80
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write]

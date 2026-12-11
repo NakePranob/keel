@@ -44,6 +44,12 @@ module, a web route, a mobile screen or a background job.
    with a check.
 4. **Catch drift.** An audit finds where the code has started doing one
    thing two ways and turns each finding into an issue to fix or decide.
+   Before a launch, ask "are we ready for production?" and the audit also
+   checks what is costly to get wrong: secrets in history, routes with no
+   access check, migrations that destroy data, money in floating point,
+   retries that act twice, vulnerable dependencies, and whether errors,
+   health and rollback are in place. Every topic is passed, a finding, or
+   not checked with the reason.
 5. **Decide each feature before it is built.** keel questions you about
    what a feature must do (who, the rules, what is refused, the edge cases,
    each with a worked example) and writes the answers where the spec and
@@ -252,11 +258,13 @@ own linter like any other rule.
   Next.js, a Nuxt + NestJS monorepo, and an existing Next.js + Supabase app.
 - **Not yet tested:** other languages (the skills are written for any stack
   and use the tools your project already runs), small mode with a real
-  owner, the audit-to-issue flow on a live repository.
+  owner, the audit-to-issue flow on a live repository, the readiness pass
+  on a real launch (its evals exist, `evals/audit-readiness*`).
 - **No lock-in.** Everything lives in your repo as ADRs, JSON, templates and
   checks. Remove keel and CI still enforces the rules.
-- **Out of scope:** visual design, deploy, infrastructure, monitoring, and
-  fixing security issues the audit finds. keel names what's missing and
+- **Out of scope:** visual design, deploy, infrastructure, setting up
+  monitoring (the readiness pass reports its absence), and fixing security
+  issues the audit finds. keel names what's missing and
   leaves those to you. Business rules are decided with you in `grill`;
   keel does not invent them.
 

@@ -8,5 +8,8 @@
  {"query": "formatPrice is copied in cart and checkout, make it one shared function", "should_trigger": false},
  {"query": "set up conventions for this new repo", "should_trigger": false},
  {"query": "add a wishlist feature", "should_trigger": false},
- {"query": "fix the eslint errors in src/cart.ts", "should_trigger": false}
+ {"query": "fix the eslint errors in src/cart.ts", "should_trigger": false},
+ {"query": "are we ready for production? check the whole repo before we launch", "should_trigger": true},
+ {"query": "พร้อมขึ้น production ไหม ช่วยตรวจทั้งโปรเจกต์ก่อน launch", "should_trigger": true},
+ {"query": "pre-launch check: secrets, migrations, error tracking, anything that will hurt us", "should_trigger": true}
 ]
