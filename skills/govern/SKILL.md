@@ -68,7 +68,13 @@ Three sizes; recommend one, ask once, and write the choice in
   wants checks now. Decides only what the first unit cannot be built
   without, builds and proves those checks, and skips the CODEOWNERS and
   hook offers (listed as next steps).
-- **full** — every step over every pack.
+- **full** — every step, and every pack read, but rules only for what code
+  touches: the structure rules and the contracts the existing units or the
+  first unit use. A pack item nothing touches yet (money with no price, a
+  worker with no job) is one line in `interview.md` under "Later": the
+  topic and what makes it due. No ADR, no `rules.json` entry and no
+  question for it until then. At most ten questions to the owner per round,
+  the ones whose answer changes the first unit first.
 
 Quick runs steps 1, 2, 4 and 7; small and full run all of them.
 
@@ -120,7 +126,7 @@ method. Check the applicable packs (`references/packs/`: `api`, `web`,
 a pack is questions, never answers.
 
 Two things are never skipped: every decision an ADR makes gets a
-`rules.json` entry, and every business rule the README implies goes to
+`rules.json` entry (a "Later" line is not a decision), and every business rule the README implies goes to
 `QUESTIONS.md` for the `grill` skill. Read the README for the
 shape of the domain too: something one party can claim at a time (a slot, a
 seat, stock), something that moves through stages (booked, shipped), and any

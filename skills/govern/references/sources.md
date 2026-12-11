@@ -16,7 +16,12 @@ manifest.
    covers, a subagent reads the framework's current official docs for that
    version and returns what this interview needs (layout, module
    boundaries, the lint or build features that enforce them), each with its
-   URL. Nothing is installed; this is the default.
+   URL. Nothing is installed; this is the default. Keep it to a budget:
+   about ten pages per part, the layout guide and each chosen tool's
+   config reference, not every rule's page or the tool's source. A tool's
+   installed package (its README and types) answers the rest more cheaply
+   once it is chosen. A pilot that read 98 pages spent USD 15 before
+   writing a line of the record.
 3. **Installing a skill is offered, never done unasked**, and only when the
    owner wants a standing source for a part the team will keep growing.
    Show at most three candidates, each with what it covers, its installs or

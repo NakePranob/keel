@@ -51,3 +51,24 @@ Same fixture and prompt (no pip), keel at `c37e2bd`. USD 6.42, 17.4 min,
   prove.py did not accept as naming the probe (it does now).
 - **Still too heavy.** 51 rules and 186 lines of questions for a project
   with no code. Full mode needs a cap; not changed yet.
+
+## Run 3: Next.js, FSD and TanStack Query, full mode with npm allowed
+
+Fixture `shelf` (bookstore front-end, Next.js 16 App Router, React 19,
+TanStack Query 5, Feature-Sliced Design, no code). The owner pre-approved
+the install list. Stopped by the account's weekly usage limit after 56
+turns, 36.7 min and USD 14.87, before the record was written.
+
+- **Sources: thorough to a fault.** Two research subagents fetched 98
+  pages (FSD docs, every Steiger rule's README and source, Next.js 16,
+  TanStack Query SSR and eslint plugin). Useful, but most of the budget.
+  `sources.md` now caps it at about ten pages per part.
+- **Tools: the ladder held.** It weighed Steiger, eslint-plugin-boundaries
+  and dependency-cruiser, then installed maintained tools only:
+  dependency-cruiser, `@tanstack/eslint-plugin-query`, vitest with Testing
+  Library, npm-run-all2. No home-made checker appeared.
+- **The probe writer ran in the foreground**, as govern now says: 39
+  violations and 25 legal files over 13 rules, each compiled and linted
+  outside the rules first. The full-mode cap held the rule count to 13.
+- `QUESTIONS.md` sent eight business questions (stock contention, cart
+  owner, checkout stages, VAT, staff rights) to grill, not to govern.
