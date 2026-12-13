@@ -16,9 +16,8 @@ description: >-
   far the code has strayed, or ask whether it is ready for production —
   "audit this repo", "are we ready for production", "pre-launch check",
   "what's inconsistent in this codebase", "where has the code drifted",
-  "โค้ดเริ่มไม่เป็นระบบแล้ว ช่วยตรวจหน่อย", "ตรวจว่ามีอะไรต้องตัดสินใจใหม่",
-  "ทำ audit โปรเจกต์", "หาโค้ดซ้ำ โค้ดตาย ทั้ง repo",
-  "พร้อมขึ้น production ไหม". Not for reviewing one
+  "the code is getting messy, check it", "what needs deciding again",
+  "find duplicate and dead code across the repo". Not for reviewing one
   diff or PR, fixing what it finds (refactor), or setting up conventions
   (govern).
 ---

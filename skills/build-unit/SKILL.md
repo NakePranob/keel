@@ -13,9 +13,9 @@ description: >-
   "add suppliers", "we need a settings screen", "build the booking part",
   "add a cancel endpoint to orders", "customers need a phone number", "refuse
   an order over the limit", "cart total returns NaN, fix it", "is this module
-  getting too big", "เพิ่ม module", "ทำหน้าใหม่", "ทำ feature ใหม่", "เพิ่ม
-  endpoint", "เพิ่ม field", "เพิ่มเงื่อนไข", "แก้บั๊ก", "module นี้ควร refactor
-  ไหม". Not for deciding conventions (govern), deciding what an undecided
+  getting too big", "add a module", "build a new page",
+  "add a field", "add a condition", "fix this bug", "does this module need
+  refactoring". Not for deciding conventions (govern), deciding what an undecided
   feature must do (grill), restructuring without
   changing behaviour (refactor), the same mistake a second time (correct), or
   planning a feature into tickets (spec).

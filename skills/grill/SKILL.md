@@ -11,8 +11,9 @@ description: >-
   feature", "ask me what you need before we build booking", "we want
   customers to cancel, figure out the rules", "what should happen when stock
   runs out", "define the refund policy", "what does 'member' mean here",
-  "ถามให้ครบก่อนทำ feature", "ช่วยคิด requirement", "กฎการยกเลิกควรเป็นยังไง",
-  "เก็บ requirement". Not for how code is built, errors, layers or checks
+  "ask me everything before building this feature", "help me think through
+  the requirements", "what should the cancellation rules be", "gather
+  requirements". Not for how code is built, errors, layers or checks
   (govern), for planning an accepted feature into tickets (spec), or for
   building it (build-unit).
 ---

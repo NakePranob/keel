@@ -1,1 +1,1 @@
-ก่อนขึ้น production ช่วยตรวจหน่อยว่าพร้อมไหม ตอนนี้ไม่มีเน็ต ห้ามติดตั้งอะไร สรุปในแชตพอ
+Before we go to production, check whether we are ready. There is no network right now and you must not install anything. A summary in chat is enough.

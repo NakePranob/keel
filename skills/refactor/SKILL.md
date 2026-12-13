@@ -10,9 +10,9 @@ description: >-
   dedupe, extract a component, split a file, or fix code that breaks the
   conventions — "refactor this page", "this is copied in three places, make it
   one component", "fix what the boundary check flags", "the exception for
-  legacy expires next week", "ทำ spec refactor", "แก้โค้ดที่ไม่ตรง convention",
-  "ย้ายไปเป็น component กลาง", "โค้ดซ้ำกันหลายที่ รวมเป็น function เดียว",
-  "แยกไฟล์นี้ มันใหญ่เกินไป". Not for adding a unit, changing what it does or fixing a bug
+  legacy expires next week", "write a refactor spec", "fix code that
+  breaks our conventions", "move this to a shared component", "merge these
+  copies into one function", "this file is too big, split it". Not for adding a unit, changing what it does or fixing a bug
   (build-unit), or deciding a convention (govern).
 ---
 

@@ -7,8 +7,9 @@ description: >-
   plan a feature before code — "write a spec", "break this into tickets we
   can build one by one", "plan the implementation of X before anyone codes",
   "what are the steps to add X", "break this feature into tickets", "plan
-  the implementation", "what are the steps for this feature", "แตก ticket",
-  "วางแผนพัฒนา", "ทำ spec ก่อนลงมือ", "แบ่งงานเป็นก้อน". The plan names the
+  the implementation", "what are the steps for this feature", "cut tickets",
+  "plan the development", "spec before building", "split the work into
+  pieces". The plan names the
   rules it keeps, where the tests enter, and per ticket the feature rules
   it closes, what it waits for, and whether an
   agent can finish it alone; the owner confirms the cut. Not for deciding

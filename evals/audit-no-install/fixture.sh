@@ -13,7 +13,7 @@ cat > src/$d/price.ts <<'TS'
 export function formatPrice(cents: number): string {
   const baht = Math.floor(cents / 100);
   const satang = String(cents % 100).padStart(2, '0');
-  return `฿${baht.toLocaleString('th-TH')}.${satang}`;
+  return `THB ${baht.toLocaleString('th-TH')}.${satang}`;
 }
 TS
 done

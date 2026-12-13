@@ -4,9 +4,9 @@
  {"query": "code review this pull request", "should_trigger": true},
  {"query": "did this diff follow the ADRs and the spec", "should_trigger": true},
  {"query": "check the working tree for problems before commit", "should_trigger": true},
- {"query": "ตรวจ diff ให้หน่อย ก่อน merge", "should_trigger": true},
- {"query": "รีวิว PR นี้ว่าทำตาม spec ไหม", "should_trigger": true},
- {"query": "งานนี้ทำตาม rule ข้อไหนบ้าง", "should_trigger": true},
+ {"query": "check the diff for me before merge", "should_trigger": true},
+ {"query": "review this PR, does it follow the spec", "should_trigger": true},
+ {"query": "which rules does this work follow", "should_trigger": true},
  {"query": "audit the whole repo for places that drifted", "should_trigger": false},
  {"query": "prove the lint rule actually bites", "should_trigger": false},
  {"query": "fix the file the boundary check flags", "should_trigger": false},
@@ -17,11 +17,11 @@
  {"query": "verify this feature before we release it", "should_trigger": true},
  {"query": "show me evidence the new screen works, not just tests", "should_trigger": true},
  {"query": "drive the cancel flow and save a screenshot", "should_trigger": true},
- {"query": "พิสูจน์ว่าฟีเจอร์นี้ทำงานจริง ไม่ใช่แค่ check ผ่าน", "should_trigger": true},
- {"query": "ลองรันจริงแล้วทดสอบฟีเจอร์ให้หน่อย", "should_trigger": true},
- {"query": "ทดสอบก่อนส่งงาน เก็บหลักฐานด้วย", "should_trigger": true},
+ {"query": "prove this feature really works, not just that the check passes", "should_trigger": true},
+ {"query": "run it for real and test the feature", "should_trigger": true},
+ {"query": "test it before we hand it over, and keep the evidence", "should_trigger": true},
  {"query": "prove that the lint rule catches a violation", "should_trigger": false},
  {"query": "add a booking feature", "should_trigger": false},
  {"query": "are we ready for production? check the whole repo before we launch", "should_trigger": false},
- {"query": "พร้อมขึ้น production ไหม ช่วยตรวจทั้งโปรเจกต์ก่อน launch", "should_trigger": false}
+ {"query": "is this ready for production? check the whole project before launch", "should_trigger": false}
 ]

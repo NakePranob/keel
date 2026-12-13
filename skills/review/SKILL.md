@@ -9,9 +9,10 @@ description: >-
   evidence.
   Use when someone asks to review code, a PR, a branch, uncommitted
   changes, a diff before commit, or changes since a commit — "review this",
-  "code review", "review since main", "ตรวจ diff",
-  "รีวิว PR", "ตรวจงานก่อน merge", "งานนี้ทำตาม spec ไหม", "does it really
-  work", "test this feature for real", "ลองรันจริง", "ทดสอบก่อนส่ง". Changes
+  "code review", "review since main", "check the diff",
+  "review the PR", "check the work before merge", "does this follow the
+  spec", "does it really
+  work", "test this feature for real", "run it for real", "test before we ship". Changes
   no code (formerly also the verify skill). Not for auditing the whole
   repository or checking it is ready for production (audit), proving a check catches violations (govern), or
   writing unit tests (build-unit).

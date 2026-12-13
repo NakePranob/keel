@@ -1,12 +1,12 @@
 [
  {"query": "grill me on the booking feature before we build anything, I only know customers should be able to book a slot", "should_trigger": true},
  {"query": "we want customers to be able to cancel orders, figure out the rules with me first", "should_trigger": true},
- {"query": "ถามให้ครบก่อนทำ feature สมาชิกสะสมแต้ม ยังไม่รู้เลยว่ากฎควรเป็นยังไง", "should_trigger": true},
+ {"query": "ask me everything before we build the loyalty points feature, I have no idea what the rules should be yet", "should_trigger": true},
  {"query": "what should happen when two people try to book the last seat at the same time? help me decide the rule", "should_trigger": true},
- {"query": "กฎการยกเลิกการจองควรเป็นยังไง ช่วยคิดกับผมหน่อย แล้วจดไว้ให้ทีมอ่าน", "should_trigger": true},
+ {"query": "what should the booking cancellation rules be? think it through with me, then write it down for the team", "should_trigger": true},
  {"query": "define the refund policy for the shop with me, then write it down so the spec can use it", "should_trigger": true},
  {"query": "what does 'member' mean in this system versus 'customer'? decide it with me and put it in the glossary", "should_trigger": true},
- {"query": "ช่วยเก็บ requirement ของหน้าจัดการคูปองหน่อย ยังไม่มีใครตัดสินว่ามันต้องทำอะไรบ้าง", "should_trigger": true},
+ {"query": "help gather the requirements for the coupon management page, nobody has decided what it must do", "should_trigger": true},
  {"query": "the owner said 'customers can't order too much' — interview me until we know the actual limit and what happens past it", "should_trigger": true},
  {"query": "before planning the waitlist feature, ask me the questions you need about who can join and when they get notified", "should_trigger": true},
  {"query": "set up conventions for this repo so agents stop putting files in the wrong place", "should_trigger": false},
@@ -14,9 +14,9 @@
  {"query": "break the accepted cancellation feature in docs/specs into tickets", "should_trigger": false},
  {"query": "add a cancel endpoint to orders, the rule is already in the spec", "should_trigger": false},
  {"query": "cart total returns NaN when a coupon is applied, fix it", "should_trigger": false},
- {"query": "ตั้ง architecture ให้โปรเจกต์ใหม่ แบ่ง module ยังไงดี", "should_trigger": false},
- {"query": "เพิ่ม feature โปรโมชั่น ให้ร้านตั้งส่วนลดเป็นช่วงเวลาได้", "should_trigger": true},
+ {"query": "set up the architecture for a new project, how should we split the modules", "should_trigger": false},
+ {"query": "add a promotions feature so the shop can set discounts for a period of time", "should_trigger": true},
  {"query": "create a shipping feature that calculates delivery fee by province", "should_trigger": true},
- {"query": "เพิ่มระบบจองคิว ให้ลูกค้าเลือกบริการ เลือกช่าง เลือกเวลา", "should_trigger": true},
+ {"query": "add a queue booking system where customers pick a service, a stylist and a time", "should_trigger": true},
  {"query": "customers should be able to cancel an order unless it has shipped; refuse with ORDER_SHIPPED", "should_trigger": false}
 ]

@@ -6,8 +6,8 @@ description: >-
   recently, and whether the rules are still proven. Every line points at a
   file, a rule id or a ticket. Use when someone asks to catch up, hand off,
   start a fresh session, or decide what to do next — "brief me", "catch me
-  up", "handoff", "what should I do next", "สรุปสถานะ", "ส่งงานต่อ",
-  "เริ่ม session ใหม่", "งานค้างอะไรบ้าง". Read-only; changes nothing.
+  up", "handoff", "what should I do next", "project status",
+  "start a new session", "what is unfinished". Read-only; changes nothing.
 ---
 
 # Brief

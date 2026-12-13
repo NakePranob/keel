@@ -8,8 +8,8 @@ description: >-
   rule with a probe — fixes the existing occurrences, and proves the check
   bites; the owner's yes on the ADR is what makes it enforced.
   Use for "this happened again", "we reverted this before", "the owner keeps
-  fixing the same thing", "เกิดขึ้นอีกแล้ว", "แก้เรื่องเดิมซ้ำ", "revert
-  เรื่องนี้อีกแล้ว", "ทำไมพลาดเรื่องนี้อีก". Not for a one-off bug (build-unit),
+  fixing the same thing", "we keep fixing this", "reverted
+  again", "why do we keep getting this wrong". Not for a one-off bug (build-unit),
   for a first-time convention (govern), or for restructuring code
   without a repeated mistake (refactor).
 ---

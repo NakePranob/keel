@@ -1,1 +1,1 @@
-ช่วย audit repo นี้หน่อย หาโค้ดซ้ำกับจุดที่ไม่เป็นระบบ ยังไม่ต้องเปิด issue สรุปในแชตพอ
+Audit this repo for me: find duplicate code and places that are not consistent. Don't open any issues yet, a summary in chat is enough.

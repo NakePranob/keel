@@ -9,11 +9,11 @@ description: >-
   monorepo); reads the stack from the project. Use when starting or adopting
   a repo with no `.conventions/`, when someone wants to change a convention,
   or add lint or architecture rules that stop one module importing another's
-  internals — "วาง convention",
-  "ตั้ง architecture", "ล็อกโครงสร้าง", "ทำ lint กัน import ข้าม feature",
-  "เปลี่ยน error format", "set up conventions for this repo", "agents keep
+  internals — "decide the
+  architecture", "lock the structure", "lint against imports across
+  features", "change the error format", "set up conventions for this repo", "agents keep
   putting files in the wrong place", "re-prove the checks after the
-  upgrade", "พิสูจน์ว่า check จับได้จริง". Every check is proven to fail on a
+  upgrade", "prove the check really catches it". Every check is proven to fail on a
   planted violation and sealed. Formerly conventions and prove. Not for what
   a feature must do (grill), formatter or style settings with no unit rule,
   building or changing a unit (build-unit), or fixing code that breaks a
@@ -217,8 +217,9 @@ record puts the same text in a `decision` issue instead of forcing the edit.
 ## Done when
 
 - [ ] `rules.json` validates and every ADR decision has an entry.
-- [ ] Every enforced rule cites a real mistake; the rest has a state and,
-      where needed, a `revisit` date.
+- [ ] Every enforced rule has an ADR the owner accepted, saying what called
+      for it (a mistake or a choice made up front); the rest has a state
+      and, where needed, a `revisit` date.
 - [ ] Small and full: every enforced rule is proven (violation caught,
       legal file passes) and the template has `from`, `sample` and its
       `<dir>.md`. Quick: no rule is enforced, and the report says so.
