@@ -61,12 +61,12 @@ build, not only the type-check, and gives tests a timeout, so a hung test
 fails instead of hanging CI. Wire it all into the one check command CI
 already runs; if there is none, add one and tell the owner.
 
-Every unit under `units.at` must be touched by an enforced rule: a probe
+Every unit under `units.at` should be touched by an enforced rule: a probe
 inside it, or a `covers` entry naming it. A rule that holds in every unit
 (`known-places`, `unit-shape`, `no-cycles`, and `shared-no-unit-import`
 when shared code exists) declares `covers: ["*"]`; a unit deliberately
 outside the rules gets `units.exempt` with a reason. Without this, prove.py
-fails the unit even when the check passes.
+prints a NOTE for the unit.
 
 CI catches a violation after the agent has finished; the agent learns
 faster when the check runs while it works, and it cannot loosen a rule it
@@ -139,7 +139,7 @@ source covers, propose it, record `from: {"proposal": ...}`, put the
 question in `proposed`, and keep the template unconfirmed until the owner
 answers.
 
-prove.py copies every template to its `sample` path, renames the
+prove.py copies every template that has a `sample` path there, renames the
 placeholder to that path's name, and runs the check with it placed. A
 template that stops compiling, or keeps its placeholder in a path or a file,
 fails CI even after real units exist. Keep `sample` forever; a check that

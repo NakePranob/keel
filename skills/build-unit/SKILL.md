@@ -67,15 +67,26 @@ in a project that decided to keep history is the common case.
 
 One request can touch several units; take each through its own path.
 
-**New and Change start with tests.** Before the code, write the tests for
-the behaviour at the seam the spec names (or the one the unit's tests
-already use): one per acceptance criterion of the ticket, or per behaviour
-the request states, with the worked examples as their cases. Run them and
-see each fail for the right reason (missing behaviour, not a typo or a
-broken import). Then build until they pass. A behaviour no test can reach
-is driven through the feature map (`docs/verify/feature-map.md`) when it
-exists, and otherwise reported as not reachable,, and named in the
-report.
+**New and Change go one test at a time.** List the behaviours first: each
+rule or acceptance criterion of the ticket, with its worked examples. Then,
+for one behaviour, write its test at the seam the spec names (or the one the
+unit's tests already use), see it fail for the right reason (missing
+behaviour, not a typo or a broken import), write only the code that passes
+it, and take the next. Tests written all at once check the code you imagined,
+not the code the first one taught you to write.
+
+A test is worth keeping when:
+
+- it goes through the unit's public entry and would survive a rewrite inside;
+- its expected value comes from the feature file's example, never computed
+  the way the code computes it, so the two can disagree;
+- a fake stands only at an outside edge (network, clock, another system)
+  and returns what the real one returns, taken from its docs, its types or a
+  recorded reply; code in this unit is never mocked.
+
+A behaviour no test can reach is driven through the feature map
+(`docs/verify/feature-map.md`) when it exists, and is otherwise named in the
+report as not reachable.
 
 ## 3. New: copy, rename, make real
 
@@ -135,7 +146,9 @@ internals; use the boundary the rules name. Then step 6.
    stop; a fix you cannot see fail is a guess.
 2. **Find the cause**, not the line that shows it. Name the competing
    causes and rule each out with evidence (the failing test, a log, the
-   data), not by reading alone.
+   data), not by reading alone. It comes and goes, it is slow, it worked in
+   an earlier version, or two causes are still standing → follow
+   `references/hard-bugs.md`.
 3. **Fix** it as a change (step 4): the sibling pattern and the blast
    radius hold the same way.
 4. **Run the reproduction again**; it passes, and the tests around it still
@@ -173,8 +186,8 @@ record here. If `rules.json` still has a template `sample` and this was the
 first real unit, say so: govern should point the probes at the real
 unit.
 
-Then read each rule no check enforces (`candidate`, `off`, and anything
-marked `proposed`) against the diff and say, per
+Then read what no check enforces (`candidate` and `off` rules, and
+the `Not checked:` lines of the ADRs you read) against the diff and say, per
 rule, whether the work keeps it. Report what was created or changed, what
 was wired, the check result, those verdicts, and every choice the record
 did not settle. Then hand it to `review` as the Flows say (always for a

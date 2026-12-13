@@ -28,7 +28,8 @@ work is done.
    guard off to get through.
 4. If a check can see it: the owner (or a fresh subagent, as in step 2)
    fixes one violating and one legal probe, then build the check (step 5)
-   and run `prove.py --rule <id>`. If not: `off` with why. Code that
+   and run `prove.py --rule <id>`. If not: no rule, a
+   `Not checked:` line in the ADR saying who holds it. Code that
    already breaks the new rule: list it, and ask whether to fix it now
    (the refactor skill) or record exceptions.
 5. Update the template if the point is something every unit does.

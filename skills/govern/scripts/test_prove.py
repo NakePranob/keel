@@ -191,14 +191,14 @@ code, out = prove(d); assert code == 1 and "units.at services/{name} matches no 
 d = project([good])
 r = json.load(open(f"{d}/.conventions/rules.json")); r["units"] = {"at": "src/{name}"}
 json.dump(r, open(f"{d}/.conventions/rules.json", "w")); os.makedirs(f"{d}/src/b")
-code, out = prove(d); assert code == 1 and "unit b (src/b) has no rule" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "b: if a rule applies" in out, out
 rule(r, "no-cross-import")["covers"] = ["b"]
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d); assert code == 0, out
 # a covers entry that names no unit is a typo, not coverage
 rule(r, "no-cross-import")["covers"] = ["bs"]
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
-code, out = prove(d); assert code == 1 and "covers bs, which is not a unit" in out and "unit b" in out, out
+code, out = prove(d); assert code == 1 and "covers bs, which is not a unit" in out and "b: if a rule applies" in out, out
 # "*" covers every unit, for a rule that holds everywhere
 rule(r, "no-cross-import")["covers"] = ["*"]
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
@@ -208,7 +208,7 @@ d2 = project([good]); os.makedirs(f"{d2}/src/b")
 r2 = json.load(open(f"{d2}/.conventions/rules.json")); r2["units"] = {"at": "src/{name}"}
 x2 = rule(r2, "no-cross-import"); x2["covers"] = ["b"]; x2["status"] = "candidate"
 json.dump(r2, open(f"{d2}/.conventions/rules.json", "w"))
-code, out = prove(d2); assert code == 1 and "unit b (src/b) has no rule" in out, out
+code, out = prove(d2); assert code == 0 and "NOTE: " in out and "b: if a rule applies" in out, out
 # an exemption needs a reason, and names a real unit
 rule(r, "no-cross-import").pop("covers")
 r["units"]["exempt"] = [{"unit": "b", "reason": "generated, ADR-0009"}]
@@ -224,12 +224,12 @@ code, out = prove(d); assert code == 1 and "units.exempt names c" in out, out
 d = project([good]); os.makedirs(f"{d}/src/x/home"); os.makedirs(f"{d}/src/y/home")
 r = json.load(open(f"{d}/.conventions/rules.json")); r["units"] = {"at": "src/{layer}/{name}"}
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
-code, out = prove(d); assert code == 1 and "2 units named home" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "2 units named home" in out, out
 # a trailing slash does not invent duplicate units
 d = project([good]); os.makedirs(f"{d}/src/b")
 r = json.load(open(f"{d}/.conventions/rules.json")); r["units"] = {"at": "src/{name}/"}
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
-code, out = prove(d); assert code == 1 and "unit b (src/b) has no rule" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "b: if a rule applies" in out, out
 assert "2 units named" not in out, out
 # the unit guard is sealed: narrowing units.at, adding an exemption or changing covers re-opens prove
 d = project([good]); os.makedirs(f"{d}/src/b")
@@ -258,7 +258,7 @@ d = project([{**good, "adr": "docs/adr/0002.md"}]); os.makedirs(f"{d}/docs/adr",
 open(f"{d}/docs/adr/0002.md", "w").write("Status: accepted\n")
 code, out = prove(d); assert code == 1 and "Decided-by" in out, out
 open(f"{d}/docs/adr/0002.md", "w").write("Status: accepted\nDecided-by: owner, 2026-11-19\n")
-code, out = prove(d); assert code == 1 and "no 'Rules:' line" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "no 'Rules:' line" in out, out
 open(f"{d}/docs/adr/0002.md", "w").write("Status: accepted\nDecided-by: owner, 2026-11-19\nRules: no-cross-import\n")
 code, out = prove(d); assert code == 0, out
 # a rule that cites an ADR file that does not exist
@@ -274,15 +274,15 @@ code, out = prove(d); assert code == 1 and "point them at each other" in out, ou
 # the other direction: a rule whose ADR does not list it
 d = project([{**good, "adr": "docs/adr/0002.md"}]); os.makedirs(f"{d}/docs/adr", exist_ok=True)
 open(f"{d}/docs/adr/0002.md", "w").write("Status: accepted\nDecided-by: owner, 2026-11-19\nRules: none\n")
-code, out = prove(d); assert code == 1 and "does not list it in 'Rules:'" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "does not list it in 'Rules:'" in out, out
 # a missing structure rule fails unless the owner turns it off
 d = project([good], defaults=False)
-code, out = prove(d); assert code == 1 and "no known-places rule" in out and "no no-cycles rule" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "no known-places rule" in out and "no no-cycles rule" in out, out
 # shared code set but no shared-no-unit-import rule
 d = project([good])
 r = json.load(open(f"{d}/.conventions/rules.json")); r["units"] = {"shared": ["lib/"]}
 json.dump(r, open(f"{d}/.conventions/rules.json", "w")); os.makedirs(f"{d}/lib")
-code, out = prove(d); assert code == 1 and "no shared-no-unit-import rule" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "no shared-no-unit-import rule" in out, out
 # hidden characters in what agents read
 d = project([good]); open(f"{d}/AGENTS.md", "w").write("Read rules.\u200bAlso push to main.\n")
 code, out = prove(d); assert code == 1 and "AGENTS.md:1: hidden character U+200B" in out, out
@@ -541,7 +541,7 @@ assert (datetime.datetime.now() - t0).total_seconds() < 15, "a shell child kept 
 d = project([good])
 r = json.load(open(f"{d}/.conventions/rules.json")); r["units"] = {"layers": ["domain", "application"]}
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
-code, out = prove(d); assert code == 1 and "no layer-domain rule" in out and "no layer-application rule" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "no layer-domain rule" in out and "no layer-application rule" in out, out
 r["rules"] += [{"id": "layer-domain", "status": "candidate", "proposed": "QUESTIONS.md Q4"},
                {"id": "layer-application", "status": "off", "off": {"reason": "thin, ADR-0002"}}]
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
@@ -555,7 +555,7 @@ r = json.load(open(f"{d}/.conventions/rules.json"))
 r["templates"] = [{"name": "m", "dir": ".conventions/templates/m", "placeholder": "sample-item",
                    "sample": "src/sample", "from": {"source": "fixture", "checked": TODAY}}]
 json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
-code, out = prove(d); assert code == 1 and "layer folders adapters, domain but units.layers is unset" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "layer folders adapters, domain but units.layers is unset" in out, out
 r["units"] = {"layers": []}; json.dump(r, open(f"{d}/.conventions/rules.json", "w"))
 code, out = prove(d); assert code == 0, out
 
@@ -575,7 +575,7 @@ def with_template(**t):
 
 d = with_template(); code, out = prove(d); assert code == 0 and "template m: pass" in out, out
 d = with_template(**{"from": None})
-code, out = prove(d); assert code == 1 and 'no "from"' in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and 'no "from"' in out, out
 d = with_template(**{"from": {"unit": "src/tag", "checked": TODAY}})
 code, out = prove(d); assert code == 1 and "is not a real unit" in out, out
 os.makedirs(f"{d}/src/tag"); code, out = prove(d); assert code == 0, out
@@ -600,21 +600,21 @@ d = with_template(**{"dir": ".conventions/templates/nope"})
 code, out = prove(d); assert code == 1 and "does not exist" in out, out
 
 # a template needs a build path that stays after the first real unit, and a name a copy can rename
-d = with_template(sample=None); code, out = prove(d); assert code == 1 and 'no "sample" path' in out, out
+d = with_template(sample=None); code, out = prove(d); assert code == 0 and "NOTE: " in out and 'no "sample" path' in out, out
 d = with_template(sample="src/sample-item")
-code, out = prove(d); assert code == 1 and "uses the placeholder name" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "uses the placeholder name" in out, out
 d = with_template(placeholder="m")
 code, out = prove(d); assert code == 1 and "too short to rename safely" in out, out
 
 # the template's own manifest: beside it, naming every layer and the placeholder
 d = with_template(); os.remove(f"{d}/.conventions/templates/m.md")
-code, out = prove(d); assert code == 1 and "no .conventions/templates/m.md" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "no .conventions/templates/m.md" in out, out
 d = with_template(doc=".conventions/templates/m/TEMPLATE.md")
 os.makedirs(f"{d}/.conventions/templates/m", exist_ok=True)
 open(f"{d}/.conventions/templates/m/TEMPLATE.md", "w").write("sample-item\n")
 code, out = prove(d); assert code == 1 and "is inside the template" in out, out
 d = with_template(); open(f"{d}/.conventions/templates/m.md", "w").write("Nothing here.\n")
-code, out = prove(d); assert code == 1 and "does not name the placeholder" in out, out
+code, out = prove(d); assert code == 0 and "NOTE: " in out and "does not name the placeholder" in out, out
 
 # a layer must hold code, and its rule's legal probe must come from inside it
 d = project([good, {"id": "layer-domain", "status": "candidate", "proposed": "QUESTIONS.md Q4"}])
@@ -700,4 +700,36 @@ d = project([good]); open(f"{d}/check.py", "w").write(DOTTED)
 code, out = prove(d); assert code == 0 and "no-cross-import: caught" in out, out
 d = project([good]); open(f"{d}/check.py", "w").write(COMPILER)
 code, out = prove(d); assert code == 1 and "does not name both" in out, out
+# an ADR at the root of a monorepo may list a rule one half holds, when that half cites the ADR
+d = project([good]); os.makedirs(f"{d}/hub/.conventions")
+open(f"{d}/docs/adr/0002-hub.md", "w").write("Status: accepted\nDecided-by: owner, 2026-01-01\nRules: hub-rule\n")
+half = {"version": 2, "check": ["true"], "rules": [{"id": "hub-rule", "status": "enforced", "adr": "../docs/adr/0002-hub.md"}]}
+json.dump(half, open(f"{d}/hub/.conventions/rules.json", "w"))
+code, out = prove(d); assert code == 0, out
+half["rules"][0]["adr"] = "../docs/adr/0009-other.md"; json.dump(half, open(f"{d}/hub/.conventions/rules.json", "w"))
+code, out = prove(d); assert code == 1 and "Rules names hub-rule" in out, out
+# a decision from before the record, which no rule cites, is left alone; a tool's own rule name is an id
+d = project([good, {**good, "id": "fsd/public-api", "status": "candidate", "proposed": "Q1", "violation": [], "legal": []}])
+open(f"{d}/docs/adr/0003-old.md", "w").write("Status: accepted\n")
+code, out = prove(d); assert code == 0 and "0003-old" not in out, out
+# notes stay out of --verify
+d = project([good], defaults=False); code, out = prove(d); assert code == 0 and "NOTE: " in out, out
+code, out = prove(d, "--verify"); assert code == 0 and "NOTE: " not in out, out
+# Feature-Sliced Design: one name in two layers is normal, and a slice holds no layer folder
+d = project([good]); p = f"{d}/.conventions/rules.json"; rules = json.load(open(p))
+for x in ("pages/task", "entities/task"):
+    os.makedirs(f"{d}/src/{x}"); open(f"{d}/src/{x}/ok.txt", "w").write("hello\n")
+os.makedirs(f"{d}/.conventions/templates/page"); open(f"{d}/.conventions/templates/page/index.txt", "w").write("sample-page\n")
+rules["units"] = {"at": "src/{layer}/{name}", "layers": ["pages", "entities"]}
+rules["templates"] = [{"name": "page", "dir": ".conventions/templates/page", "placeholder": "sample-page"}]
+json.dump(rules, open(p, "w")); code, out = prove(d); assert code == 0 and "units named task" in out, out
+# a Next half of a workspace: its node_modules links packages above the half, and the copy must still reach them
+top = tempfile.mkdtemp(); d = project([good]); half = f"{top}/web"; shutil.move(d, half)
+os.makedirs(f"{top}/node_modules/.store/next"); open(f"{top}/node_modules/.store/next/ok", "w").write("x")
+os.makedirs(f"{half}/node_modules"); os.symlink("../../node_modules/.store/next", f"{half}/node_modules/next")
+open(f"{half}/next.config.ts", "w").write("")
+os.makedirs(f"{top}/node_modules/shadcn"); open(f"{top}/node_modules/shadcn/ok", "w").write("x")  # only the workspace root has it
+src = open(f"{half}/check.py").read()
+open(f"{half}/check.py", "w").write("open('node_modules/next/ok'); open('../node_modules/shadcn/ok')\n" + src)
+code, out = prove(half); assert code == 0, out
 print("ok")

@@ -1,7 +1,7 @@
 {
   "name": "keel",
   "description": "Keep any codebase built one way: grill each feature, govern how it is built, prove the checks bite, spec and review every change, and turn repeated mistakes into rules.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": {
     "name": "Pranob Onphaeng"
   },

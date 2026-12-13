@@ -11,18 +11,21 @@ business rules to, never a second one. One short paragraph: context, decision, w
 - `Status: proposed|accepted`. Only the owner's own answer makes it accepted.
 - `Decided-by: <who>, <YYYY-MM-DD>` on an accepted ADR, written only from
   that answer. An agent never accepts its own recommendation; prove.py fails
-  an accepted ADR without this line.
+  an enforced rule whose ADR lacks this line.
 - `Rules: <ids>` naming the rule entries it decides, or `Rules: none` and why
-  for a domain decision. Each rule points back with `adr`; prove.py fails
-  either side missing. An ADR that decides a shape and an empty `rules.json`
-  must not both be green.
+  for a decision no check holds. Each rule points back with `adr`; prove.py fails
+  a line that names a missing rule, and notes a rule its ADR does not list.
+- `Not checked: <decision> — <who holds it>` for each part no tool can see
+  (review, a named test, the host's settings). It is the only place that part
+  is recorded: no `rules.json` entry, so nothing suggests a check exists.
+  build-unit and review read these lines against the diff.
 - `Tools: <name> <version>, checked <YYYY-MM-DD> from <source>` when the
   decision rests on a tool.
 
 ## `rules.json`
 
 The machine-readable form: `references/rules-format.md`. One entry per
-decision the ADRs make, never only prose. Every rule names its ADR and has a
+decision a check holds or should hold. Every rule names its ADR and has a
 `status`: `enforced` (its ADR is accepted by the owner, and the ADR says what
 called for it), `candidate` (not yet the owner's; `proposed` when it is a
 question) or `off` (with the reason). `rules-format.md` defines each and the
@@ -42,7 +45,9 @@ Check finished work (the diff against the rules and the feature file, and
 the feature run for real): the review skill.
 Set up or change how code is built, or re-prove the checks: the govern skill.
 The same mistake a second time: the correct skill.
-Start a new session: the brief skill.
+Start a session: read QUESTIONS.md and the newest file in docs/specs/ and
+docs/audit/, then run `python3 .conventions/prove.py --verify --root .`,
+which also prints every date that is due.
 A decision the record does not make: stop and ask through the govern
 skill, never decide it in code.
 Before writing a helper or component, search the shared places for one.
@@ -82,7 +87,6 @@ Small change (one function, field or rule, no new decision):
 Bug: build-unit (bug path: failing reproduction first) → check → review.
   The same mistake before (a revert, an earlier fix): correct instead.
 Drift or a check that flags old code: audit → refactor or govern.
-Starting or handing off a session: brief.
 ```
 
 Branch on a fact the agent can check (sessions, a decision in the record, a

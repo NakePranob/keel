@@ -64,9 +64,9 @@ Say in the record why every rung above it does not.
 5. **Rule + probe only** — when no type, test or tool can see it (a naming
    or ordering convention). Add the rule with a probe from the real
    mistake, and say why the rungs above do not work.
-6. **Prose** — when even a probe cannot see it. Then the rule is
-   `off` with the reason and a `revisit` date no more than 90 days out,
-   and the lesson goes in the reviewer's standards. Never dress prose as an
+6. **Prose** — when even a probe cannot see it. Then there is no rule: the
+   ADR gets a `Not checked:` line, which review reads against every diff
+   that touches it. Never dress prose as an
    enforced check.
 
 A rule that only restates the bug is not a fix; the layer is what makes the
@@ -96,7 +96,8 @@ Write, on the task's branch or in one PR:
   owner's own answer, and `Rules: <id>`;
 - the ADR names the real occurrences (commits, reverts, review comments,
   with dates); the `rules.json` entry is `enforced` once the owner has
-  accepted that ADR, `candidate` until then, with the probe;
+  accepted that ADR, `candidate` until then, with the probe (no entry when
+  step 2 ended at prose);
 - the `AGENTS.md` line only when an agent must read something new.
 
 This is the one skill besides govern and grill that may add to the record; it may
@@ -128,7 +129,7 @@ around it.
   error line);
 - the seal result;
 - the occurrences fixed and the ones left, with paths;
-- any rule left `off` with its revisit date.
+- any lesson left as a `Not checked:` line, and why no check can see it.
 
 Check the next review of the same area: if the owner corrects the same thing
 a third time, the layer was too low. Open that as a new correction rather

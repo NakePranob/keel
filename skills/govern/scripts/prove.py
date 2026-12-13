@@ -44,36 +44,53 @@ every probe (nightly, after a tool upgrade).
 Every check run is killed after "timeout" seconds (default 900); a hung probe
 is a failure, never a catch.
 
-It also fails, outside coverage.json, on: a rules.json that is not version 2;
-a status that is not enforced, candidate or off; an off rule with no reason or
-with probes; an enforced rule whose adr is missing or not accepted, or that is
-still proposed; an exception with no reason, or no "expires" (YYYY-MM-DD, at
-most 366 days ahead) and no "permanent" ADR that names its path, or whose path
-matches nothing; a units.layers layer with no layer-<name> rule, a
-layer-<name> rule with no legal probe inside that layer, and a template with
-layer folders and no units.layers; a template with no "from", no "sample"
-path, no <dir>.md manifest naming every layer and the placeholder, an empty
-layer folder, or a sample path named after the placeholder; a units.at,
-units.shared, units.wiring or enforcer.at that matches nothing, or an
-enforcer.at that no longer contains enforcer.ref; a unit that units.at matches
-but no enforced rule touches, or a units.exempt entry with no reason or no
-such unit; a missing structure rule (known-places, unit-shape, no-cycles, and
-shared-no-unit-import when units.shared is set) unless it is off; a rule whose
-adr file does not exist; an accepted ADR whose "Rules:" line names a rule that
-is absent or points at another ADR, a rule whose ADR does not list it, and an
-accepted ADR with no "Rules:" line; two ADRs under docs/adr/ with the same
-number; an accepted ADR with no "Decided-by:" line; and hidden characters
-(zero-width, bidi, tag) in the files agents read as instructions.
+It also fails, outside coverage.json, on a record that is wrong: a rules.json
+that is not version 2; a status that is not enforced, candidate or off; an off
+rule with no reason or with probes; an enforced rule whose adr is missing or not
+accepted by the owner, or that is still proposed; an exception with no reason, or
+no "expires" (YYYY-MM-DD, at most 366 days ahead) and no "permanent" ADR that
+names its path, or whose path matches nothing; a layer-<name> rule with no legal
+probe inside that layer; a template folder that is missing or empty, a bad
+"from"; a units.at, units.shared,
+units.wiring or enforcer.at that matches nothing, or an enforcer.at that no
+longer contains enforcer.ref; a covers or units.exempt entry that names no unit;
+an ADR whose "Rules:" line names a rule that is absent or points at another ADR;
+two ADRs with the same number; an ADR a rule rests on with no "Decided-by:"
+line; and hidden characters (zero-width, bidi, tag) in the files agents read as
+instructions.
+
+What would only make the record better is printed as NOTE by a proving run, and
+never fails or shows in --verify: a unit no rule touches, a missing structure or
+layer rule, a template with no "from", "sample" or <dir>.md, a rule its ADR does
+not list. An ADR no rule cites, with neither line, predates keel and is left alone.
 
 A date that passes never turns CI red: an off or candidate rule past its
 "revisit", an exception past "expires" and a template not compared with its
-source for a year are printed as WARN, and brief and audit list them.
+source for a year are printed as WARN, and audit lists them.
 
   prove.py [--root DIR] [--rule ID] [--verify]
 """
 import argparse, datetime, glob, hashlib, json, os, re, shutil, signal, subprocess, sys, tempfile
 
 HEAVY = {"node_modules", "vendor", ".venv", "venv", "target", "build", ".gradle", ".next", "Pods"}
+
+
+def hoisted(root):
+    """The node_modules of the workspace this project is a half of, when there is one."""
+    d = os.path.realpath(root)
+    while os.path.exists(os.path.join(d, "package.json")) or d == os.path.realpath(root):
+        if os.path.exists(os.path.join(d, ".git")) or os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+        if os.path.isdir(os.path.join(d, "node_modules")):
+            return os.path.join(d, "node_modules")
+    return None
+
+
+def discard(base):
+    """Remove a scratch copy, with the workspace level above it when scratch made one."""
+    up = os.path.dirname(base)
+    shutil.rmtree(up if os.path.basename(up).startswith("prove-") else base, ignore_errors=True)
 
 
 def scratch(root):
@@ -85,12 +102,24 @@ def scratch(root):
 
     # Next 16 Turbopack refuses a node_modules symlink that points outside the project: copy it there
     copy_deps = bool(glob.glob(os.path.join(root, "next.config.*")))
+    above = hoisted(root)
+    if above:  # a workspace keeps some of this half's packages at its root: keep them one level up here too
+        os.symlink(above, os.path.join(dst, "node_modules"))
+        dst = os.path.join(dst, "half")
+        os.mkdir(dst)
     for name in os.listdir(root):
         src, out = os.path.join(root, name), os.path.join(dst, name)
         if name == ".git" or os.path.realpath(src) == tmp:
             continue
         if name == "node_modules" and copy_deps and os.path.isdir(src):
             shutil.copytree(src, out, symlinks=True)
+            for d, dirs, fs in os.walk(src):  # a workspace's packages sit above this half: a relative link there breaks in the copy
+                for n in dirs + fs:
+                    p = os.path.join(d, n)
+                    if os.path.islink(p) and not os.path.realpath(p).startswith(os.path.realpath(root) + os.sep):
+                        q = os.path.join(out, os.path.relpath(p, src))
+                        os.remove(q)
+                        os.symlink(os.path.realpath(p), q)
         elif name in HEAVY:  # ponytail: shared, not copied; probes never write there
             os.symlink(src, out)
         elif os.path.isdir(src):  # nested node_modules etc. are linked too, not copied
@@ -173,6 +202,8 @@ MAX_DAYS = 366  # the furthest an exception may expire or a rule be revisited; p
 STATUSES = ("enforced", "candidate", "off")
 V1_KEYS = ("notApplicable", "deferred", "proseOnly", "retired", "retiredOn", "replacedBy", "open", "evidence")
 WARN = "WARN: "  # a hygiene line that reports, never fails: a date passing is not a code change
+UNPROVEN = "not proven: no \"sample\" path to copy it to"
+NOTE = "NOTE: "  # what would make the record better; never fails, and --verify (every push) leaves it out
 
 
 def st(r):
@@ -296,7 +327,7 @@ def place_templates(base, rules, only=None):
             continue
         samples = t.get("sample")
         if not samples:
-            info[name]["errors"].append("no \"sample\" path: prove cannot copy it to build and test it")
+            info[name]["unproven"] = True
             continue
         entries = samples if isinstance(samples, list) else [samples]
         for sp in entries:
@@ -321,7 +352,7 @@ def place_templates(base, rules, only=None):
             target = os.path.basename(str(to).rstrip("/"))
             if len(str(ph)) < 3:
                 info[name]["errors"].append(f"placeholder {ph!r} is too short to rename safely")
-            elif target and target != ph:
+            elif target and target not in form_map(ph).values():  # samples/ beside sample/ is the same name, not a new one
                 left = rename_tree(dst, ph, target)
                 if left:
                     info[name]["errors"].append(
@@ -356,8 +387,8 @@ def hygiene(root, rules, today=None):
     seen_ids = set()
     for r in rules.get("rules", []):
         rid = r.get("id")
-        if not isinstance(rid, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", rid):
-            out.append(f"rule id {rid!r}: use kebab-case letters, digits and hyphens; every rule needs an id another file can cite")
+        if not isinstance(rid, str) or not re.fullmatch(r"[A-Za-z0-9]+(?:[-_./][A-Za-z0-9]+)*", rid):
+            out.append(f"rule id {rid!r}: use kebab-case, or the tool's own rule name (fsd/public-api, TestOutside); every rule needs an id another file can cite")
             continue
         if rid in seen_ids:
             out.append(f"{rid}: duplicate rule id: two rules share one id, so a failure, an ADR or a review cannot say which rule it means")
@@ -448,7 +479,7 @@ def hygiene(root, rules, today=None):
                 named.setdefault(os.path.basename(p), []).append(p)
         for name, ps in named.items():
             if len(ps) > 1:  # covers matches by name, so two units with one name cannot be told apart
-                out.append(f"units.at matches {len(ps)} units named {name} "
+                out.append(NOTE + f"units.at matches {len(ps)} units named {name} "
                            f"({', '.join(sorted(os.path.relpath(x, root) for x in ps))}): "
                            "rename one unit or narrow units.at, since covers matches a unit by name")
         unit_dirs = {name: ps[0] for name, ps in named.items() if len(ps) == 1}
@@ -491,11 +522,10 @@ def hygiene(root, rules, today=None):
                     covered.add(name)
         for rid, names in unknown.items():
             out.append(f"{rid}: covers {', '.join(names)}, which is not a unit: fix the name or drop it")
-        for name in sorted(unit_dirs):
-            if name not in covered and name not in exempt:
-                rel = os.path.relpath(unit_dirs[name], root).replace(os.sep, "/")
-                out.append(f"unit {name} ({rel}) has no rule that touches it: add a probe inside it, "
-                           f"or \"covers\": [\"{name}\"] on the rule that applies, or a reason in units.exempt")
+        bare = [name for name in sorted(unit_dirs) if name not in covered and name not in exempt]
+        if bare:  # one line, however many units
+            out.append(NOTE + f"no rule touches {len(bare)} unit(s): {', '.join(bare[:8])}{', ...' if len(bare) > 8 else ''}: "
+                       "if a rule applies in every unit, give it \"covers\": [\"*\"]; else add a probe inside, or a reason in units.exempt")
     for p in units.get("shared", []) + units.get("wiring", []):
         if not os.path.exists(os.path.join(root, p)):
             out.append(f"units: {p} does not exist: moved or renamed, and rules that name it check nothing")
@@ -526,21 +556,34 @@ def hygiene(root, rules, today=None):
         return None if m is None else [x.strip() for x in m.group(1).split(",") if x.strip()]
 
     adr_of = {r["id"]: r.get("adr") for r in rules.get("rules", [])}
+    halves = set()  # (rule id, the ADR file it cites) in each record below this one
+    for pat in ("*", "*/*"):
+        for f in glob.glob(os.path.join(root, pat, ".conventions/rules.json")):
+            half = os.path.dirname(os.path.dirname(f))
+            try:
+                halves |= {(r["id"], os.path.realpath(os.path.join(half, r["adr"])))
+                           for r in json.load(open(f, encoding="utf-8")).get("rules", []) if r.get("adr")}
+            except (ValueError, KeyError, AttributeError):
+                pass  # that half's own run says what is wrong with it
     for r in rules.get("rules", []):  # a rule that cites a decision nothing records
         if r.get("adr") and not os.path.isfile(os.path.join(root, r["adr"])):
             out.append(f"{r['id']}: adr {r['adr']} does not exist: the rule cites a decision nothing records")
     for path, text in adrs.items():
         is_accepted = re.search(r"Status:\s*accepted", text, re.I)
+        listed = rules_line(text)
+        if listed is None and path not in adr_of.values() and not re.search(r"Decided-by:\s*\S", text):
+            continue  # a decision from before the record, which no rule rests on: not this file's business
         if is_accepted and not re.search(r"Decided-by:\s*\S", text):
             out.append(f"{path}: Status accepted but no 'Decided-by:' line: only the owner accepts a decision")
-        listed = rules_line(text)
         if is_accepted and listed is None:  # an accepted decision that no rule entry holds
-            out.append(f"{path}: Status accepted but no 'Rules:' line: name the rule ids it decides, or 'Rules: none' with the reason")
+            out.append(NOTE + f"{path}: Status accepted but no 'Rules:' line: name the rule ids it decides, or 'Rules: none' with the reason")
         if not is_accepted and not re.search(r"Status:\s*proposed", text, re.I):
             continue  # superseded or rejected: its ids may be gone, which is how a rule is retired
         for rid in listed or []:
             if rid.lower() == "none":
                 continue
+            if (rid, os.path.realpath(os.path.join(root, path))) in halves:
+                continue  # a half of a monorepo holds it, in its own record, citing this ADR
             if rid not in ids:
                 out.append(f"{path}: Rules names {rid}, which is not in .conventions/rules.json: the decision has no entry")
             elif adr_of.get(rid) != path:
@@ -549,18 +592,20 @@ def hygiene(root, rules, today=None):
         if not adr or adr not in adrs:
             continue
         if rid not in (rules_line(adrs[adr]) or []):
-            out.append(f"{rid}: adr {adr} does not list it in 'Rules:': the rule is not traceable to its decision")
+            out.append(NOTE + f"{rid}: adr {adr} does not list it in 'Rules:': the rule is not traceable to its decision")
 
     for rid in ("known-places", "unit-shape", "no-cycles"):  # present unless the owner turns it off
         if rid not in ids:
-            out.append(f"rules.json has no {rid} rule: add it, or add it with status off and the ADR that says why")
+            out.append(NOTE + f"rules.json has no {rid} rule: add it, or add it with status off and the ADR that says why")
     if (rules.get("units") or {}).get("shared") and "shared-no-unit-import" not in ids:
-        out.append("rules.json has no shared-no-unit-import rule although units.shared is set: shared code must not import a unit")
+        out.append(NOTE + "rules.json has no shared-no-unit-import rule although units.shared is set: shared code must not import a unit")
     layers = units.get("layers")
+    if "{layer}" in str(units.get("at")):  # Feature-Sliced Design: units sit in layers, so a unit holds no layer folder
+        layers = []
     if layers:  # layered or hexagonal: one import rule per layer, or the folders are only names
         for name in layers:
             if f"layer-{name}" not in ids:
-                out.append(f"units.layers names {name}, but rules.json has no layer-{name} rule: say what {name} may "
+                out.append(NOTE + f"units.layers names {name}, but rules.json has no layer-{name} rule: say what {name} may "
                            "import (the layers inside it and shared code) with probes, or add it with status off and the ADR")
             else:
                 rule = next(r for r in rules.get("rules", []) if r["id"] == f"layer-{name}")
@@ -574,7 +619,7 @@ def hygiene(root, rules, today=None):
             for d, dirs, _ in os.walk(os.path.join(root, t.get("dir", ""))):
                 found = sorted(n for n in dirs if n.lower() in LAYER_NAMES)
                 if len(found) >= 2:
-                    out.append(f"template {t.get('name')} has layer folders {', '.join(found)} but units.layers is unset: "
+                    out.append(NOTE + f"template {t.get('name')} has layer folders {', '.join(found)} but units.layers is unset: "
                                "list them inner first so each gets an import rule, or set \"layers\": [] if they are not layers")
                     break
 
@@ -596,7 +641,7 @@ def hygiene(root, rules, today=None):
             out.append(f"template {name}: placeholder {ph!r} is too short to rename safely: pick a name of three characters or more")
         src = t.get("from")
         if not isinstance(src, dict) or not src:
-            out.append(f"template {name}: no \"from\": record the real unit it was copied from (unit + checked), "
+            out.append(NOTE + f"template {name}: no \"from\": record the real unit it was copied from (unit + checked), "
                        "the source (source + checked), or the proposal (proposal + \"proposed\")")
         else:
             kinds = [k for k in ("unit", "source", "proposal") if src.get(k)]
@@ -622,7 +667,7 @@ def hygiene(root, rules, today=None):
                 if kinds[0] == "proposal" and not t.get("proposed"):
                     out.append(f"template {name}: from.proposal needs \"proposed\": the question the owner answers before units copy it")
         if not t.get("sample"):
-            out.append(f"template {name}: no \"sample\" path: prove copies the template there to build and test it; "
+            out.append(NOTE + f"template {name}: no \"sample\" path: prove copies the template there to build and test it; "
                        "keep it after the first real unit so the template never stops being checked")
         for sp in (t.get("sample") if isinstance(t.get("sample"), list) else [t.get("sample")]):
             if not sp:
@@ -630,7 +675,7 @@ def hygiene(root, rules, today=None):
             to = sp.get("to") if isinstance(sp, dict) else sp
             base_name = os.path.basename(str(to).rstrip("/")) if to else ""
             if base_name and base_name in set(form_map(ph).values()):
-                out.append(f"template {name}: sample {to} uses the placeholder name: name it like a real unit, "
+                out.append(NOTE + f"template {name}: sample {to} uses the placeholder name: name it like a real unit, "
                            "so prove checks that a copy renames cleanly")
         if not os.path.isdir(d):
             continue  # no folder: the message above is the whole story
@@ -639,15 +684,15 @@ def hygiene(root, rules, today=None):
         if os.path.abspath(doc_path).startswith(os.path.abspath(d) + os.sep):
             out.append(f"template {name}: doc {doc} is inside the template: it would be copied into every unit; put it beside")
         elif not os.path.isfile(doc_path):
-            out.append(f"template {name}: no {doc}: write what each folder holds and what it may import, "
+            out.append(NOTE + f"template {name}: no {doc}: write what each folder holds and what it may import, "
                        "so the copy keeps the reason and not only the shape")
         else:
             text = open(doc_path, encoding="utf-8", errors="ignore").read()
             for layer in layers or []:
                 if not re.search(r"(?<![\w-])" + re.escape(layer) + r"/", text, re.I):
-                    out.append(f"template {name}: {doc} does not explain {layer}/: say what it holds and what it may import")
+                    out.append(NOTE + f"template {name}: {doc} does not explain {layer}/: say what it holds and what it may import")
             if ph and str(ph) not in text:
-                out.append(f"template {name}: {doc} does not name the placeholder {ph!r}: build-unit renames it, so the doc says what becomes what")
+                out.append(NOTE + f"template {name}: {doc} does not name the placeholder {ph!r}: build-unit renames it, so the doc says what becomes what")
         for layer in layers or []:
             rule = next((r for r in rules.get("rules", []) if r["id"] == f"layer-{layer}"), None)
             if rule and st(rule) == "off":  # the owner decided this layer does not apply
@@ -744,11 +789,14 @@ VERSION_MSG = ("rules.json is not version 2: set \"version\": 2 and give every r
                "(see the mapping in govern/references/rules-format.md)")
 
 
-def report(problems):
-    """Print hygiene lines; only those that are not WARN fail the run."""
+def report(problems, notes=True):
+    """Print hygiene lines; only those that are neither WARN nor NOTE fail the run."""
     bad = False
     for p in problems:
-        if p.startswith(WARN):
+        if p.startswith(NOTE):
+            if notes:
+                print(p)
+        elif p.startswith(WARN):
             print(p)
         else:
             print("FAIL: " + p)
@@ -786,7 +834,7 @@ def quick_verify(root, rules, only=None):
     if "templates" not in raw or "decided" not in raw:
         print("coverage.json has no template results or decisions: it was written by an older prove.py; run prove.py once to re-seal")
         return 1
-    bad = report(hygiene(root, rules))
+    bad = report(hygiene(root, rules), notes=False)
     now = {**sealed(root, rules, only), **decided(rules, only)}  # an id is in one or the other, by status
     old = {**raw.get("sealed", {}), **raw.get("decided", {})}
     ids = {r["id"] for r in rules.get("rules", []) if not only or r["id"] == only}
@@ -845,6 +893,9 @@ def prove(root, only=None):
             for t in templates:
                 name = t.get("name") or t.get("dir")
                 note = info.get(name) or {"paths": [], "errors": []}
+                if note.get("unproven"):
+                    result["templates"][name] = UNPROVEN
+                    continue
                 if note["errors"]:
                     result["templates"][name] = "FAIL: " + "; ".join(note["errors"])
                     continue
@@ -859,7 +910,8 @@ def prove(root, only=None):
             for t in templates:
                 name = t.get("name") or t.get("dir")
                 errs = (info.get(name) or {}).get("errors") or []
-                result["templates"][name] = "FAIL: " + "; ".join(errs) if errs else "pass"
+                result["templates"][name] = (UNPROVEN if (info.get(name) or {}).get("unproven")
+                                             else "FAIL: " + "; ".join(errs) if errs else "pass")
         for t in templates:  # an unconfirmed template says so, like an unconfirmed rule
             name = t.get("name") or t.get("dir")
             v = result["templates"].get(name)
@@ -922,7 +974,7 @@ def prove(root, only=None):
                 result["rules"][r["id"]] = v + " (candidate: not enforced until the owner accepts its ADR)"
         return result
     finally:
-        shutil.rmtree(base, ignore_errors=True)
+        discard(base)
 
 
 def main():

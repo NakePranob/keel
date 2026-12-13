@@ -136,8 +136,8 @@ enforces access; `references/security.md` has the test and the routing.
 
 Two more things belong in the report even when they are not drift:
 
-- rules no check holds (`off`, `candidate`, a revisit past) and the count
-  of each, so a rule that is only prose is visible;
+- what no check holds: `candidate` and `off` rules, a revisit past, and the
+  ADRs' `Not checked:` lines, with the count of each;
 - architecture candidates: a module that is mostly pass-through, or a file
   nothing imports. Run a deletion test before proposing a merge: if deleting
   it does not move the complexity somewhere else, it is a deletion, not a

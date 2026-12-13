@@ -52,7 +52,7 @@ Do not interview a project that already has a record, and do not re-ask what
 
 ## Setup
 
-Three sizes; recommend one, ask once, and write the choice in
+Two sizes; recommend one, ask once, and write the choice in
 `interview.md`:
 
 - **quick** — the default when the project already has code. Read the code
@@ -68,15 +68,13 @@ Three sizes; recommend one, ask once, and write the choice in
   wants checks now. Decides only what the first unit cannot be built
   without, builds and proves those checks, and skips the CODEOWNERS and
   hook offers (listed as next steps).
-- **full** — every step, and every pack read, but rules only for what code
-  touches: the structure rules and the contracts the existing units or the
-  first unit use. A pack item nothing touches yet (money with no price, a
-  worker with no job) is one line in `interview.md` under "Later": the
-  topic and what makes it due. No ADR, no `rules.json` entry and no
-  question for it until then. At most ten questions to the owner per round,
-  the ones whose answer changes the first unit first.
 
-Quick runs steps 1, 2, 4 and 7; small and full run all of them.
+Quick runs steps 1, 2, 4 and 7; small runs all of them. Everything else is
+decided when a unit first needs it ("Point" below): a rule made before any
+code touches it is a guess. An owner who asks for every topic now gets small,
+then one Point per topic the code already touches, at most ten questions a
+round; a topic nothing touches yet is one line in `interview.md` under
+"Later", with what makes it due.
 
 **1. Read before asking.** The request; `AGENTS.md`/`CLAUDE.md`;
 `GLOSSARY.md` or `CONTEXT.md`; `docs/adr/`; README, lint/build config, CI,
@@ -104,7 +102,7 @@ correct line by line:
 - which unit may use which, and through what (a public file, a port,
   nothing); for layers, one line per edge;
 - the check command the project already has, or that it has none, and
-  the tools to add for the checks (small and full);
+  the tools to add for the checks (small);
 - each place as a folder (`src/db/`, not `src/db/schema.ts`);
 - one file that must be refused and one that must pass per boundary,
   including `known-places` and `unit-shape` unless the owner turns them
@@ -125,8 +123,8 @@ method. Check the applicable packs (`references/packs/`: `api`, `web`,
 `mobile`, `worker`, `library`, plus `common`) so nothing usual is forgotten;
 a pack is questions, never answers.
 
-Two things are never skipped: every decision an ADR makes gets a
-`rules.json` entry (a "Later" line is not a decision), and every business rule the README implies goes to
+Two things are never skipped: every decision a check holds, or should hold,
+gets a `rules.json` entry, and every business rule the README implies goes to
 `QUESTIONS.md` for the `grill` skill. Read the README for the
 shape of the domain too: something one party can claim at a time (a slot, a
 seat, stock), something that moves through stages (booked, shipped), and any
@@ -137,8 +135,10 @@ a `candidate` with `proposed`, not built now. An ambiguous term is a domain ques
 which owns `GLOSSARY.md`; this skill never writes it.
 
 **4. Record.** An ADR, its `rules.json` entry, and the `AGENTS.md` guidance
-and Flows, in the formats of `references/record.md`. Every decision gets exactly
-one entry; never leave one only in an ADR's prose. A rule is `enforced`
+and Flows, in the formats of `references/record.md`. A decision a check can
+hold gets exactly one entry. One that no tool can see stays in its ADR, on a
+`Not checked:` line that says who holds it; listing it as a rule would make it
+look enforced. A rule is `enforced`
 only once the owner accepts its ADR; until then it is `candidate`. Write
 answers to `interview.md` as they arrive; create it even when nothing was
 answered, listing what the request and README settled and pointing to
@@ -197,11 +197,12 @@ record puts the same text in a `decision` issue instead of forcing the edit.
 
 ## Rules of thumb
 
-- One decision, one `rules.json` entry: `enforced`, `candidate` or `off`.
+- One checkable decision, one `rules.json` entry: `enforced`, `candidate` or
+  `off`. The rest is a `Not checked:` line in the ADR.
 - Enforced needs the owner's accepted ADR; an agent's own recommendation is
   `candidate`.
-- A rule no check can see is `off` with the reason, and a `revisit` date
-  when a tool might see it later.
+- `off` is for a structure rule the project does not want, or a check the
+  owner chose to wait for (with a `revisit` date).
 - Ask only what changes a rule, a template or the next unit; find facts
   yourself.
 - Only the owner accepts a decision; until then it is `proposed`.
@@ -209,18 +210,19 @@ record puts the same text in a `decision` issue instead of forcing the edit.
 - A README that rules something out is a decision; what it leaves unclear is
   a question. Never create a directory the project does not have.
 - Quick is the default on existing code, small on a new project.
-  What no unit needs yet is `off` with a `revisit` date.
+  What no unit needs yet is a "Later" line, not a rule.
 - Talk to the owner in their words: "a file the check must refuse", not
   probe; "not checked yet", not `candidate`.
 - This skill never writes `GLOSSARY.md` and never rewrites units.
 
 ## Done when
 
-- [ ] `rules.json` validates and every ADR decision has an entry.
+- [ ] `rules.json` validates, and every ADR decision has an entry or a
+      `Not checked:` line.
 - [ ] Every enforced rule has an ADR the owner accepted, saying what called
       for it (a mistake or a choice made up front); the rest has a state
       and, where needed, a `revisit` date.
-- [ ] Small and full: every enforced rule is proven (violation caught,
+- [ ] Small: every enforced rule is proven (violation caught,
       legal file passes) and the template has `from`, `sample` and its
       `<dir>.md`. Quick: no rule is enforced, and the report says so.
 - [ ] `AGENTS.md` has the guidance, the Flows and a "Run locally" line.

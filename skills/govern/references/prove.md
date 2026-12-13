@@ -57,10 +57,11 @@ a feature works at runtime is `review`'s job, not this one.
   is a finding for refactor or the owner, not something to hide by editing
   the rule.
 - **A rule has no exam** → it is `candidate` (with `proposed` when it is a
-  question) or `off` with a reason. Decide it with the owner; never invent
+  question) or `off` with a reason; if no tool can see it, it is not a
+  rule but a `Not checked:` line in its ADR. Decide it with the owner; never invent
   probes to get green.
-- **A rule fails for a broken record** (missing or unaccepted ADR, a unit
-  no rule touches, a path that matches nothing) → fix the record with the exact message in hand.
+- **A rule fails for a broken record** (missing or unaccepted ADR, a path
+  that matches nothing) → fix the record with the exact message in hand.
 
 Only one rule is fixed at a time: a run with several new failures has several
 causes, and fixing them together turns into guessing.

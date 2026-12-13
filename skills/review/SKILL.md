@@ -69,6 +69,8 @@ request. It never checks against an intent the reviewer made up.
 Review the diff, not the whole repository. For each change:
 
 - the rule id it breaks, or the ADR / `AGENTS.md` line it contradicts;
+- a `Not checked:` line of an ADR the diff touches: no tool reads these, so
+  this pass is the only thing that does;
 - the repo's own pattern it departs from (the sibling unit, the template).
 
 When no rule covers the issue, it is a judgement call, not a violation:

@@ -52,10 +52,10 @@ the project may add what its own checks read.
   run past it, children included, and counts it as a failure: a hung probe
   is never a caught violation.
 - `units.at`: the unit folder pattern, e.g. `src/{layer}/{name}`. Every
-  folder it matches is a unit, and every unit must be touched by at least
+  folder it matches is a unit, and each is best touched by at least
   one enforced rule: a probe inside it, or a `rules[].covers` entry naming
   it. A unit no rule reads drifts with nothing to catch it, so prove.py
-  fails on it after the first real unit exists (a template `sample` stands
+  prints a NOTE for it after the first real unit exists (a template `sample` stands
   in before that). A unit deliberately outside the rules needs
   `units.exempt`: `[{"unit": "legacy", "reason": "generated, ADR-0009"}]`.
 - `rules[].covers`: unit names this rule applies to, for a global rule whose
@@ -64,19 +64,19 @@ the project may add what its own checks read.
   fails once `units.at` matches one: a typo must not pass as coverage
   (while a template `sample` stands in for the first unit there is nothing
   to check it against). Unit names must be unique under `units.at`, since
-  `covers` matches by name; two folders with one basename fail and ask for
+  `covers` matches by name; two folders with one basename get a NOTE asking for
   a rename or a narrower pattern.
 - `units.layers`: for a layered or hexagonal unit, its layer folders, inner
   first. Each needs a `layer-<name>` rule (what that layer may import: the
   layers inside it and shared code, with probes) or that id marked
   `off`. The layer folder must hold at least one file, and the
   rule's legal probe must live inside that layer (`services/a/domain/x.go`):
-  a layer with no code is a name, not a boundary. prove.py fails when a
-  template has two or more layer folders (`domain`, `application`,
+  a layer with no code is a name, not a boundary. prove.py prints a NOTE when
+  a layer has no rule, or a template has two or more layer folders (`domain`, `application`,
   `usecases`, `ports`, `adapters`, `infrastructure`) and `layers` is unset;
   `"layers": []` says they are not layers.
-- `rules[].id`: kebab-case letters, digits and hyphens, printed by the enforcer on
-  failure. Ids are unique: an ADR, a review finding and a tenant check all cite
+- `rules[].id`: kebab-case, or the tool's own rule name when a tool prints one
+  (`fsd/public-api`, `TestOutside`); the enforcer prints it on failure. Ids are unique: an ADR, a review finding and a tenant check all cite
   the id, so two rules may never share one.
 - `violation` / `legal`: every enforced rule needs both. A legal file that
   passes is what shows the check runs at all; without one, a tool that
@@ -88,15 +88,15 @@ the project may add what its own checks read.
   and hold at least one file. `placeholder` is the name used inside it
   (`sample-item`); build-unit renames every case form of it, so pick one of
   three characters or more.
-- `templates[].sample` (required): the path prove copies the template to, in
+- `templates[].sample`: the path prove copies the template to, in
   scratch only, to rename the placeholder and run the check with it placed.
   Keep it after the first real unit: that is what keeps the template itself
   building and tested once the units point their probes elsewhere. Name it
   like a real unit, never the placeholder. An entry may be
   `{"from": "migrations", "to": "src/migrations/x"}` to place one part
   elsewhere. A check that requires every unit to be wired must exempt this
-  path.
-- `templates[].from` (required): where the template came from, exactly one
+  path. Without `sample` the template is listed as not proven.
+- `templates[].from`: where the template came from, exactly one
   of `{"unit": "services/tag", "commit": "a1b2c3d", "checked":
   "YYYY-MM-DD"}` (a real unit that exists, and when the template was last
   compared with it), `{"source": "<skill or URL>", "checked":
@@ -120,19 +120,19 @@ the project may add what its own checks read.
     cannot lock a later change; with none, it is listed. An undecided topic is
     a candidate with `proposed`. When the owner accepts its ADR, make it
     `enforced` and re-prove.
-  - `off`: it does not apply, or the owner chose to wait, or no tool can see
-    it. Needs `"off": {"reason": "...", "revisit": "YYYY-MM-DD"}`; the reason
+  - `off`: a structure rule the project does not want, or a check the owner
+    chose to wait for. A decision no tool can see is not a rule: it goes on a
+    `Not checked:` line in its ADR (record.md). Needs `"off": {"reason": "...", "revisit": "YYYY-MM-DD"}`; the reason
     names the ADR, `revisit` (at most 366 days ahead) is optional and says
     when to look again. An off rule may not carry probes: prove.py never runs
     them, and probes there make it look enforced. A decision to have none
     ("no feature flags") is off with the ADR that says so.
 
-  Every decision in an ADR has a rule entry in one of these states. A
-  decision that lives only in an ADR's prose is copied wrongly the first time
-  it matters.
+  Every decision a check holds, or should hold, has an entry in one of these
+  states, and its ADR names it on the `Rules:` line.
 - `revisit` (on a candidate, or inside `off`): once it passes, prove.py prints
   a `WARN` line and still passes. A calendar day is not a code change, so it
-  never turns CI red; brief and audit list what is due.
+  never turns CI red; audit lists what is due.
 - Retiring a rule: delete its entry, and mark its ADR `Status: superseded by
   <n>` (or rejected). An ADR that is neither accepted nor proposed may name
   ids that no longer exist; git keeps the old entry.
@@ -186,7 +186,7 @@ set, a CI workflow to adopt): until then the rule stays `candidate`.
   `import-linter` or the stack's equivalent). When `units.shared` is set,
   `shared-no-unit-import` is required too: shared code never imports a unit,
   or it becomes the one place every unit depends on and the boundary is gone.
-  prove.py fails when one of these is missing from `rules.json`; a project
+  prove.py prints a NOTE when one of these is missing from `rules.json`; a project
   that does not want it turns it `off` with the ADR that says why.
   ```json
   {"id": "known-places", "status": "enforced", "statement": "Every file lives in a unit, shared code, wiring, migrations or tests.",
@@ -239,11 +239,15 @@ set, a CI workflow to adopt): until then the rule stays `candidate`.
   whose domain file imports the database teaches every new unit to do the
   same. The layer rule is what catches it, and its legal probe is the
   template's own file.
-- `rules[].adr` must exist, and the ADR's `Rules:` line must list the rule
-  id; the rule must point back. An accepted ADR with no `Rules:` line fails:
-  name the ids it decides, or `Rules: none` with the reason (a domain
-  decision no check holds). This is what stops an ADR that decides a shape
-  from sitting beside an empty `rules.json` while `--verify` stays green.
+- `rules[].adr` must exist, and the ADR's `Rules:` line lists the rule
+  id. A line that names a rule which is gone or points elsewhere fails; a
+  missing line is a NOTE. Name the ids it decides, or `Rules: none` with the reason (a domain
+  decision no check holds). An older ADR no rule cites, with neither line, is
+  left alone: adopting keel does not mean annotating the whole log.
+- FAIL, WARN, NOTE: prove.py fails on a record that is wrong, warns on a date
+  that passed, and notes what would make the record better. Notes show only
+  in a proving run, never in `--verify`. Act on them when writing a new
+  record; in an existing one, only when they point at something real.
 - `version` is 2. prove.py refuses any other, and names a version 1 key
   left in a rule. Bump it only when a key changes meaning.
 
@@ -254,6 +258,8 @@ From version 1, rewrite each rule once (2.0 has no converter):
 | no status key, with `evidence` | `"status": "enforced"`, its ADR accepted with `Decided-by:`; the evidence goes into the ADR's text |
 | `candidate`, `revisit` | `"status": "candidate"`, `revisit` kept |
 | `open` | `"status": "candidate"`, `"proposed"`: the question |
-| `notApplicable`, `deferred`, `proseOnly` | `"status": "off"`, `"off": {"reason", "revisit"}` |
+| `deferred` | `"status": "off"`, `"off": {"reason", "revisit"}` |
+| `notApplicable` | `off` for a structure rule; otherwise delete the entry |
+| `proseOnly` | delete the entry; a `Not checked:` line in its ADR |
 | `retired`, `retiredOn`, `replacedBy` | delete the entry; supersede its ADR |
 | `enforcer.version`, `enforcer.docs` | `interview.md` Sources |

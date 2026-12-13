@@ -10,7 +10,7 @@ the way it happened to see last.
   <br><sub>The code, check and prove results come from a real run on a sample shop.</sub>
 </p>
 
-> **Version 2.0.** Tested by its authors on a handful of TypeScript
+> **Version 2.1.** Tested by its authors on a handful of TypeScript
 > projects, one Go module and one Python service. Expect gaps; reports from other stacks are welcome.
 
 ## Sound familiar?
@@ -64,10 +64,10 @@ Every feature goes through three, with a plan in between when it is big:
 |---|---|
 | `grill` | what the feature must do: numbered rules, each with an example you confirm |
 | `spec` | only for work that spans sessions or needs you mid-way: a short table of tickets you confirm |
-| `build-unit` | build or change it, tests first; or fix a bug from a failing reproduction |
+| `build-unit` | build or change it, one failing test at a time; or fix a bug from a failing reproduction |
 | `review` | check the diff against the rules and the feature file, and run it for real |
 
-And five now and then:
+And four now and then:
 
 | Skill | When |
 |---|---|
@@ -75,7 +75,6 @@ And five now and then:
 | `correct` | the same mistake a second time, turned into a check |
 | `refactor` | fix code that breaks a rule, merge duplicates, split what grew too big |
 | `audit` | find where the code has drifted |
-| `brief` | one page of state for the next session |
 
 You don't need to name the skill. "add a settings screen" picks `build-unit`
 on its own.
@@ -120,8 +119,10 @@ path instead of matching the string, the same run catches it.
 A rule is enforced only once you accept its ADR, which says what called for
 it: a mistake that happened, or a choice you made up front. A rule the agent
 recommends is a `candidate`: its probes run, but nothing is sealed and no
-unit is held to it. A rule that does not apply, or waits, is `off` with the
-reason. Those three states are all there is.
+unit is held to it. A structure rule you do not want,
+or a check you chose to wait for, is `off` with the reason. A decision no tool
+can see is not a rule at all: it stays in its ADR on a `Not checked:` line,
+which `build-unit` and `review` read against the diff.
 
 Put `prove.py --verify` in CI on every push (it compares seals and takes
 seconds) and `--verify --full` nightly (it re-plants every probe: one full
@@ -150,12 +151,12 @@ rule, its probes and `coverage.json` together: that is what CODEOWNERS on
 `.conventions/` (templates and their manifests included) and branch
 protection are for. It also fails on exceptions
 past their expiry date, rules that point at folders that no longer exist, and
-accepted decisions nobody signed.
+enforced rules whose decision nobody signed.
 
 Templates get the same treatment. prove.py copies each one to its `sample`
 path, renames the placeholder the way build-unit does, and runs the check with
 it placed — so a template that stops compiling, or keeps its old name in a
-path, fails CI even after real units exist. A template also needs `from`
+path, fails CI even after real units exist. A new template also gets `from`
 (the unit or source it came from, and when it was last compared) and a
 `<dir>.md` saying what each folder holds and what it may import. Without
 that, `unit-shape` would make a wrong template the norm: it compares every
@@ -194,9 +195,9 @@ structure in one message for you to confirm or correct. On a project that
 already has code that is the whole session (**quick**): it writes
 `AGENTS.md` with the order the skills run in, and builds a check only when
 a rule is first broken. Ask for **small** and it also asks what the first
-unit cannot be built without and builds those checks now. Ask for **full** instead and it goes
-through every topic (errors, money, time, auth, testing, Git and more) up
-front: around 20 questions and 30–50 minutes in our runs. Small mode has not
+unit cannot be built without and builds those checks now. Everything
+else (errors, money, time, auth) is decided the first time a unit needs it.
+Small mode has not
 been timed with a real owner yet; on an existing Next.js + Supabase app it
 recorded three structure rules and left 8 questions.
 
@@ -215,12 +216,12 @@ Later, `docs/refactor/` (one spec per refactor, in its PR) and
 `docs/audit/` (audit summaries). A one-line `CLAUDE.md` (`@AGENTS.md`) is
 added if you have none.
 
-`rules.json` always lists `known-places`, `unit-shape` and `no-cycles`
+A new `rules.json` lists `known-places`, `unit-shape` and `no-cycles`
 (plus `shared-no-unit-import` once you have a shared folder); a project
 that does not want one turns it `off` and says why. Every accepted ADR
 carries a `Rules:` line naming the rule it decided, so an ADR cannot
-decide a shape that no check holds. Existing projects: add those rules and
-the `Rules:` lines once, then run `prove.py` to re-seal.
+decide a shape that no check holds. In a project that came before keel these
+are notes in a proving run, not failures.
 
 **When keel asks you.** At once when a wrong guess would mean tearing work
 out later: money, deleting data, permissions, a database schema, a public
@@ -335,6 +336,26 @@ install: they do nothing there, while the lint and CI checks still hold. The
 while it works, and it exists in Claude Code only; elsewhere, CI and branch
 protection are what hold `.conventions/`.
 
+## Upgrading from 2.0
+
+- The `brief` skill is gone. In `AGENTS.md`, replace the two lines that name
+  it with the "Start a session" line in
+  `skills/govern/references/record.md`.
+- `govern` has no full setup. Quick and small stay; other topics are decided
+  one at a time when a unit needs them.
+- A decision no tool can see is no longer a rule. Move each `off` rule whose
+  reason is "no check can see it" to a `Not checked:` line in its ADR, delete
+  the entry, and run `prove.py` once to re-seal. Leaving them as they are
+  still passes.
+- `prove.py` fails only on a record that is wrong. What would merely improve it
+  (a unit no rule touches, a missing structure rule, a template with no
+  `from`, `sample` or `<dir>.md`, an ADR with no `Rules:` line) prints as NOTE
+  in a proving run and never in `--verify`. A rule id may be the tool's own
+  name (`fsd/public-api`). Copy the new `prove.py` over
+  `.conventions/prove.py`.
+- `build-unit` works one test at a time and has a guide for hard bugs. Nothing
+  to change in your project.
+
 ## Upgrading from 1.0
 
 Two renames, two merges, one new skill and a new `rules.json` format; the
@@ -343,8 +364,9 @@ old names are gone.
 - `rules.json` is version 2. Every rule has a `status`: `enforced`,
   `candidate` or `off`. Enforced needs its ADR accepted by you
   (`Decided-by:`); `evidence` is gone, and the mistake goes into the ADR's
-  text. `notApplicable`, `deferred` and `proseOnly` become `off` with a
-  reason; `open` becomes a `candidate` with `proposed`; a retired rule is
+  text. `deferred` becomes `off` with a reason; `proseOnly` becomes a
+  `Not checked:` line in its ADR; `notApplicable` is `off` for a structure
+  rule and deleted otherwise; `open` becomes a `candidate` with `proposed`; a retired rule is
   deleted and its ADR superseded. The table in
   `skills/govern/references/rules-format.md` maps each key. Copy the new
   `prove.py` over `.conventions/prove.py`, rewrite `rules.json`, and run it
