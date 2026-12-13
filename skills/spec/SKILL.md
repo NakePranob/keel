@@ -29,8 +29,8 @@ it asks is whether the cut into tickets is right.
 
 ## 1. Read
 
-The feature file in `docs/specs/`, `.conventions/rules.json`, the ADRs the
-work touches, `GLOSSARY.md`, `QUESTIONS.md`, `AGENTS.md`, other files in
+The feature file in `docs/specs/`, the Rules in `AGENTS.md`, the ADRs the
+work touches, `GLOSSARY.md`, `QUESTIONS.md`, other files in
 `docs/specs/` (a second plan must not contradict the first), and the units
 the work touches with their tests.
 
@@ -40,8 +40,8 @@ the work touches with their tests.
 - Behaviour not decided anywhere → stop and offer `grill`; a plan over a
   guess plans the guess.
 - File is `proposed` → plan it only on the owner's word.
-- No `.conventions/` → say so and offer `govern`; tickets then keep no
-  rule ids.
+- No Rules recorded → say so and offer `govern`; tickets then name no
+  rules to keep.
 
 Never edit the part above `<!-- spec continues here -->`: a change there is
 a change of decision and goes back to `grill`.
@@ -52,8 +52,8 @@ Pick one place per codebase area where a test can reach the behaviour
 without the UI or the network: the one the project already tests through,
 else the highest that sees it (a route handler, a use case, a command), and
 name one existing test that enters there. A new entry point is a shared
-decision: hand it to `govern`. Write it on the `Keeps:` line with the rule
-ids and ADRs the work must keep.
+decision: hand it to `govern`. Write it on the `Keeps:` line with the rules
+and ADRs the work must keep.
 
 ## 3. Cut tickets
 
@@ -97,4 +97,4 @@ done, `review` checks the diff and runs the feature against this file.
 
 The file path, the `Keeps:` line, the table, what the owner changed, the
 first startable ticket, and anything still open. Talk in the owner's words:
-not seam or probe.
+not seam.

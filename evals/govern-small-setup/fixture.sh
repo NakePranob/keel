@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A small Node app with two features, shared code and a check that already
-# enforces one convention nobody recorded. No `.conventions/` yet.
+# enforces one convention nobody recorded. Nothing is recorded yet.
 set -euo pipefail
 git init -q -b main
 

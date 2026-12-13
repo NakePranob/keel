@@ -12,5 +12,5 @@
   direct, and what happens when the hand-off fails.
 - **Observability.** Metrics, how a failure reaches a person (logging is
   in common).
-- **Template shows.** A job with its retry, its idempotency guard, a
+- **The model unit shows.** A job with its retry, its idempotency guard, a
   timeout, and a test that runs it against a real queue or database.

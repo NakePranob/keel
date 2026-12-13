@@ -9,7 +9,7 @@ Where answers go depends on the skill:
 | Skill | Running notes | Decisions |
 |---|---|---|
 | `grill` | `QUESTIONS.md` for what is still open | the feature file, `GLOSSARY.md`, an ADR for a lasting business rule |
-| `govern` | `.conventions/interview.md` | the ADR and its `rules.json` entry |
+| `govern` | `QUESTIONS.md` for what is still open | the ADR and its row in the Rules table of `AGENTS.md` |
 
 ## The design tree
 
@@ -48,10 +48,9 @@ Q4. How do features talk to each other?
 
 ## Words
 
-The owner reads every question. Say "a file the check must refuse", not
-probe; "where the tests enter", not seam; "what we decide next", not
-frontier. Rule ids and state names (`candidate`, `off`) belong in the
-record, not in a question.
+The owner reads every question. Say "where the tests enter", not seam; "what
+we decide next", not frontier; "a file the check must refuse", not the name
+of a rule.
 
 ## Find facts yourself
 
@@ -69,7 +68,7 @@ recommendation is a guess with a citation painted on.
 ## Stop at the rule
 
 Keep asking while an answer would change what gets built: for `govern` a
-rule, a template or the shape of the next unit; for `grill` a behaviour, a
+rule, the model unit or the shape of the next unit; for `grill` a behaviour, a
 refusal, an edge case or a term. Stop when it would not: the default, the
 library choice inside one unit, the style nobody will copy, and the wording
 of a button are not interview questions. Do not
@@ -83,7 +82,7 @@ the other skill instead of answering it here.
 
 When the owner is unreachable, write the frontier to `QUESTIONS.md` with the
 same options and recommendation, mark what it decides as proposed (an ADR
-`Status: proposed`, a rule `"status": "candidate"` with `"proposed": "QUESTIONS.md Q<n>"`, a feature
+`Status: proposed`, a rule's row marked `proposed`, a feature
 file `Status: proposed`), and continue on the recommendation.
 Only the owner accepts a decision.
 
@@ -91,7 +90,7 @@ Only the owner accepts a decision.
 
 Small asks only the frontier the first unit cannot be built without: what a
 unit is, where it lives, who may use whom, `known-places`, `unit-shape`, the
-"First unit runs" item, the check command, and one template. Do not expand
+"First unit runs" item, the check command, and the unit to copy. Do not expand
 the tree into errors, money, time, auth and the rest; those questions open
 when a unit first needs them ("Point (one open decision)"). An answer the README or
 an ADR already gives is recorded, never asked again.

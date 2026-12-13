@@ -16,19 +16,20 @@ Diff: <git diff --merge-base <sha> ...> and <git ls-files --others --exclude-sta
 Commits: <git log <sha>..HEAD --oneline>
 
 Sources, read all that exist:
-<rules.json, the ADRs the diff touches, AGENTS.md, GLOSSARY.md, templates>
+<AGENTS.md (Structure, Rules), the ADRs the diff touches, GLOSSARY.md, the model unit>
 
 Report, per file and hunk:
-(a) a documented standard the diff breaks, citing the rule id, ADR line or
+(a) a documented standard the diff breaks, citing the rule, ADR line or
     source file;
-(b) a departure from the repo's own pattern, citing the sibling unit or
-    template it departs from;
+(b) a departure from the repo's own pattern, citing the sibling or
+    model unit it departs from;
 (c) a smell from the baseline below, named, with the hunk quoted.
 
 Rules:
 - A documented repo standard overrides the smell baseline.
 - A smell is always a judgement call, never a hard violation.
-- A documented exception is not a finding.
+- A documented exception is not a finding; a check, config or suppression
+  this diff loosens without an ADR is.
 - Skip anything a check already enforces and the diff passes.
 - Report only what you can point at. Under 400 words.
 ```

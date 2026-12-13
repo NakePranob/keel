@@ -53,7 +53,7 @@ unchanged". A rule the owner has not confirmed as an example is not decided.
 Stop when an answer would no longer change a rule or a term.
 Wording, colours and layout are design: list them under `Not doing`.
 
-Talk in the owner's words. Never say probe, seam, rule id or frontier to the
+Talk in the owner's words. Never say seam or frontier to the
 owner.
 
 ## 3. Record
@@ -69,9 +69,10 @@ owner.
    This skill owns that file; change an existing term only on the owner's
    yes.
 3. A rule other features must also keep (who may refund, a stock limit) also
-   gets an ADR in `docs/adr/` and a `rules.json` entry, `candidate` until a
-   test holds it. A rule only this feature uses stays in the file.
-   If the project's hook refuses edits to `docs/adr/`, put the ADR text in
+   gets an ADR in `docs/adr/` and a row in the Rules table of `AGENTS.md`,
+   `not yet` until a test holds it. A rule only this feature uses stays in the
+   file.
+   If the project's hook refuses edits to these, put the text in
    `QUESTIONS.md` for the owner to commit; never turn the hook off.
 
 `QUESTIONS.md` gets only what the owner can judge and has not answered: a

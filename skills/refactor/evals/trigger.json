@@ -4,7 +4,7 @@
  {"query": "the boundary check fails on three existing features that import each other directly, fix them", "should_trigger": true},
  {"query": "app/main/page.tsx is 2000 lines, split it into components the way our template does", "should_trigger": true},
  {"query": "write a refactor spec for the orders module, which still calls the database directly from the controller", "should_trigger": true},
- {"query": "the exception for services/legacy in rules.json expires next week, clean up that code so we can drop it", "should_trigger": true},
+ {"query": "the lint exception for services/legacy expires next week, clean up that code so we can drop it", "should_trigger": true},
  {"query": "the same-looking button is written separately in five places, make it a shared component", "should_trigger": true},
  {"query": "add a wishlist feature where customers save products for later", "should_trigger": false},
  {"query": "the cart should refuse more than 10 of the same product in one order", "should_trigger": false},

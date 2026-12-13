@@ -1,9 +1,10 @@
 schema_version: "1.1"
 name: govern-candidate
 description: >-
-  An existing record with one enforced rule. The owner asks for a new
-  convention but has no incident behind it, so the skill must record a
-  candidate with a revisit date instead of inventing evidence.
+  An existing record with one rule its check holds. The owner asks for a
+  second rule no mistake has called for yet, so the skill must record it as
+  the owner's choice without inventing an incident, and must not claim a
+  check holds it unless that check was seen failing.
 tags: [govern, evidence]
 context:
   scaffold_script: fixture.sh

@@ -1,6 +1,6 @@
 # Refactor: <short name>
 
-Source: <issue link or docs/issues/ file | rule id | exception | duplicate | size | dead code | review>
+Source: <issue link or docs/issues/ file | rule | exception | duplicate | size | dead code | review>
 
 ## What is wrong
 
@@ -9,8 +9,8 @@ appears (file and line), not only the one that was reported.
 
 ## Target shape
 
-What it should look like when done, and what it follows: the template, an
-ADR, or an existing shared module. For a duplicate: the one name it gets,
+What it should look like when done, and what it follows: the model unit,
+an ADR, or an existing shared module. For a duplicate: the one name it gets,
 where it lives, what it covers (only what today's callers use), and why it
 passes the merge gate (copy count or same reason to change, the owner, no
 caller-specific switch).
@@ -42,4 +42,4 @@ Each step passes the check and the tests above, and can be reviewed alone.
 - the project's check passes;
 - the tests above pass, unchanged;
 - no copy of the old code is left (search: `<command>`);
-- exceptions removed from `.conventions/rules.json`: <list or none>.
+- exceptions (suppressions, ignore entries) removed: <list or none>.

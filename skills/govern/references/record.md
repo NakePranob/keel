@@ -1,40 +1,91 @@
-# Record and guidance
+# The record
 
-The files `govern` writes, and who may change them. Read this when you
-are recording decisions or setting up `AGENTS.md`, not before.
+What `govern` writes, and who may change it. Read this when you record a
+decision or set up `AGENTS.md`. There are three places, all plain Markdown:
 
-## ADRs — `docs/adr/`
+- `AGENTS.md`: how units are laid out, the rules, the order of the skills;
+- `docs/adr/`: one decision per file, with the reason;
+- `QUESTIONS.md`: what still waits for the owner.
+
+The checks themselves live in the project's own lint config, types and tests.
+keel adds no config file, script or folder of its own.
+
+## `AGENTS.md`: Structure and Rules
+
+Every skill reads these two sections, so keep their headings.
+
+```markdown
+## Structure
+
+- Unit: a feature, `src/features/<name>/`
+- Copy a new one from: `src/features/catalog/`
+- Shared code: `src/shared/`. Search it before writing a helper or component.
+- Wiring: `src/wiring.ts`
+- Check: `npm run check` (CI runs the same command)
+- Run locally: `npm run dev`, needs `.env` from `.env.example`
+
+## Rules
+
+| Rule | Why | Checked by |
+|---|---|---|
+| `public-surface`: another feature is entered only through its `index.ts` | ADR 0002 | `eslint.config.mjs` |
+| `no-cycles`: no import path returns to its start | ADR 0002 | `.dependency-cruiser.cjs` |
+| Cancelling keeps the order row | ADR 0004 | `orders.test.ts` |
+| A list says why it is empty | ADR 0005 | review |
+| `unit-shape`: a feature has only the folders catalog has | ADR 0002 | not yet: no one has broken it; look again 2027-03 |
+```
+
+The last column says who holds the rule, and only three things go there:
+
+- **a file**: the lint config, type or test that fails when the rule is
+  broken. Write it only after seeing that check fail (`checks.md`, "See it
+  fail").
+- **review**: no tool can see it. `build-unit` and `review` read these rows
+  against the diff.
+- **not yet: <why>**: a tool could see it and nothing does. Add
+  `look again <YYYY-MM>` when the owner chose to wait.
+
+Give a rule a short name when its check prints one. A rule the owner has not
+accepted also says `proposed` in the last column (`not yet: proposed`, or
+`eslint.config.mjs`, proposed), its ADR is `proposed`, and the question is in
+`QUESTIONS.md`.
+
+`AGENTS.md` is loaded in every session, so a row earns its place. Leave out
+what the compiler or the framework already refuses. Past about twenty rows,
+move the table to `docs/rules.md` and leave the link and the `review` rows.
+
+**Exceptions** stay where the tool reads them: the lint suppression on the
+offending line, or the tool's own ignore list. Each says why and until when:
+`-- ADR 0007, until 2027-03`. Only the owner grants one.
+
+In a monorepo each independently built half has its own `AGENTS.md` with these
+sections, and a `CLAUDE.md` beside it holding `@AGENTS.md`. What the halves
+share (error body, money, ids, time, commit format) is decided once, in the
+root `AGENTS.md`, which also maps which half reads which file.
+
+## ADRs: `docs/adr/`
 
 Number after the highest that exists; this is the same log `grill` writes
-business rules to, never a second one. One short paragraph: context, decision, why.
+business rules to, never a second one. One short paragraph: context, decision,
+why. Say what called for it: a mistake, a reverted commit, a review comment,
+or a choice made up front. Name the tool, its version and the docs page it
+was set up from when the decision rests on one.
 
-- `Status: proposed|accepted`. Only the owner's own answer makes it accepted.
-- `Decided-by: <who>, <YYYY-MM-DD>` on an accepted ADR, written only from
-  that answer. An agent never accepts its own recommendation; prove.py fails
-  an enforced rule whose ADR lacks this line.
-- `Rules: <ids>` naming the rule entries it decides, or `Rules: none` and why
-  for a decision no check holds. Each rule points back with `adr`; prove.py fails
-  a line that names a missing rule, and notes a rule its ADR does not list.
-- `Not checked: <decision> — <who holds it>` for each part no tool can see
-  (review, a named test, the host's settings). It is the only place that part
-  is recorded: no `rules.json` entry, so nothing suggests a check exists.
-  build-unit and review read these lines against the diff.
-- `Tools: <name> <version>, checked <YYYY-MM-DD> from <source>` when the
-  decision rests on a tool.
+One status line: `Status: proposed`, or
+`Status: accepted, <who>, <YYYY-MM-DD>`, written only from the owner's own
+answer. An agent never accepts its own recommendation. Leave an ADR that was
+there before keel as it is, whatever its format.
 
-## `rules.json`
+## `QUESTIONS.md`
 
-The machine-readable form: `references/rules-format.md`. One entry per
-decision a check holds or should hold. Every rule names its ADR and has a
-`status`: `enforced` (its ADR is accepted by the owner, and the ADR says what
-called for it), `candidate` (not yet the owner's; `proposed` when it is a
-question) or `off` (with the reason). `rules-format.md` defines each and the
-probe/exam rules.
+Each open question with at least two options, their costs and a
+recommendation, and what was done meanwhile. A last section, `Later`, has one
+line per topic nothing needs yet, with what makes it due. Remove a question
+when its answer is recorded.
 
-## `AGENTS.md` — Guidance
+## `AGENTS.md`: Guidance
 
-A short section saying where units go, that `<check command>` must pass, and
-these lines adapted to the project's words:
+After the Rules, these lines adapted to the project's words:
 
 ```text
 Add a unit, change one even slightly, or fix a bug in one: the build-unit skill.
@@ -43,25 +94,24 @@ Decide what a feature must do, its business rules and terms: the grill skill.
 Plan a decided feature into tickets: the spec skill.
 Check finished work (the diff against the rules and the feature file, and
 the feature run for real): the review skill.
-Set up or change how code is built, or re-prove the checks: the govern skill.
+Set up or change how code is built: the govern skill.
 The same mistake a second time: the correct skill.
 Start a session: read QUESTIONS.md and the newest file in docs/specs/ and
-docs/audit/, then run `python3 .conventions/prove.py --verify --root .`,
-which also prints every date that is due.
+docs/audit/.
 A decision the record does not make: stop and ask through the govern
 skill, never decide it in code.
-Before writing a helper or component, search the shared places for one.
-Before editing a unit, read .conventions/rules.json and the ADRs it names.
+Before editing a unit, read the Rules above and the ADRs they name for it.
+Never loosen a check, a lint config or a rule to get green.
 ```
 
 Name skills plainly so every agent finds them; add the Claude Code form
 (`/keel:build-unit`) beside it only when the project uses Claude Code. Point to
-the ADRs; do not restate them. Add a "Run locally" line. An `AGENTS.md` a
-generator wrote may make claims; keep only what is true. Claude Code reads
-`CLAUDE.md`, not `AGENTS.md`: if there is no `CLAUDE.md`, create one holding
-`@AGENTS.md` and say so in the report.
+the ADRs; do not restate them. An `AGENTS.md` a generator wrote may make
+claims; keep only what is true. Claude Code reads `CLAUDE.md`, not
+`AGENTS.md`: if there is no `CLAUDE.md`, create one holding `@AGENTS.md` and
+say so in the report.
 
-## `AGENTS.md` — Flows
+## `AGENTS.md`: Flows
 
 Skills are picked by guess, one at a time; nothing makes an agent finish the
 sequence. Add a "Flows" block under the guidance so the sequence and its
@@ -92,38 +142,23 @@ Drift or a check that flags old code: audit → refactor or govern.
 Branch on a fact the agent can check (sessions, a decision in the record, a
 revert in history, an accepted file in `docs/specs/`), not on how big the
 work feels. Every step is a keel skill and lands its result in this record
-(ADRs, `rules.json`, `GLOSSARY.md`, `docs/specs/`). Other installed skills
+(ADRs, the Rules table, `GLOSSARY.md`, `docs/specs/`). Other installed skills
 are sources of stack knowledge (`sources.md`), never owners of a step.
 
-## Read first
+## `AGENTS.md`: Read first
 
-In the same section, list every place that holds a decision an agent must
-read before working, each with one line on what it holds: the glossary, the
-ADR log, each `.conventions/`, other agent docs, spec folders. Add each
-skill `sources.md` recorded, with the topic it owns and the line "where it
-disagrees with `.conventions/`, the record wins". List only paths that
-exist; never point to a file that is not there.
+List every place that holds a decision an agent must read before working,
+each with one line on what it holds: the glossary, the ADR log, other agent
+docs, spec folders. Add each skill `sources.md` recorded, with the topic it
+owns and the line "where it disagrees with this file or an ADR, the record
+wins". List only paths that exist.
 
 ## Who may change the record
 
-An agent that can edit a rule, its probes and `coverage.json` in one PR can
-loosen it with CI still green. Propose a `CODEOWNERS` entry (or the host's
-equivalent) that puts the owner on `.conventions/` (templates and their
-`.md` manifests included), `docs/adr/`, `AGENTS.md`, `CLAUDE.md` and agent
-config (`.claude/`, `.cursor/`), plus branch protection that requires that
-review. It needs the owner's yes, so list it in the report. The
-`PreToolUse` hook in `checks.md` holds the same paths while an agent works.
-
-The Guidance section also says: units are added and changed without touching
-these paths; a change there goes through the govern skill.
-
-## Monorepo
-
-One `.conventions/` per independently built half (`api/`, `web/`, `mobile/`).
-What the halves share (error body, money, ids, time) is decided once at the
-root and each half points to it. The root also holds `interview.md`,
-`QUESTIONS.md`, the `prove.py` copy, and a `.conventions/rules.json` of its
-own for what belongs to no half (commit format, root layout). Root
-`AGENTS.md` holds only the map of which half reads which `AGENTS.md` and
-where the shared ADRs are; each half's `AGENTS.md` holds its own Guidance,
-with a `CLAUDE.md` beside it holding `@AGENTS.md`.
+An agent that can edit a rule and its check in one PR can loosen it with CI
+still green. Propose a `CODEOWNERS` entry (or the host's equivalent) that puts
+the owner on `AGENTS.md`, `CLAUDE.md`, `docs/adr/`, the lint and boundary
+configs, the structure tests, and agent config (`.claude/`, `.cursor/`), plus
+branch protection that requires that review. It needs the owner's yes, so list
+it in the report. The `PreToolUse` hook in `checks.md` holds the same paths
+while an agent works.

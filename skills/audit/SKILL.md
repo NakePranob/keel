@@ -6,7 +6,7 @@ description: >-
   (opened on the owner's yes) for a clear fix, for something done two ways
   that no rule covers (a question for the owner), a private report for a
   security problem (never a public issue), and one backlog issue for
-  one-offs. Uses the project's own record (`.conventions/`), git history
+  one-offs. Uses the project's own record (`AGENTS.md`, ADRs), git history
   (files that change often and are large), duplicate and dead-code
   detectors the project has, exceptions near expiry and waiting decisions
   now due; before a launch, a readiness pass over what is costly to get
@@ -38,11 +38,12 @@ another ref through `git show <sha>:<path>` or a `git worktree add --detach`
 outside the repo, never a mix of whatever is checked out. Every issue and
 the report carry `Audited: <ref>@<short sha>`; a new SHA is a new audit.
 
-Then read `.conventions/rules.json`, the ADRs, `QUESTIONS.md`, `AGENTS.md`, the
-templates, `docs/refactor/`, earlier `docs/audit/` reports, and the
-issues of step 4 (so a finding already handled is not raised again). No `.conventions/` → say so
-once in the report and recommend govern (quick on existing code); the audit still
-runs, and the "two ways" questions become its first decisions.
+Then read `AGENTS.md` (Structure and Rules), the ADRs, `QUESTIONS.md`, the
+model unit new ones are copied from, `docs/refactor/`, earlier `docs/audit/`
+reports, and the issues of step 4 (so a finding already handled is not raised
+again). No Rules recorded → say so once in the report and recommend govern
+(quick on existing code); the audit still runs, and the "two ways" questions
+become its first decisions.
 
 ## 2. Gather
 
@@ -59,19 +60,19 @@ loops whose quoting breaks between shells.
   A non-200 is "unknown", not "off"; a repo whose visibility cannot be read
   (no network, no `gh`) counts as public. The answers decide where security
   findings go and whether labels will stick (step 4).
-- **The check and prove**: `<check>` and `prove.py --root .` if present.
-  Their failures are findings as they stand.
+- **The check**: the command Structure names. Its failures are findings as
+  they stand. So is a Rules row that names a check which is gone, or no
+  longer holds that rule: read the config or test each row points to.
 - **Stack scanners**: the platform's own security linter when the stack
   has one, on the owner's yes because it reads the live project (Supabase:
   `supabase db advisors`, or `get_advisors` over its MCP; it catches a
   public bucket anyone can list, an always-true policy; checked 2026-11).
   Repo SQL that is run by hand cannot show what is live: say so.
-- **Record against time**: exceptions expiring within 30 days or already
-  past; `off` or `candidate` rules whose stated trigger has happened (lists
-  past the size, a second consumer) or whose `revisit` date is within 30
-  days or past (prove.py only warns, so nothing else forces the question);
-  `permanent` exceptions, listed so the owner sees them; `proposed` rules
-  still unanswered.
+- **Record against time**: exceptions (search for the linter's suppression
+  comments and its ignore lists) that end within 30 days or already have, and
+  those with no reason or date; `not yet` rows that have been broken since, or
+  whose `look again` month has come; `Later` topics in `QUESTIONS.md` that
+  now apply, and questions still unanswered. Nothing else forces these.
 - **History**: rank files by commits in the last 90 days (all history if
   younger), ties broken by line count (`git log --since=90.days
   --name-only`, `wc -l`). The top of that list is where drift costs most:
@@ -119,13 +120,13 @@ enforces access; `references/security.md` has the test and the routing.
 - **Clear fix** → a `refactor` issue: the problem, every place, the target
   shape. The refactor skill writes the spec when someone takes it. A fix
   is clear when the target is not in question: code that
-  breaks a rule (a check failure, an exception, an `off` rule ignored),
+  breaks a rule (a check failure, an exception, a `not yet` rule broken),
   copies of code that already has a shared home, dead code, a file past a
   recorded size limit.
 - **Two ways, no rule** (or the target is in question) → a question for the
   owner in govern's "Point" form: what the code does in
   each place, the options, your recommendation, as a `decision` issue;
-  never into `QUESTIONS.md` or `rules.json`. Govern records it once
+  never into `QUESTIONS.md` or the Rules table. Govern records it once
   someone takes it up.
 - **One-off** (one bad file, one dead function) → a line in one backlog
   issue (a checklist), with the file and a sentence.
@@ -136,8 +137,8 @@ enforces access; `references/security.md` has the test and the routing.
 
 Two more things belong in the report even when they are not drift:
 
-- what no check holds: `candidate` and `off` rules, a revisit past, and the
-  ADRs' `Not checked:` lines, with the count of each;
+- what no check holds: the `review` and `not yet` rows, with the count of
+  each;
 - architecture candidates: a module that is mostly pass-through, or a file
   nothing imports. Run a deletion test before proposing a merge: if deleting
   it does not move the complexity somewhere else, it is a deletion, not a
@@ -196,5 +197,5 @@ finding was handled or deliberately left.
    the report is a file in the tree and gets committed. Offer to start the first: govern for a decision,
    refactor for a fix.
 
-The audit never edits code, `.conventions/`, ADRs or agent docs; its files
+The audit never edits code, checks, ADRs or agent docs; its files
 are the report and, without host issues, `docs/issues/`.

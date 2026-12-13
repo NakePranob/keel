@@ -8,7 +8,7 @@
     {
       "name": "keel",
       "source": "./",
-      "description": "Grill features, plan them, build and review them the project's way, with conventions governed by proven checks."
+      "description": "Grill features, plan them, build and review them the project's way, with conventions held by the project's own lint and tests."
     }
   ]
 }

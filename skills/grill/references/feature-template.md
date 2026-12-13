@@ -19,7 +19,7 @@ cases are rules too. Mark a choice the owner did not make with *rec*.
 
 ## Plan
 
-Keeps: <rule ids, ADRs>. Tests enter at: <route | use case | command>.
+Keeps: <rules, ADRs>. Tests enter at: <route | use case | command>.
 
 | # | Ticket | Rules | After | Who |
 |---|---|---|---|---|

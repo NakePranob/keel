@@ -19,10 +19,8 @@ already answer it.
   and a full one. The answer decides the rules, not just the folders: a
   layered or hexagonal unit gets one import rule per layer edge (the domain
   imports nothing outside itself; the application imports the domain; the
-  adapter imports both; only wiring imports an adapter), each with its own
-  probes: the layers go in `units.layers` (inner first) and each gets a
-  `layer-<name>` rule, which prove.py requires. Flat gets none
-  (`"layers": []`).
+  adapter imports both; only wiring imports an adapter), as a
+  `layer-<name>` rule. Flat gets none.
 - **Unit.** From the answers above: what is one unit in each part, where it
   lives, what a minimal one contains.
 - **Boundaries.** May one unit use another directly? If not, through what
@@ -30,8 +28,8 @@ already answer it.
   exposes one entry file; another unit imports that and never a file inside
   it. A rule (`public-surface`) where the language cannot hide internals.
 - **Cycles.** No import path returns to where it started, inside a unit or
-  between them. One rule (`no-cycles`) with a two-file probe; the enforcer
-  is dependency-cruiser, madge, import-linter or the stack's equivalent.
+  between them. One rule (`no-cycles`), held by
+  dependency-cruiser, madge, import-linter or the stack's equivalent.
 - **Shared code.** Where shared helpers live, and what may not go there
   (business rules). When code a unit needs already exists in another unit:
   moved to shared at the second copy or the third; a business rule two units
@@ -43,7 +41,7 @@ already answer it.
 - **Size and dead code.** Longest file and function a unit may have (a lint
   rule such as `max-lines`); unused files and exports fail the check (knip,
   `deadcode`, the compiler's unused warnings as errors). A screen or module
-  that grows past the limit is split along the template, not exempted.
+  that grows past the limit is split the way the model unit is, not exempted.
 - **Shared values.** Ids, money (integer minor units? decimal?), time (UTC
   storage, zone for display), text/locale.
 - **Errors.** How an error is represented inside the code and at the edge.
@@ -95,8 +93,8 @@ already answer it.
   in an ADR, pointed to from a Git section in `AGENTS.md`, held by a
   commit-msg hook or CI. PR size is checkable (lines changed against the
   base, lockfiles and generated code excluded) and a limit is a CI step;
-  what no tool sees (one PR does one thing) is a `Not checked:` line in the ADR.
-- **Templates.** Which existing unit is the best to copy from. Template
+  what no tool sees (one PR does one thing) is a `review` row.
+- **The unit to copy.** Which existing unit is the best to copy from. It
   shows: every kind of thing a unit does here (each pack lists its own), so
   no unit invents its own way.
 - **Time.** Zone of the business (not the server), where "now" comes from

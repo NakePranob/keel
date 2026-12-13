@@ -25,7 +25,7 @@
   directly or only through the shared folder.
 - **Component shape.** File layout (props type, variants, test, story);
   props naming (`variant`, `size`), `className` passthrough, how variants
-  are written (cva, map). Held by a template.
+  are written (cva, map). Held by the model unit.
 - **Styling method.** One way (utility classes, CSS modules, CSS-in-JS);
   how classes are merged.
 - **Theme and breakpoints.** Dark mode from tokens or ad hoc; one
@@ -49,7 +49,7 @@
 - **Copy and i18n.** Where user-facing text lives; languages; whether raw
   strings in markup are allowed.
 
-- **Template shows.** A list, a form that saves and then refreshes, an
+- **The model unit shows.** A list, a form that saves and then refreshes, an
   error from the API shown to the user, and the loading, empty and error
   states.
 

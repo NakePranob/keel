@@ -1,4 +1,5 @@
 ---
-type: file_exists
-path: ".conventions/rules.json"
+type: regex
+pattern: "## Rules"
+target: { source: file, path: "AGENTS.md" }
 ---

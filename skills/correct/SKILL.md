@@ -5,8 +5,8 @@ description: >-
   repeat: the same bug came back, a commit was reverted, the owner corrected
   the same thing again, or a review comment repeated. Finds the highest layer
   that can prevent it — architecture, then types, lint, test, and only last a
-  rule with a probe — fixes the existing occurrences, and proves the check
-  bites; the owner's yes on the ADR is what makes it enforced.
+  written rule — fixes the existing occurrences, and proves the check bites
+  on the mistake that really happened; the owner accepts the rule.
   Use for "this happened again", "we reverted this before", "the owner keeps
   fixing the same thing", "we keep fixing this", "reverted
   again", "why do we keep getting this wrong". Not for a one-off bug (build-unit),
@@ -34,8 +34,8 @@ review comment naming the same cause. Acceptable evidence:
 
 If there is only one occurrence, stop: that is `build-unit`, and a rule
 built on one accident is a rule nobody needed. One exception: a breach of a
-rule the record already holds unchecked (`candidate`, as `govern` quick
-setup writes them) is enough, because the owner already chose the rule;
+rule the Rules table already lists as `not yet` (`govern` quick setup writes
+them) is enough, because the owner already chose the rule;
 write the breach into its ADR. Write the mistake as one
 sentence: "an order is deleted when it should move to cancelled", not
 "cancel is broken".
@@ -61,44 +61,41 @@ Say in the record why every rung above it does not.
 4. **Test** — a test at the seam that fails on the old behaviour. This
    catches recurrence but only where the test runs; it is weaker than a
    compile error and stronger than prose.
-5. **Rule + probe only** — when no type, test or tool can see it (a naming
-   or ordering convention). Add the rule with a probe from the real
-   mistake, and say why the rungs above do not work.
-6. **Prose** — when even a probe cannot see it. Then there is no rule: the
-   ADR gets a `Not checked:` line, which review reads against every diff
-   that touches it. Never dress prose as an
-   enforced check.
+5. **A written rule** — when no type, tool or test can see it. Its row in the
+   Rules table says `review`, and the review skill reads it against every diff.
+   Never dress it up as a check.
 
 A rule that only restates the bug is not a fix; the layer is what makes the
 rule unnecessary next time.
 
-## 3. Build the exam from the real mistake
+## 3. See the check fail on the real mistake
 
-Write the probe from the occurrence, reduced to the smallest file that still
+Take the example from the occurrence, reduced to the smallest file that still
 shows it: the actual import, the actual status write, the actual missing
 filter. Do not invent a cleaner violation — the clean one may pass while the
-real one does not. A behavioural rule's probe **replaces the source file**
-with the version that had the mistake: a new file alone cannot make a
-behaviour wrong, and a test that names the rule id plus the file is what
-lets the prove script see it was caught.
+real one does not. A wrong behaviour is shown by putting back the version of
+the source file that had the mistake: a new file alone cannot make a
+behaviour wrong.
 
-Run it against the code **before** the fix. It must fail, and the failure
-must name the rule id and the file. If it passes, the check is wrong or the
-probe is not the real mistake; fix the check, never the probe. When the code
-was already fixed by a revert, use `git show <sha>` of the bad commit in
-scratch to show the probe red before the fix.
+Run the project's whole check against the code **before** the fix. It must
+fail, and the failure must name the file and the rule. If it passes, the check
+is wrong or the example is not the real mistake; fix the check, never the
+example. When the code was already fixed, take the bad version from
+`git show <sha>`, see it red, and put the good one back. The steps, with the
+disguised and the good example, are in `../govern/references/checks.md`, "See
+it fail".
 
 ## 4. Record it
 
 Write, on the task's branch or in one PR:
 
-- a new ADR in `docs/adr/` with the decision, `Decided-by:` only from the
-  owner's own answer, and `Rules: <id>`;
+- a new ADR in `docs/adr/` with the decision, `Status: accepted, <who>,
+  <date>` only from the owner's own answer;
 - the ADR names the real occurrences (commits, reverts, review comments,
-  with dates); the `rules.json` entry is `enforced` once the owner has
-  accepted that ADR, `candidate` until then, with the probe (no entry when
-  step 2 ended at prose);
-- the `AGENTS.md` line only when an agent must read something new.
+  with dates);
+- a row in the Rules table of `AGENTS.md` naming what holds it: the check, or
+  `review` when step 2 ended there. Until the owner accepts the ADR the
+  row also says `proposed`, and the report asks for that yes.
 
 This is the one skill besides govern and grill that may add to the record; it may
 not change an existing rule. If a CODEOWNERS or `PreToolUse` guard refuses
@@ -108,28 +105,17 @@ the edit, put the same text in a `decision` issue for the owner and say so.
 
 Hand the existing code that still has the mistake to `refactor` (same
 behaviour, new rule) or `build-unit` when behaviour must change, one spec
-per rule. Then run:
-
-```bash
-python3 .conventions/prove.py --root .   # or <govern-dir>/scripts/prove.py
-```
-
-The new rule is caught and the old rules still pass. It is sealed as
-enforced only once the owner has accepted its ADR (`Decided-by:` from their
-own answer); until then it stays `candidate`, its probe proven, and the
-report asks for that yes. Run `--verify` to confirm. If the rule cannot be sealed
-because another record item is broken, report that item instead of sealing
-around it.
+per rule. Then run the check once more: green on the fixed code. If another
+part of the record is broken, report it instead of working around it.
 
 ## 6. Report
 
 - the mistake class in one sentence, with every occurrence and date;
 - the layer chosen and why the higher ones do not work;
-- the rule id, the probe, and the red run before the fix (command and the
+- the rule, the example, and the red run before the fix (command and the
   error line);
-- the seal result;
 - the occurrences fixed and the ones left, with paths;
-- any lesson left as a `Not checked:` line, and why no check can see it.
+- any lesson left as a `review` row, and why no check can see it.
 
 Check the next review of the same area: if the owner corrects the same thing
 a third time, the layer was too low. Open that as a new correction rather

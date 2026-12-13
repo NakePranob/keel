@@ -25,16 +25,15 @@ decisions get made, not a failure.
 
 **When the owner cannot be asked**, write each question to `QUESTIONS.md`
 with at least two options, their costs and a recommendation, mark the
-decision `proposed` with the question it waits on (a rule stays `candidate`), and continue on the
-recommendation. Never leave the choice silent, and never mark it decided:
+ADR `proposed`, and continue on the recommendation. Never leave the choice silent, and never mark it decided:
 only the owner accepts a decision.
 
-A rule that points to a file that does not exist (`QUESTIONS.md Q1`) is
+A rule that points to a file that does not exist is
 reported as broken, not guessed around. If an edit to the record is refused
 by a guard (CODEOWNERS, the `PreToolUse` hook), put the same text in a
 `decision` issue for the owner to apply; never turn the guard off to get
 through.
 
-The working skill keeps its own boundary: it never edits `.conventions/`,
-`docs/adr/`, `AGENTS.md` or `CLAUDE.md`. The record changes in govern,
+The working skill keeps its own boundary: it never edits
+`docs/adr/`, `AGENTS.md`, `CLAUDE.md` or the checks. The record changes in govern,
 and the work that asked uses the answer at once.

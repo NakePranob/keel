@@ -1,6 +1,6 @@
 # Sources for the stack
 
-keel knows how to ask, record and prove; it carries no knowledge of React,
+keel knows how to ask, record and check; it carries no knowledge of React,
 Go, Postgres or any other stack. Before the structure message (setup step
 2), find where that knowledge comes from, so the recommendations in steps
 2–3 and the tools in step 5 rest on something checked, not on a model's
@@ -39,15 +39,15 @@ manifest.
    one install list in the structure message: tool, version, the rules it
    holds, and the dev-dependency line. Add them on the owner's yes, as any
    new dependency. A tool that cannot be added here (no network, the owner
-   said no) leaves its rules `candidate`, naming the tool; never a
+   said no) leaves its rules `not yet`, naming the tool; never a
    home-made stand-in.
 
 A skill is a source of knowledge, never a step of keel's flow: keel stands
 alone, and a skill that brings its own workflow (its own planning or review
 loop) is offered only for what it knows, or not at all.
 
-Write each to `interview.md`: `Sources: <part>: <skill or URL>, checked
-<YYYY-MM-DD>`. The skills among them go in `AGENTS.md` "Read first"
+Name each in the ADR that rests on it: `<skill or URL>, checked
+<YYYY-MM-DD>`. The skills among them also go in `AGENTS.md` "Read first"
 (`references/record.md`).
 
 **Precedence.** Code that already settles a point outranks every source;

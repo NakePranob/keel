@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# A repo with a recorded convention: one enforced rule with evidence, and a
-# check that catches it. The owner asks for a second rule that has no mistake
+# A repo with a recorded convention: one rule and the check that holds it. The owner asks for a second rule that has no mistake
 # behind it yet.
 set -euo pipefail
 git init -q -b main
 
-mkdir -p src/features/orders src/features/catalog src/shared scripts docs/adr .conventions
+mkdir -p src/features/orders src/features/catalog src/shared scripts docs/adr
 cat > package.json <<'JSON'
 {"name":"demo-shop","private":true,"scripts":{"check":"node scripts/check.mjs"}}
 JSON
@@ -48,33 +47,27 @@ TS
 cat > docs/adr/0001-no-default-export.md <<'MD'
 # 0001 No default export
 
-Status: accepted
-Decided-by: owner, 2026-11-01
-Rules: no-default-export
+Status: accepted, owner, 2026-11-01
 
 Modules export named values so every import says what it uses.
 MD
-cat > .conventions/rules.json <<'JSON'
-{
-  "version": 1,
-  "check": ["node", "scripts/check.mjs"],
-  "units": {"at": "src/features/{name}"},
-  "rules": [
-    {
-      "id": "no-default-export",
-      "statement": "No module uses a default export; every export is named.",
-      "adr": "docs/adr/0001-no-default-export.md",
-      "covers": ["*"],
-      "evidence": [{"kind": "review", "ref": "PR #12", "date": "2026-11-01"}],
-      "violation": [{"path": "src/shared/zz_probe.ts", "content": "export default 1;\n"}],
-      "legal": [{"path": "src/shared/zz_legal.ts", "content": "export const ok = 1;\n"}]
-    },
-    {"id": "known-places", "notApplicable": "fixture: every file lives in a feature or shared"},
-    {"id": "unit-shape", "notApplicable": "fixture: no template yet"},
-    {"id": "no-cycles", "notApplicable": "fixture: two features, no cycle"}
-  ]
-}
-JSON
+cat > AGENTS.md <<'MD'
+# demo-shop
+
+## Structure
+
+- Unit: a feature, `src/features/<name>/`
+- Copy a new one from: `src/features/orders/`
+- Shared code: `src/shared/`
+- Check: `npm run check`
+
+## Rules
+
+| Rule | Why | Checked by |
+|---|---|---|
+| `no-default-export`: every export is named | ADR 0001 | `scripts/check.mjs` |
+MD
+echo '@AGENTS.md' > CLAUDE.md
 
 git add -A
 git -c user.email=eval@example.com -c user.name=eval commit -qm "init"

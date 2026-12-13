@@ -16,7 +16,7 @@
 - **Shared components.** Where they live; reuse, add a variant or wrap
   before writing a new one; whether features use the UI library directly.
 - **Component shape.** File layout, props naming, how variants are
-  written. Held by a template.
+  written. Held by the model unit.
 - **Theme.** Dark mode from tokens or ad hoc; screen sizes and tablets.
 - **UI states.** One way each for loading, empty, error, toast, confirm.
 - **Secure storage.** Where tokens and secrets are kept (Keychain,
@@ -25,7 +25,7 @@
 - **Copy and i18n.** Where user-facing text lives; languages.
 - **Accessibility.** Labels, dynamic type, contrast, screen reader.
 
-- **Template shows.** A list, a form that saves, offline or error
+- **The model unit shows.** A list, a form that saves, offline or error
   handling, and the loading, empty and error states.
 
 Look and feel is design work, not a convention: no check proves it.

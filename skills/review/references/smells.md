@@ -68,7 +68,7 @@ cannot express is not this smell.
 
 ## Two rules that bind the list
 
-- **The repo overrides.** A documented project standard, ADR, template or
+- **The repo overrides.** A documented project standard, ADR, model unit or
   recorded exception wins. Where it endorses something this list would flag,
   do not report it.
 - **Always a judgement call.** Label it `judgement` and say why it matters

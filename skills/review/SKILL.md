@@ -13,7 +13,7 @@ description: >-
   "review the PR", "check the work before merge", "does this follow the
   spec", "does it really
   work", "test this feature for real", "run it for real", "test before we ship". Changes
-  no code (formerly also the verify skill). Not for auditing the whole
+  no code. Not for auditing the whole
   repository or checking it is ready for production (audit), proving a check catches violations (govern), or
   writing unit tests (build-unit).
 ---
@@ -46,9 +46,9 @@ tree, so a later edit cannot rewrite what is being reviewed.
 
 ## 2. Find the standards
 
-Read `.conventions/rules.json`, the ADRs it names that the diff touches,
-`AGENTS.md`, `GLOSSARY.md` (or `CONTEXT.md`), the templates, and the spec.
-Find the spec in this order and stop at the first that exists:
+Read `AGENTS.md` (Structure and Rules), the ADRs the diff touches,
+`GLOSSARY.md` (or `CONTEXT.md`), the model unit new ones are copied from, and
+the spec. Find the spec in this order and stop at the first that exists:
 
 1. an issue id in the commit subjects or bodies (`#123`, `Closes #45`),
    resolved through the tracker when reachable, or the `docs/issues/` file
@@ -68,10 +68,12 @@ request. It never checks against an intent the reviewer made up.
 
 Review the diff, not the whole repository. For each change:
 
-- the rule id it breaks, or the ADR / `AGENTS.md` line it contradicts;
-- a `Not checked:` line of an ADR the diff touches: no tool reads these, so
-  this pass is the only thing that does;
-- the repo's own pattern it departs from (the sibling unit, the template).
+- the rule it breaks, or the ADR / `AGENTS.md` line it contradicts;
+- each `review` and `not yet` row of the Rules table the diff touches: no
+  tool holds these, so this pass is the only thing that does;
+- a check, lint config or suppression the diff loosens: a `must` unless the
+  owner's ADR asks for it;
+- the repo's own pattern it departs from (the sibling unit, the model unit).
 
 When no rule covers the issue, it is a judgement call, not a violation:
 label it `judgement` and cite the pattern or the smell. Repo overrides win;
@@ -113,7 +115,7 @@ system depends on:
 
 - an exported signature, a route, a CLI flag or an event/queue format;
 - a database schema, a migration, or stored data other code reads;
-- a shared module, package or template that units import;
+- a shared module or package that units import;
 - a rename or delete with callers outside the diff.
 
 Name the one fact the change is safe because of ("this column is only read
@@ -168,7 +170,7 @@ Spec: <path> | intent (unwritten) | none
 Blast radius: not needed | <the fact> [ran] | unproven: <what settles it>
 Run: skipped (<why>) | <launch command> — Rule 1 pass | fail | not run …, evidence docs/verify/<date>-<slug>/
 Standards
-- must: <file:line> [read|ran|repro] — <rule id or judgement>: <trigger> → <shortest fix>
+- must: <file:line> [read|ran|repro] — <rule or judgement>: <trigger> → <shortest fix>
 - should: …
 Spec
 - must: <file:line> [read|ran|repro] — <behaviour / AC>: <trigger> → <shortest fix>

@@ -38,6 +38,6 @@
   (two bookings for one resource at one time, a negative balance): enforce it
   with a constraint or a transaction, not only a read-then-write in code, or
   a second process breaks it.
-- **Template shows.** Create, read, list, update, a state change; input
+- **The model unit shows.** Create, read, list, update, a state change; input
   validation and the error it answers; database access with a test against
   a real database; a route that needs sign-in.

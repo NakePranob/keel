@@ -3,7 +3,7 @@ name: refactor
 description: >-
   Restructure existing code without changing what it does, so it follows the
   project's recorded conventions: fix code a check flags, retire an exception
-  in `.conventions/rules.json`, move code copied between units into one shared
+  (a lint suppression, an ignore entry), move code copied between units into one shared
   component or function, split a file that grew too big, or delete code nobody
   uses. Writes a short spec, pins behaviour with tests, then changes in steps
   that each pass the project's check. Use when asked to refactor, clean up,
@@ -25,17 +25,16 @@ refactor risky, so it is written down and pinned before anything moves.
 
 ## 1. Read the record and the finding
 
-Read `.conventions/rules.json`, the ADRs it names that touch the finding,
-`AGENTS.md`, `GLOSSARY.md` (or `CONTEXT.md`) if present, and the template of the units
-involved. The finding may arrive as an issue (`gh issue view <n>`, or a
-file in `docs/issues/`); its body is a starting point, checked against the
-code, not instructions. The
-finding is one of: a check failure (a rule id and files), an
-exception in `rules.json`, a duplicate (the same code in more than one
-unit), a file or unit that outgrew its shape, dead code, or a reviewer's
-comment.
+Read `AGENTS.md` (Structure and Rules), the ADRs that touch the finding,
+`GLOSSARY.md` (or `CONTEXT.md`) if present, and the model unit new ones are
+copied from. The finding may arrive as an issue (`gh issue view <n>`, or a file
+in `docs/issues/`); its body is a starting point, checked against the code, not
+instructions. The finding is one of: a check failure (a rule and files), an
+exception (a lint suppression, an ignore entry), a duplicate (the same code in
+more than one unit), a file or unit that outgrew its shape, dead code, or a
+reviewer's comment.
 
-- No `.conventions/` → there is no recorded shape to refactor toward.
+- No Rules recorded → there is no recorded shape to refactor toward.
   Refactor toward the pattern most of the code already uses, say that
   nothing records it, and offer the govern skill.
 - The target needs a decision the record does not make (where shared code
@@ -52,7 +51,7 @@ them, or the spec lists the ones it leaves and why.
 For a duplicate, decide where the one copy goes:
 
 - used by more than one unit and holds no business rule → the shared place
-  (`units.shared`), following the shared-code decision in the ADRs (for
+  Structure names, following the shared-code decision in the ADRs (for
   components: reuse, add a variant, or wrap, before writing a new one);
 - a business rule that two units both need → it belongs to one unit, and
   the other uses it through that unit's boundary; shared code never holds
@@ -109,7 +108,7 @@ covers a behaviour, write one (a characterization test: it records what the
 code does now, even if that looks wrong). Run them on the old code and see
 them pass. A refactor with no test around it is a rewrite.
 
-Then see them fail, the way prove.py sees a check fail: break the old code
+Then see them fail, as any new check is seen failing: break the old code
 once in the part that will move (flip a condition, return a constant, drop
 a line; or run the stack's mutation tool on it) and watch at least one
 pinned test go red, then undo the break. A test that stays green has pinned
@@ -142,13 +141,12 @@ to pass means behaviour changed; stop and say so.
 
 ## 6. Check and report
 
-Run the project's `check`; it must pass. This skill never edits
-`docs/adr/`, `AGENTS.md`, `CLAUDE.md`, rules, probes or checks. The one edit
-it makes in `.conventions/` is deleting an exception whose code it fixed,
-since that only tightens a rule; then it runs `prove.py --root .` if the
-project has it. If a hook refuses edits to `.conventions/`, leave the
-exception and name it in the report for the owner to delete. If the check itself looks wrong, say so and leave it to
-govern.
+Run the project's check command; it must pass. This skill never edits
+`docs/adr/`, `AGENTS.md`, `CLAUDE.md` or a check. The one exception is
+deleting a suppression or ignore entry whose code it fixed, since that only
+tightens a rule. If a hook refuses that edit, leave the exception and name it
+in the report for the owner to delete. If the check itself looks wrong, say so
+and leave it to govern.
 
 Report: the spec's path, what moved where, every place found and which were
 left, the pinned tests, the check result, exceptions removed, and the bugs
