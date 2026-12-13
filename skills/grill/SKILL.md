@@ -69,11 +69,11 @@ owner.
    This skill owns that file; change an existing term only on the owner's
    yes.
 3. A rule other features must also keep (who may refund, a stock limit) also
-   gets an ADR in `docs/adr/` and a row in the Rules table of `AGENTS.md`,
-   `not yet` until a test holds it. A rule only this feature uses stays in the
-   file.
-   If the project's hook refuses edits to these, put the text in
-   `QUESTIONS.md` for the owner to commit; never turn the hook off.
+   gets a row in the Rules table of `AGENTS.md`, `not yet` until a test holds
+   it, and an ADR in `docs/adr/` when it is expensive to change, surprising and
+   had a real alternative. A rule only this feature uses stays in the file. If
+   the project's hook refuses edits to these, put the text in `QUESTIONS.md`
+   for the owner to commit; never turn the hook off.
 
 `QUESTIONS.md` gets only what the owner can judge and has not answered: a
 behaviour, a risk, a cost. A choice taken on your recommendation is marked

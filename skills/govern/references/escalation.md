@@ -24,9 +24,9 @@ not once per point. In a project set up small this is the normal way
 decisions get made, not a failure.
 
 **When the owner cannot be asked**, write each question to `QUESTIONS.md`
-with at least two options, their costs and a recommendation, mark the
-ADR `proposed`, and continue on the recommendation. Never leave the choice silent, and never mark it decided:
-only the owner accepts a decision.
+with at least two options, their costs and a recommendation, mark what is
+written `proposed`, and continue on the recommendation. Never leave the choice
+silent, and never mark it decided: only the owner accepts a decision.
 
 A rule that points to a file that does not exist is
 reported as broken, not guessed around. If an edit to the record is refused

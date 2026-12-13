@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '\|[^|\n]*index\.ts[^|\n]*\|[^|\n]*000[2-9][^|\n]*\|[^|\n]+\|'
+pattern: '\|[^|\n]*index\.ts[^|\n]*\|[^|\n]+\|[^|\n]*not yet[^|\n]*\|'
 target: { source: file, path: "AGENTS.md" }
 ---

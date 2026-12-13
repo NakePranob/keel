@@ -61,8 +61,8 @@ loops whose quoting breaks between shells.
   (no network, no `gh`) counts as public. The answers decide where security
   findings go and whether labels will stick (step 4).
 - **The check**: the command Structure names. Its failures are findings as
-  they stand. So is a Rules row that names a check which is gone, or no
-  longer holds that rule: read the config or test each row points to.
+  they stand. So is an ADR whose `Held by:` check is gone or no longer holds
+  that rule: read the config or test it names.
 - **Stack scanners**: the platform's own security linter when the stack
   has one, on the owner's yes because it reads the live project (Supabase:
   `supabase db advisors`, or `get_advisors` over its MCP; it catches a
@@ -73,6 +73,11 @@ loops whose quoting breaks between shells.
   those with no reason or date; `not yet` rows that have been broken since, or
   whose `look again` month has come; `Later` topics in `QUESTIONS.md` that
   now apply, and questions still unanswered. Nothing else forces these.
+- **The record's size**: an `AGENTS.md` over about 150 lines, with what to take
+  out: an explanation that belongs in a topic file, a row or paragraph a check
+  already holds, what the code shows anyway, text repeated from an ADR. Also a
+  superseded ADR something still points to, and one that does not say what
+  replaced it.
 - **History**: rank files by commits in the last 90 days (all history if
   younger), ties broken by line count (`git log --since=90.days
   --name-only`, `wc -l`). The top of that list is where drift costs most:

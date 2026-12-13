@@ -9,7 +9,7 @@ Where answers go depends on the skill:
 | Skill | Running notes | Decisions |
 |---|---|---|
 | `grill` | `QUESTIONS.md` for what is still open | the feature file, `GLOSSARY.md`, an ADR for a lasting business rule |
-| `govern` | `QUESTIONS.md` for what is still open | the ADR and its row in the Rules table of `AGENTS.md` |
+| `govern` | `QUESTIONS.md` for what is still open | a check, a row in the Rules table of `AGENTS.md`, or an ADR (`../../govern/references/record.md`) |
 
 ## The design tree
 

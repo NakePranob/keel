@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: "unit-shape"
+pattern: '(?<![\s\S])(?!(?:[^\n]*\n){151})'
 target: { source: file, path: "AGENTS.md" }
 ---

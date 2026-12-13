@@ -32,13 +32,12 @@ review comment naming the same cause. Acceptable evidence:
 - two review comments on different changes with one cause;
 - an incident the owner describes with a date and what broke.
 
-If there is only one occurrence, stop: that is `build-unit`, and a rule
-built on one accident is a rule nobody needed. One exception: a breach of a
-rule the Rules table already lists as `not yet` (`govern` quick setup writes
-them) is enough, because the owner already chose the rule;
-write the breach into its ADR. Write the mistake as one
-sentence: "an order is deleted when it should move to cancelled", not
-"cancel is broken".
+If there is only one occurrence, stop: that is `build-unit`, and a rule built
+on one accident is a rule nobody needed. One exception: a breach of a rule the
+Rules table already lists as `not yet` (`govern` quick setup writes them) is
+enough, because the owner already chose the rule; name the breach in the commit
+that builds the check. Write the mistake as one sentence: "an order is deleted
+when it should move to cancelled", not "cancel is broken".
 
 Read the occurrences, not only their messages: the diff of the fix, the
 revert, the code before and after. The cause is often one layer away from
@@ -89,13 +88,20 @@ it fail".
 
 Write, on the task's branch or in one PR:
 
-- a new ADR in `docs/adr/` with the decision, `Status: accepted, <who>,
-  <date>` only from the owner's own answer;
-- the ADR names the real occurrences (commits, reverts, review comments,
-  with dates);
-- a row in the Rules table of `AGENTS.md` naming what holds it: the check, or
-  `review` when step 2 ended there. Until the owner accepts the ADR the
-  row also says `proposed`, and the report asks for that yes.
+- a check holds it → its message says what to do instead, a comment beside it
+  names the mistake and one commit that had it, and a row the rule already had
+  in the Rules table of `AGENTS.md` is deleted;
+- step 2 ended at a written rule → a `review` row there, with the mistake as
+  its Why;
+- an ADR only when the decision is expensive to change, surprising and had a
+  real alternative (`../govern/references/record.md`). It names the
+  occurrences with dates, and says `Status: accepted, <who>, <date>` only from
+  the owner's own answer.
+
+The commit message lists every occurrence (commits, reverts, review comments,
+with dates). Until the owner accepts the rule, the row or the ADR says
+`proposed`, and the report asks for that yes; a check with neither is accepted
+by merging its PR.
 
 This is the one skill besides govern and grill that may add to the record; it may
 not change an existing rule. If a CODEOWNERS or `PreToolUse` guard refuses

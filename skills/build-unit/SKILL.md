@@ -29,8 +29,10 @@ read the record, pick the path, build, check.
 
 ## 1. Read the record
 
-Read Structure and Rules in `AGENTS.md`, every ADR they name that touches the
-work (deletes, time, money, errors, auth, data ownership), `QUESTIONS.md` and
+Read `AGENTS.md`: Structure, Rules, and whatever Read first names for this
+work. Rules lists only what the check does not catch. Run `ls docs/adr`: a file
+name says what was decided, so open the ones that touch the work (deletes,
+time, money, errors, auth, data ownership). Read `QUESTIONS.md` and
 `GLOSSARY.md` (or `CONTEXT.md`) if present, and any spec or ticket that covers
 it: its acceptance criteria are part of done. Structure names the **model
 unit**, the one new units are copied from. For an existing unit, read the whole
@@ -50,6 +52,11 @@ project that decided to keep history is the common case.
   `govern/references/escalation.md` in the same skills folder. A rule
   that points to a file that does not exist is
   reported, not guessed around.
+- The work brings in a technology the project has not used (its first
+  payment provider, realtime, a new framework) → find a source before writing
+  code: an installed skill, else one found and offered, else the official docs
+  for the installed version. The method, and the owner's yes each skill needs,
+  are in `govern/references/sources.md`.
 - The behaviour itself is undecided (who may do it, the limit, what is
   refused) and no spec, ADR or the request states it → stop and offer the
   grill skill; a business rule guessed in code becomes the rule.

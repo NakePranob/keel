@@ -46,9 +46,10 @@ tree, so a later edit cannot rewrite what is being reviewed.
 
 ## 2. Find the standards
 
-Read `AGENTS.md` (Structure and Rules), the ADRs the diff touches,
-`GLOSSARY.md` (or `CONTEXT.md`), the model unit new ones are copied from, and
-the spec. Find the spec in this order and stop at the first that exists:
+Read `AGENTS.md` (Structure, Rules, and what Read first names for this diff),
+the ADRs whose file names touch the diff, `GLOSSARY.md` (or `CONTEXT.md`), the
+model unit new ones are copied from, and the spec. Find the spec in this order
+and stop at the first that exists:
 
 1. an issue id in the commit subjects or bodies (`#123`, `Closes #45`),
    resolved through the tracker when reachable, or the `docs/issues/` file

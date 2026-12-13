@@ -3,21 +3,41 @@
 What `govern` writes, and who may change it. Read this when you record a
 decision or set up `AGENTS.md`. There are three places, all plain Markdown:
 
-- `AGENTS.md`: how units are laid out, the rules, the order of the skills;
-- `docs/adr/`: one decision per file, with the reason;
+- `AGENTS.md`: what an agent must know before it edits, and nothing else;
+- `docs/adr/`: why a decision was made, for the few that need a reason kept;
 - `QUESTIONS.md`: what still waits for the owner.
 
 The checks themselves live in the project's own lint config, types and tests.
 keel adds no config file, script or folder of its own.
 
+## Where a decision goes
+
+Ask: if nobody writes this down, will an agent get it wrong, and will anything
+tell it?
+
+| The decision | Goes |
+|---|---|
+| the code already shows it | nowhere |
+| a check holds it | the check: its message says what to do instead, a comment beside it names the reason or the ADR |
+| an agent can break it and nothing complains | one row in Rules |
+| it takes more than a line to explain (auth, error handling) | its own file, `docs/<topic>.md`, and one line under Read first: "Before changing auth: `docs/auth.md`" |
+
+Whether it also gets an ADR is a separate question; see below.
+
+`AGENTS.md` is loaded in every session, so each line costs every task. Put a
+line in the `AGENTS.md` of the folder it is about, and only what is true
+everywhere in the root one. Keep each file under about 150 lines; over that,
+move explanations out and delete rows a check now holds, before adding.
+
 ## `AGENTS.md`: Structure and Rules
 
-Every skill reads these two sections, so keep their headings.
+Every skill reads these two sections, so keep their headings, even when Rules
+says only "None: the check holds them all".
 
 ```markdown
 ## Structure
 
-- Unit: a feature, `src/features/<name>/`
+- Unit: a feature, `src/features/<name>/`, entered only through its `index.ts`
 - Copy a new one from: `src/features/catalog/`
 - Shared code: `src/shared/`. Search it before writing a helper or component.
 - Wiring: `src/wiring.ts`
@@ -26,33 +46,28 @@ Every skill reads these two sections, so keep their headings.
 
 ## Rules
 
+What the check does not catch. It prints the rest.
+
 | Rule | Why | Checked by |
 |---|---|---|
-| `public-surface`: another feature is entered only through its `index.ts` | ADR 0002 | `eslint.config.mjs` |
-| `no-cycles`: no import path returns to its start | ADR 0002 | `.dependency-cruiser.cjs` |
-| Cancelling keeps the order row | ADR 0004 | `orders.test.ts` |
-| A list says why it is empty | ADR 0005 | review |
+| A new order status needs the owner's decision first | ADR 0004 | review |
+| A list says why it is empty | users took a filter for lost data | review |
 | `unit-shape`: a feature has only the folders catalog has | ADR 0002 | not yet: no one has broken it; look again 2027-03 |
 ```
 
-The last column says who holds the rule, and only three things go there:
+The last column has one of two values:
 
-- **a file**: the lint config, type or test that fails when the rule is
-  broken. Write it only after seeing that check fail (`checks.md`, "See it
-  fail").
 - **review**: no tool can see it. `build-unit` and `review` read these rows
   against the diff.
 - **not yet: <why>**: a tool could see it and nothing does. Add
   `look again <YYYY-MM>` when the owner chose to wait.
 
-Give a rule a short name when its check prints one. A rule the owner has not
-accepted also says `proposed` in the last column (`not yet: proposed`, or
-`eslint.config.mjs`, proposed), its ADR is `proposed`, and the question is in
+When a check comes to hold a rule, and has been seen failing (`checks.md`,
+"See it fail"), delete the row and add `Held by: <file>` to its ADR if it has
+one. Why is an ADR number, or a few of the owner's own words when the rule has no
+ADR; never a reason they did not give. A rule the
+owner has not accepted also says `proposed`, with its question in
 `QUESTIONS.md`.
-
-`AGENTS.md` is loaded in every session, so a row earns its place. Leave out
-what the compiler or the framework already refuses. Past about twenty rows,
-move the table to `docs/rules.md` and leave the link and the `review` rows.
 
 **Exceptions** stay where the tool reads them: the lint suppression on the
 offending line, or the tool's own ignore list. Each says why and until when:
@@ -65,16 +80,32 @@ root `AGENTS.md`, which also maps which half reads which file.
 
 ## ADRs: `docs/adr/`
 
+An ADR records why, so that nobody undoes a decision without knowing what it
+cost. Nobody should have to read one to learn how to work here. Write one only
+when all three are true:
+
+- changing it later is expensive;
+- a reader would wonder why it was done this way;
+- there was a real alternative.
+
+Anything less is a row, a comment beside the check, or nothing. The structure
+of the project passes; a naming choice does not.
+
 Number after the highest that exists; this is the same log `grill` writes
-business rules to, never a second one. One short paragraph: context, decision,
+business rules to, never a second one. The file name states the decision
+(`0004-cancel-keeps-the-order.md`, not `0004-orders.md`), so `ls docs/adr` is
+the index; past a few dozen, add a `README.md` there that groups them by topic.
+One short paragraph: context, decision,
 why. Say what called for it: a mistake, a reverted commit, a review comment,
 or a choice made up front. Name the tool, its version and the docs page it
 was set up from when the decision rests on one.
 
 One status line: `Status: proposed`, or
 `Status: accepted, <who>, <YYYY-MM-DD>`, written only from the owner's own
-answer. An agent never accepts its own recommendation. Leave an ADR that was
-there before keel as it is, whatever its format.
+answer. An agent never accepts its own recommendation. When a new ADR replaces
+one, the old one's status becomes `superseded by <number>` and everything that
+pointed to it points to the new one. Leave any other ADR that was there before
+keel as it is, whatever its format.
 
 ## `QUESTIONS.md`
 
@@ -100,7 +131,8 @@ Start a session: read QUESTIONS.md and the newest file in docs/specs/ and
 docs/audit/.
 A decision the record does not make: stop and ask through the govern
 skill, never decide it in code.
-Before editing a unit, read the Rules above and the ADRs they name for it.
+Before editing a unit, read the Rules above. Before changing a decision,
+read its ADR (file names in docs/adr/ say what was decided).
 Never loosen a check, a lint config or a rule to get green.
 ```
 
@@ -147,8 +179,8 @@ are sources of stack knowledge (`sources.md`), never owners of a step.
 
 ## `AGENTS.md`: Read first
 
-List every place that holds a decision an agent must read before working,
-each with one line on what it holds: the glossary, the ADR log, other agent
+One line per place, saying when to read it, not only what it holds: the
+glossary, a topic file ("Before changing auth: `docs/auth.md`"), other agent
 docs, spec folders. Add each skill `sources.md` recorded, with the topic it
 owns and the line "where it disagrees with this file or an ADR, the record
 wins". List only paths that exist.

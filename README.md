@@ -92,24 +92,36 @@ Q4. How do features talk to each other?
 ## The record is three places
 
 No config file, script or folder of keel's own: your linter, types and tests
-do the checking, and what they hold is written where every agent already
-looks.
+do the checking, and the rest is Markdown where every agent already looks.
 
-`AGENTS.md` lists the rules, one line each, with what holds it:
+Where a decision goes depends on what happens when an agent gets it wrong:
+
+| | Goes |
+|---|---|
+| the code already shows it | nowhere |
+| a check catches it | the check, whose error says what to do instead |
+| nothing would complain | one row in the Rules table of `AGENTS.md` |
+| it takes more than a line to explain | its own file in `docs/`, with one line in `AGENTS.md` saying when to read it |
+
+So `AGENTS.md`, which every session loads, stays short (about 150 lines at
+most):
 
 ```markdown
 | Rule | Why | Checked by |
 |---|---|---|
-| Another feature is entered only through its `index.ts` | ADR 0002 | `eslint.config.mjs` |
-| Cancelling keeps the order row | ADR 0004 | `orders.test.ts` |
-| A list says why it is empty | ADR 0005 | review |
+| A new order status needs the owner's decision first | ADR 0004 | review |
+| A list says why it is empty | users took a filter for lost data | review |
 | A feature has only the folders catalog has | ADR 0002 | not yet: no one has broken it |
 ```
 
 `review` means no tool can see it, so the `build-unit` and `review` skills read
-it against the diff. `not yet` says plainly that nothing holds the rule today.
-`docs/adr/` has the reason for each, accepted only by you, and `QUESTIONS.md`
-has what still waits for your answer.
+it against the diff. `not yet` says plainly that nothing holds the rule today;
+once a check does, the row goes.
+
+`docs/adr/` keeps the reason for the few decisions that are expensive to
+change, surprising, and had a real alternative, each accepted only by you.
+Nobody needs to read one to work here. `QUESTIONS.md` has what still waits for
+your answer.
 
 ## A check is seen failing before it counts
 
@@ -125,7 +137,7 @@ export { findProduct } from "../catalog/./products.ts";
 ```
 
 The check gets fixed, not the example. Once it resolves the path instead of
-matching the string, it goes red, and only then does the rule's row name it.
+matching the string, it goes red, and only then does it count.
 This is a step, not a system: nothing is stored, and nothing else has to be
 kept in step. After a major upgrade of the linter, ask keel to see the checks
 fail again.
@@ -176,9 +188,9 @@ recorded three structure rules and left 8 questions.
 **What lands in your repo:**
 
 ```text
-AGENTS.md            where things live, the rules and what checks each, and
-                     the order the skills run in
-docs/adr/            one short decision record per choice
+AGENTS.md            where things live, the rules no check catches, and the
+                     order the skills run in
+docs/adr/            why, for the few decisions that need a reason kept
 QUESTIONS.md         what still waits for your answer
 ```
 
@@ -194,14 +206,15 @@ The agent goes ahead with its recommendations, marks each one `proposed`,
 and lists the questions in `QUESTIONS.md`.
 
 **What always waits for your yes:** changes to CI, Git hooks or agent
-hooks, opening an issue on your host, and rewriting existing code. Code that
+hooks, installing a skill (one yes per skill), opening an issue on your host,
+and rewriting existing code. Code that
 breaks a new rule can stay as a lint exception with a reason and an end date.
 
 ## Why not just AGENTS.md, or a lint rule?
 
 - **AGENTS.md alone** is prose. The agent may skim it, and nothing fails
-  when code ignores it. keel still writes one, and each rule in it says what
-  checks it, or plainly that nothing does yet.
+  when code ignores it. keel keeps it short: what a check can catch goes
+  in the check, and what is left says plainly that nothing catches it.
 - **A lint rule alone** (eslint-plugin-boundaries, dependency-cruiser,
   ArchUnit) can enforce a rule, but someone has to decide the rule, keep the
   config honest, and show that it actually fails. keel does the deciding
@@ -220,10 +233,12 @@ skill set. Other skills serve as sources of stack knowledge only.
 
 keel holds what your project decided; it carries no React, Go or database
 know-how of its own. Before it asks how your code should be split, it looks
-for a source for your stack: a skill you already have installed, otherwise a
-subagent that reads the official docs for the versions in your manifest. It
-offers to install a skill only if you want one, says what it overlaps with,
-and reads it first. Each topic gets one source, and `AGENTS.md` says that
+for a source for your stack: a skill you already have installed, then skills it
+finds on [skills.sh](https://www.skills.sh/), then the official docs for the
+versions in your manifest. It reads each skill first, says what it overlaps
+with, and asks you about each one; a skill is installed in the project only,
+never for your whole machine. The same happens when a feature brings in a
+technology the project has not used. Each topic gets one source, and `AGENTS.md` says that
 where a skill and your record disagree, the record wins. A skill's
 advice becomes a rule only when you decide it, and is then checked by your
 own linter like any other rule.

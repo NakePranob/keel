@@ -50,6 +50,8 @@ cat > docs/adr/0001-no-default-export.md <<'MD'
 Status: accepted, owner, 2026-11-01
 
 Modules export named values so every import says what it uses.
+
+Held by: `scripts/check.mjs`
 MD
 cat > AGENTS.md <<'MD'
 # demo-shop
@@ -63,9 +65,11 @@ cat > AGENTS.md <<'MD'
 
 ## Rules
 
+What the check does not catch. It prints the rest.
+
 | Rule | Why | Checked by |
 |---|---|---|
-| `no-default-export`: every export is named | ADR 0001 | `scripts/check.mjs` |
+| Amounts are passed around in cents and divided only when shown | rounding | review |
 MD
 echo '@AGENTS.md' > CLAUDE.md
 

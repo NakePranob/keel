@@ -55,7 +55,7 @@ Two sizes; recommend one and ask once:
   (step 1), confirm the structure in one message (step 2, without the
   examples), then record (step 4): one ADR for the structure, and `AGENTS.md`
   with Structure, Rules, the guidance and the Flows. A rule the project's
-  check already holds names that check; the others say `not yet`. No
+  check already holds needs no row; the others say `not yet`. No
   interview beyond step 2, no new check. It takes minutes; the report says
   plainly which rules nothing checks yet, and that the `correct` skill builds
   a check the first time one is broken (or run small later).
@@ -83,8 +83,9 @@ that order, each answer shaping the next.
 
 Then find the sources for each part's stack (with no code yet, right after
 the stack is answered, before asking how code splits): installed skills
-first, else the official docs a subagent reads; a skill is installed only on
-the owner's yes. Name the maintained tool for each check too; the ones the
+first, then skills found with `npx skills find`, else the official docs a
+subagent reads; each skill is installed only on the owner's yes to that one,
+and only in the project. Name the maintained tool for each check too; the ones the
 project lacks go on an install list in step 2. `references/sources.md` is the
 method. Recommendations from here on rest on those sources, not on memory.
 
@@ -125,15 +126,18 @@ running project that item only records how it runs today.
 
 **4. Record.** `references/record.md` has the formats: the ADR, then the
 Structure, Rules, guidance and Flows in `AGENTS.md`. Write each answer as it
-arrives. Only the owner accepts an ADR; until then it is `proposed`, with its
-question in `QUESTIONS.md`. An owner who says "record your recommendations as
-proposed" gets exactly that: `proposed` ADRs, and rows marked `proposed`.
+arrives, in the place "Where a decision goes" gives it: most need no ADR, and a
+long explanation never goes in `AGENTS.md`. Only the owner accepts an ADR;
+until then it is `proposed`, with its question in `QUESTIONS.md`. An owner who
+says "record your recommendations as proposed" gets exactly that: `proposed`
+ADRs, and rows marked `proposed`.
 
 **5. Build the checks.** One rule at a time, as `references/checks.md` says:
 pick the highest level that holds it, wire it into the one check command, then
-see it fail on each example and pass on the good one before its row names it.
-Follow the "Run locally" line once: every check can pass on a project nobody
-can start. Hooks and `CODEOWNERS` need the owner's yes.
+see it fail on each example and pass on the good one. Then the rule's row goes:
+the check's own message carries it. Follow the "Run locally" line once: every
+check can pass on a project nobody can start. Hooks and `CODEOWNERS` need the
+owner's yes.
 
 **6. Report.** What was decided and by whom (code, request, owner,
 proposed); per rule, what holds it and the red line it was seen to print, or
@@ -145,8 +149,9 @@ and what agents may do on a machine.
 
 ## Revise
 
-1. A new ADR supersedes the old one. Settle the examples with the owner, then
-   change the check, the rule's row, and the model unit; see the check fail.
+1. If the old decision has an ADR, a new one supersedes it and the old one says
+   so. Settle the examples with the owner, then change the check or the row,
+   and the model unit; see the check fail.
 2. List the existing units that now break the rule and ask: fix now (the
    `refactor` skill, one spec per rule) or grant exceptions. This skill does
    not rewrite units.
@@ -167,7 +172,9 @@ public contract. Decide one point, not the pack around it.
 
 ## Rules of thumb
 
-- A row names a check only after that check was seen failing.
+- A rule leaves the Rules table only when a check holding it was seen failing.
+- A line in `AGENTS.md` is there because an agent would get it wrong and
+  nothing would say so.
 - A maintained linter before a home-made test; never a script that only
   re-prints what a tool already says.
 - Ask only what changes a rule, the model unit or the next unit; find facts
@@ -180,8 +187,10 @@ public contract. Decide one point, not the pack around it.
 ## Done when
 
 - [ ] `AGENTS.md` has Structure, Rules, the guidance and the Flows, and a
-      person can read the Rules in a minute.
-- [ ] Every row points to an ADR, and its last column is a check seen
-      failing, `review`, or `not yet` with the reason.
+      person can read the Rules in a minute; the file is under about 150
+      lines.
+- [ ] Every row says why and is `review` or `not yet` with the reason; every
+      rule without a row has a check that was seen failing.
+- [ ] Every ADR written here is expensive to change, surprising, and had an alternative.
 - [ ] No planted file is left (`git status`), and the check is green.
 - [ ] The report lists what is open and what still needs the owner's yes.
