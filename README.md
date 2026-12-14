@@ -5,8 +5,9 @@
 Your coding agent builds every feature the way your project decided, not
 the way it happened to see last.
 
-> **Version 1.0.** Tested by its authors on a handful of TypeScript
-> projects, one Go module and one Python service. Expect gaps; reports from other stacks are welcome.
+> **Version 1.0.** Its current form has run only on small trial projects in
+> TypeScript; earlier versions also ran on a few real ones, a Go module and a
+> Python service. Expect gaps; reports from other stacks are welcome.
 
 ## Sound familiar?
 
@@ -31,9 +32,10 @@ module, a web route, a mobile screen or a background job.
    builds each check the first time the rule is broken).
 2. **Build from it.** New units are copied from the one you chose; changes follow
    how the unit already works. CI fails when anyone breaks a rule.
-3. **Decide the rest when it comes up.** The first time a unit needs
-   something nobody has decided (deleting data, money, a new error shape),
-   the agent asks you instead of guessing, and the answer becomes a rule.
+3. **Decide the rest when it comes up.** When a unit needs something nobody
+   has decided, the agent asks you first if a wrong guess could not be put
+   right later, and otherwise lists its choice for you at the end. Your answer
+   becomes a rule.
 4. **Catch drift.** An audit finds where the code has started doing one
    thing two ways and turns each finding into an issue to fix or decide.
    Before a launch, ask "are we ready for production?" and the audit also
@@ -44,22 +46,21 @@ module, a web route, a mobile screen or a background job.
    not checked with the reason.
 5. **Decide each feature before it is built.** keel questions you about
    what a feature must do (who, the rules, what is refused, the edge cases,
-   each with a worked example) and writes the answers where the spec and
-   the tests use them.
-6. **Review, verify, and learn.** A decided feature becomes a spec and
-   tickets you confirm; each diff is reviewed against the rules, the spec, and what it
-   could break; a finished
-   feature is driven on the running app; and the same mistake twice becomes
-   a rule, not a third fix.
+   each with a worked example) and, when anyone outside that chat will need the
+   answers, writes a spec: how it works, the rules, and what is not settled.
+6. **Review, verify, and learn.** A big feature becomes tickets you confirm, in
+   your issue tracker or under the spec; each diff is reviewed against the rules, the spec, and for bugs
+   neither mentions; a finished feature is driven on the running app; and the same
+   mistake twice becomes a rule, not a third fix.
 
 Every feature goes through three, with a plan in between when it is big:
 
 | Skill | When |
 |---|---|
-| `grill` | what the feature must do: numbered rules, each with an example you confirm |
-| `spec` | only for work that spans sessions or needs you mid-way: a short table of tickets you confirm |
+| `grill` | what the feature must do: a spec of numbered rules, each with an example you confirm |
+| `tickets` | only for work that spans sessions or needs you mid-way: the spec cut into pieces you confirm |
 | `build-unit` | build or change it, one failing test at a time; or fix a bug from a failing reproduction |
-| `review` | check the diff against the rules and the feature file, and run it for real |
+| `review` | check the diff against the rules and the spec, look for bugs, run it for real, and mark the spec built |
 
 And four now and then:
 
@@ -68,15 +69,14 @@ And four now and then:
 | `govern` | once to set up how code is built (quick takes minutes), then one decision at a time |
 | `correct` | the same mistake a second time, turned into a check |
 | `refactor` | fix code that breaks a rule, merge duplicates, split what grew too big |
-| `audit` | find where the code has drifted |
+| `audit` | find what is wrong or has drifted in the whole codebase |
 
 You don't need to name the skill. "add a settings screen" picks `build-unit`
 on its own.
 
 **Two ways in.** Plan first (`govern` once, then per feature `grill` →
-`spec` → `build-unit`), or start
-from damage: when the owner corrects the same thing twice, `correct` builds
-the rule from the real mistake. `audit` is the sweep between the two.
+`tickets` → `build-unit`), or start from damage: when the owner corrects the
+same thing twice, `correct` builds the rule from the real mistake. `audit` is the sweep between the two.
 
 Every question keel asks says what the code does today and gives options
 with their costs and a recommendation:
@@ -119,9 +119,16 @@ it against the diff. `not yet` says plainly that nothing holds the rule today;
 once a check does, the row goes.
 
 `docs/adr/` keeps the reason for the few decisions that are expensive to
-change, surprising, and had a real alternative, each accepted only by you.
-Nobody needs to read one to work here. `QUESTIONS.md` has what still waits for
-your answer.
+change, surprising, and had a real alternative, each accepted only by you: one
+decision per file, one to three sentences. Nobody needs to read one to work
+here. `QUESTIONS.md` has what still waits for your answer.
+
+**Each fact has one home**, and everything else links to it. The code and its
+tests say what the app does. A check or a row says what nobody may do. An ADR
+says why. A spec says what a feature must do until it is built; after that it is
+marked `built` and kept as a record. When a decision changes, its ADR is
+rewritten whole and the old file deleted, so nothing in `docs/adr/` is half
+true; git has the history.
 
 ## A check is seen failing before it counts
 
@@ -194,16 +201,16 @@ docs/adr/            why, for the few decisions that need a reason kept
 QUESTIONS.md         what still waits for your answer
 ```
 
-Features add `docs/specs/` and, when the running app was checked,
+Bigger features add `docs/specs/` and, when the running app was checked,
 `docs/verify/`. Later, `docs/refactor/` (one spec per refactor, in its PR) and
 `docs/audit/` (audit summaries). A one-line `CLAUDE.md` (`@AGENTS.md`) is
 added if you have none.
 
-**When keel asks you.** At once when a wrong guess would mean tearing work
-out later: money, deleting data, permissions, a database schema, a public
-contract. Everything else is asked together at the end of the task. Busy?
-The agent goes ahead with its recommendations, marks each one `proposed`,
-and lists the questions in `QUESTIONS.md`.
+**When keel asks you.** At once when a wrong guess, once shipped, could not be
+put right by a later commit: something would remain for people, in stored
+data, or for anyone who came to rely on it. Everything else is asked together
+at the end of the task. Busy? The agent goes ahead with its recommendations,
+marks each one `proposed`, and lists the questions in `QUESTIONS.md`.
 
 **What always waits for your yes:** changes to CI, Git hooks or agent
 hooks, installing a skill (one yes per skill), opening an issue on your host,
@@ -233,22 +240,23 @@ skill set. Other skills serve as sources of stack knowledge only.
 
 keel holds what your project decided; it carries no React, Go or database
 know-how of its own. Before it asks how your code should be split, it looks
-for a source for your stack: a skill you already have installed, then skills it
-finds on [skills.sh](https://www.skills.sh/), then the official docs for the
-versions in your manifest. It reads each skill first, says what it overlaps
-with, and asks you about each one; a skill is installed in the project only,
-never for your whole machine. The same happens when a feature brings in a
-technology the project has not used. Each topic gets one source, and `AGENTS.md` says that
-where a skill and your record disagree, the record wins. A skill's
-advice becomes a rule only when you decide it, and is then checked by your
-own linter like any other rule.
+for a source for your stack: a skill you already have installed, then skills
+it finds on [skills.sh](https://www.skills.sh/), then the official docs for
+the versions in your manifest. It reads each skill first, says what it
+overlaps with, and asks you about each one; a skill is installed in the
+project only, never for your whole machine. The same happens when a feature
+brings in a technology the project has not used. Each topic gets one source,
+and `AGENTS.md` says that where a skill and your record disagree, the record
+wins. A skill's advice becomes a rule only when you decide it, and is then
+checked by your own linter like any other rule.
 
 ## Status
 
-- **Tested on:** TypeScript projects, all run by the authors: a Node API,
+- **Tested on:** by the authors, mostly with earlier versions: a Node API,
   Next.js, a Nuxt + NestJS monorepo, and an existing Next.js + Supabase app.
-- **Not yet tested:** other languages (the skills are written for any stack
-  and use the tools your project already runs), small mode with a real
+- **Not yet tested in this form:** other languages (the skills are written for
+  any stack and use the tools your project already runs), `correct` and
+  `refactor`, `audit` beyond one small made-up repo, small mode with a real
   owner, the audit-to-issue flow on a live repository, the readiness pass
   on a real launch (its evals exist, `evals/audit-readiness*`).
 - **No lock-in.** Everything lives in your repo as Markdown and your own
@@ -307,12 +315,12 @@ These paths change between releases; if a skill does not show up, check your
 agent's skills docs. In Gemini CLI, run `/skills list` to see what it found.
 
 The agent needs a shell; the audit also uses `python3`, and opens issues with
-`gh` when it is available. keel is developed and tested on Claude Code. On other agents
-the skills work the same, except the Claude Code hooks that `govern` can
-install: they do nothing there, while the lint and CI checks still hold. The
-`PreToolUse` hook is the only guard that stops an agent editing the record
-while it works, and it exists in Claude Code only; elsewhere, CI and branch
-protection are what hold it.
+`gh` when it is available. keel is developed and tested on Claude Code. On
+other agents the skills work the same, except the Claude Code hooks that
+`govern` can install: they do nothing there, while the lint and CI checks
+still hold. The `PreToolUse` hook is the only guard that stops an agent
+editing the record while it works, and it exists in Claude Code only;
+elsewhere, CI and branch protection are what hold it.
 
 ## Develop
 
@@ -325,12 +333,15 @@ python3 tools/trigger_matrix.py --fixture <project dir> --runs 1
 python3 tools/stale-claims.py
 ```
 
-CI runs these on every push and pull request
-(`.github/workflows/ci.yml`). Trigger evals need a real project:
+CI runs all but the first and the trigger matrix on every push and pull
+request (`.github/workflows/ci.yml`). Trigger evals need a real project:
 `python3 tools/trigger_eval.py skills/build-unit --fixture <project dir>`.
 Behavioural evals need Claude Code 2.1.269+ and a model call:
 `claude plugin eval . --scaffold --allow-tools Write Edit Bash --runs 1`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Parts of `grill`, `tickets`, `govern`, `review`, `correct` and
+`build-unit` are adapted from [Matt Pocock's skills](https://github.com/mattpocock/skills) and
+Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (both
+MIT): see [third-party notices](THIRD_PARTY_NOTICES.md).

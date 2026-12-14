@@ -1,6 +1,7 @@
 # Common pack: every project
 
-Questions only. Each one is asked only if the code and the request do not
+Questions only, and a start, not the whole set: ask too what this project has
+that no pack names. Each one is asked only if the code and the request do not
 already answer it.
 
 - **Workload.** Who uses it, how many, may any part be deployed or owned
@@ -83,17 +84,16 @@ already answer it.
   end-to-end) and who runs each; what runs against real dependencies
   (database, network) and what uses fakes.
 - **The check.** The one command CI runs; what blocks a merge.
-- **Naming.** Terms come from `GLOSSARY.md` (or `CONTEXT.md`) when it exists; file and symbol
-  naming rules.
+- **Naming.** Terms come from `GLOSSARY.md` (or `CONTEXT.md`) when it exists;
+  file and symbol naming rules.
 - **Git.** Commit format (Conventional, emoji, language, ticket id); branch
-  naming and base branches; PR title, description and template; merge
-  method (squash, rebase, merge); versioning, tags and changelog; whether
+  naming and base branches; PR title, description and template; merge method
+  (squash, rebase, merge); versioning, tags and changelog; whether
   agent-written commits carry a trailer (`Co-Authored-By:`, `Assisted-by:`)
-  and which human signs off and answers for them. Recorded
-  in an ADR, pointed to from a Git section in `AGENTS.md`, held by a
-  commit-msg hook or CI. PR size is checkable (lines changed against the
-  base, lockfiles and generated code excluded) and a limit is a CI step;
-  what no tool sees (one PR does one thing) is a `review` row.
+  and which human signs off and answers for them. Recorded in a Git section in
+  `AGENTS.md`, held by a commit-msg hook or CI. PR size is checkable (lines
+  changed against the base, lockfiles and generated code excluded) and a limit
+  is a CI step; what no tool sees (one PR does one thing) is a `review` row.
 - **The unit to copy.** Which existing unit is the best to copy from. It
   shows: every kind of thing a unit does here (each pack lists its own), so
   no unit invents its own way.

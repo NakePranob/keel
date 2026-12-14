@@ -9,6 +9,8 @@
  {"query": "help gather the requirements for the coupon management page, nobody has decided what it must do", "should_trigger": true},
  {"query": "the owner said 'customers can't order too much' — interview me until we know the actual limit and what happens past it", "should_trigger": true},
  {"query": "before planning the waitlist feature, ask me the questions you need about who can join and when they get notified", "should_trigger": true},
+ {"query": "write a spec for cancelling an order before it ships", "should_trigger": true},
+ {"query": "write the spec for the waitlist first, then we code", "should_trigger": true},
  {"query": "set up conventions for this repo so agents stop putting files in the wrong place", "should_trigger": false},
  {"query": "decide how every error response is shaped across the API and lock it in with a check", "should_trigger": false},
  {"query": "break the accepted cancellation feature in docs/specs into tickets", "should_trigger": false},

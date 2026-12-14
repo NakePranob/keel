@@ -7,7 +7,7 @@ owner asks.
 ## Conventions
 
 - One file per issue or spec: `docs/issues/<YYYY-MM-DD>-<slug>.md`, flat,
-  no subfolders (as the existing files are).
+  no subfolders. The folder is created with the first file.
 - Near the top, a `Labels:` line (`build`, `spec`, `ready-for-agent`, ...)
   and a `Status:` line (`open`, `in-progress`, `done`).
 - A spec's tickets are separate files named after it

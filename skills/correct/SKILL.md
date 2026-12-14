@@ -1,17 +1,12 @@
 ---
 name: correct
 description: >-
-  Turn a mistake that happened more than once into a rule the project cannot
-  repeat: the same bug came back, a commit was reverted, the owner corrected
-  the same thing again, or a review comment repeated. Finds the highest layer
-  that can prevent it — architecture, then types, lint, test, and only last a
-  written rule — fixes the existing occurrences, and proves the check bites
-  on the mistake that really happened; the owner accepts the rule.
-  Use for "this happened again", "we reverted this before", "the owner keeps
-  fixing the same thing", "we keep fixing this", "reverted
-  again", "why do we keep getting this wrong". Not for a one-off bug (build-unit),
-  for a first-time convention (govern), or for restructuring code
-  without a repeated mistake (refactor).
+  Turn a repeated mistake into something the project cannot do again: find
+  the highest layer that prevents it (architecture, types, lint, test, a
+  written rule), see that check fail on the real mistake, and fix the places
+  that have it. Use when the same bug came back, a fix was reverted, the
+  owner or a reviewer corrects the same thing again, or code broke a rule
+  `AGENTS.md` lists as `not yet`. A first-time bug is build-unit.
 ---
 
 # Correct
@@ -48,21 +43,18 @@ where the bug showed.
 Work down this ladder and stop at the first rung that prevents the mistake.
 Say in the record why every rung above it does not.
 
-1. **Architecture** — remove the second way to do it: one owner for the
-   state, internals hidden, the wrong call cannot be expressed. This is the
-   cheapest fix to keep and the hardest to write; prefer it when the
-   mistake was "the code reached around a boundary".
-2. **Types** — make the bad state unrepresentable (`OrderId`, not `string`;
-   a status union, not a free string; a branded currency). If the compiler
-   refuses the old code, the bug cannot return.
-3. **Lint / CI** — a check whose error names the file and the replacement.
-   Use a tool the project already runs before adding one.
-4. **Test** — a test at the seam that fails on the old behaviour. This
-   catches recurrence but only where the test runs; it is weaker than a
-   compile error and stronger than prose.
-5. **A written rule** — when no type, tool or test can see it. Its row in the
-   Rules table says `review`, and the review skill reads it against every diff.
-   Never dress it up as a check.
+The rungs, highest first: architecture, types, lint or CI, a test, a written
+rule. `../govern/references/checks.md`, "Choose what holds it", says what each
+one means and which tool to take. For a repeated mistake:
+
+- "the code reached around a boundary" is an architecture problem: remove the
+  second way to do it, so the wrong call cannot be written;
+- a value that should have been impossible is a types problem: if the compiler
+  refuses the old code, the bug cannot return;
+- a test catches it only where the test runs, so it comes after both, and
+  stands at the place that fails on the old behaviour;
+- a written rule is what is left when no type, tool or test can see it. Its row
+  says `review`, and the review skill reads it against every diff.
 
 A rule that only restates the bug is not a fix; the layer is what makes the
 rule unnecessary next time.
@@ -71,10 +63,9 @@ rule unnecessary next time.
 
 Take the example from the occurrence, reduced to the smallest file that still
 shows it: the actual import, the actual status write, the actual missing
-filter. Do not invent a cleaner violation — the clean one may pass while the
-real one does not. A wrong behaviour is shown by putting back the version of
-the source file that had the mistake: a new file alone cannot make a
-behaviour wrong.
+filter. A cleaner one you made up may be caught while the real one passes. A
+wrong behaviour is shown by putting back the version of the source file that
+had the mistake: a new file alone cannot make a behaviour wrong.
 
 Run the project's whole check against the code **before** the fix. It must
 fail, and the failure must name the file and the rule. If it passes, the check
@@ -93,9 +84,8 @@ Write, on the task's branch or in one PR:
   in the Rules table of `AGENTS.md` is deleted;
 - step 2 ended at a written rule → a `review` row there, with the mistake as
   its Why;
-- an ADR only when the decision is expensive to change, surprising and had a
-  real alternative (`../govern/references/record.md`). It names the
-  occurrences with dates, and says `Status: accepted, <who>, <date>` only from
+- an ADR only when the decision passes the three questions in
+  `../govern/references/adr.md`; `Status: accepted, <who>, <date>` only from
   the owner's own answer.
 
 The commit message lists every occurrence (commits, reverts, review comments,
@@ -103,8 +93,8 @@ with dates). Until the owner accepts the rule, the row or the ADR says
 `proposed`, and the report asks for that yes; a check with neither is accepted
 by merging its PR.
 
-This is the one skill besides govern and grill that may add to the record; it may
-not change an existing rule. If a CODEOWNERS or `PreToolUse` guard refuses
+This is the one skill besides govern and grill that may add to the record; it
+may not change an existing rule. If a CODEOWNERS or `PreToolUse` guard refuses
 the edit, put the same text in a `decision` issue for the owner and say so.
 
 ## 5. Fix the occurrences and prove

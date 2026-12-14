@@ -34,9 +34,9 @@ Data: `<scratch db, seed script, fixtures>`
 
 ## Evidence
 
-Write to `docs/verify/<YYYY-MM-DD>-<slug>/`: `run.log`, `evidence.md` with
-one line per acceptance criterion, and the screenshots or response bodies
-that prove it. Remove secrets and personal data.
+Write to `docs/verify/<YYYY-MM-DD>-<slug>/`: only what a line in the
+report cannot hold: screenshots, response bodies. The report has one line per
+acceptance criterion. Never commit a run log. Remove secrets and personal data.
 
 ## Cleanup
 

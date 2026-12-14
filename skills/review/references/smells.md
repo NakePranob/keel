@@ -66,6 +66,12 @@ or restructured, or that narrates what the next line does. Fix: change the
 code, then delete the comment. A comment that records a constraint the code
 cannot express is not this smell.
 
+**Overlong Comment.** True and needed, but the one fact the next editor must
+know sits among history, ticket numbers and steps of reasoning. Fix: keep the
+fact, drop the rest; git and the ADR have it. Several separate facts may need
+several lines: judge by what would be lost, not by length. Comments of the same
+kind elsewhere in the repo do not endorse it.
+
 ## Two rules that bind the list
 
 - **The repo overrides.** A documented project standard, ADR, model unit or

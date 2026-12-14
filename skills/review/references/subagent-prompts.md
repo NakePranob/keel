@@ -1,7 +1,7 @@
 # Subagent prompts
 
 Use these when subagents are available. Start each one with a fresh context
-window: a fork that inherits this conversation carries the other axis with
+window: a fork that inherits this conversation carries the other passes with
 it, which is what the split exists to prevent.
 
 Paste the exact commands that fix the review point, the commit list, and the
@@ -29,12 +29,26 @@ Rules:
 - A documented repo standard overrides the smell baseline.
 - A smell is always a judgement call, never a hard violation.
 - A documented exception is not a finding; a check, config or suppression
-  this diff loosens without an ADR is.
+  this diff loosens is, unless the owner granted it (a reason and an end date
+  on the suppression, or an ADR).
 - Skip anything a check already enforces and the diff passes.
-- Report only what you can point at. Under 400 words.
+- Report only what you can point at.
 ```
 
 Attach `references/smells.md` in full: the subagent cannot see it otherwise.
+
+## Bugs
+
+```text
+Find what is wrong with this change, whatever its rules and spec say.
+
+Diff: <same commands>
+Read the code around it too: callers, callees, what it stores.
+
+Follow each input, write and failure to where it ends, in order and out of
+order, once and twice. Report each defect with the trigger, what goes wrong and
+for whom, and the shortest fix. Say how far you checked it: read or ran.
+```
 
 ## Spec
 
@@ -43,7 +57,7 @@ Check the change against the written promise.
 
 Diff: <same commands>
 Spec: <path or pasted contents>
-Acceptance criteria: <list, or "none written">
+Rules and examples to hold: <numbers, or "none written">
 
 Report:
 (a) behaviour the spec asked for that is missing or partial;
@@ -53,7 +67,7 @@ Report:
 (d) an acceptance criterion with nothing that can check it.
 
 Quote the spec line for each finding. If the spec is wrong or contradicts an
-ADR, say so as a spec finding. Under 400 words.
+ADR, say so as a spec finding.
 ```
 
 When the spec is `none`, hand the subagent the intent restatement from step 2
@@ -77,5 +91,5 @@ Use the cheapest step that settles it, and say which one you stopped at:
 
 Paste the command and its output for step 4 or 5. If you cannot get past 3,
 write unproven and say what would settle it. Do not list callers as the
-answer, and do not report a risk you did not check. Under 200 words.
+answer, and do not report a risk you did not check.
 ```

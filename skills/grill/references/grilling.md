@@ -1,96 +1,64 @@
-# How to ask
+# Grilling
 
-An interview, not a form. This file is the method both interviews in keel
-use: `grill` (what a feature must do) and `govern` step 3 (how the project
-is built). It says what to ask, in what order, and when to stop.
+Interview the owner relentlessly until you reach a shared understanding. Map
+this as a **design tree**: every decision branches into the decisions that
+hang off it.
 
-Where answers go depends on the skill:
+Work the tree in **rounds**. The **frontier** is every decision whose
+prerequisites are already settled: the questions you can ask _now_ without
+guessing at answers you haven't heard yet. Ask the whole frontier in one
+round: number each question and give your recommended answer. Then wait for
+the owner's answers before the next round.
 
-| Skill | Running notes | Decisions |
-|---|---|---|
-| `grill` | `QUESTIONS.md` for what is still open | the feature file, `GLOSSARY.md`, an ADR for a lasting business rule |
-| `govern` | `QUESTIONS.md` for what is still open | a check, a row in the Rules table of `AGENTS.md`, or an ADR (`../../govern/references/record.md`) |
+Format a round like so:
 
-## The design tree
+```
+❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
-Every question can be split into questions that depend on it. "Does the unit
-have layers?" depends on "what is a unit?"; "where does money round?" depends
-on "is there money?". Draw that tree before asking, from the packs that
-apply, the code, and the ADRs. A question whose parent is undecided is not
-ready; asking it now forces the owner to guess the parent.
+➡️ <your recommended answer>
 
-**The frontier** is the set of questions whose parents are all decided and
-which are still open. Ask the frontier, not a numbered script. When answers
-open new questions (they usually do), the frontier for the next round is the
-new set; when an answer closes a branch, drop every question under it.
+---
 
-## The round
+❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
-1. List the frontier for this round, at most five questions.
-2. For each: what the code does today (file and behaviour), at least two
-   options with what each costs later, and your recommendation first with its
-   reason. Number them `Q1`…`Qn` across the session, never restarting.
-3. Ask the whole frontier in one message. Do not ask one question, wait, then
-   ask the next unless the next genuinely reads the previous answer.
-4. As each answer arrives, write it to the running notes and, when it
-   decides something, to where that skill records decisions, in the same
-   turn. An answer that lives only in the chat is lost when the session
-   ends.
-5. Recompute the frontier. If it is empty, go to the skill's record step.
-
-```text
-Q4. How do features talk to each other?
-    Today: cart imports catalog/products.ts directly.
-    a) Only through each feature's index.ts. Costs: one export per use.
-    b) Anything goes. Costs: every feature can break every other.
-    Recommended: a), and the existing cart import becomes the first fix.
+➡️ <your recommended answer>
 ```
 
-## Words
+Word each question so "yes" accepts your recommended answer.
 
-The owner reads every question. Say "where the tests enter", not seam; "what
-we decide next", not frontier; "a file the check must refuse", not the name
-of a rule.
+Each round the owner answers reshapes the tree: settled decisions push the
+frontier outward and unblock questions that depended on them. Recompute the
+frontier and ask the next round. A question whose answer depends on another
+question still open in this round belongs to a _later_ round, not this one.
 
-## Find facts yourself
+Finding _facts_ is your job, never the owner's. When a frontier question needs
+a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent
+with a fresh context window to find it; don't ask the owner for anything you
+could look up yourself. The _decisions_ are the owner's: put each to them and
+wait.
 
-Before writing a question, answer it from what is already here: read the
-file, run the command, read the manifest, the CI config, the README, the
-ADRs, `GLOSSARY.md`. Ask the owner only what the project cannot answer.
-Never ask a fact question ("which test runner?") when `package.json` says it.
+The session is done when the frontier is empty: every branch of the design
+tree visited, every fact looked up, nothing left silently assumed. Do not act
+on it until the owner confirms you have reached a shared understanding.
 
-When a tool, version or default is part of the recommendation, check the real
-thing (`--version`, `--help`, official docs) and name the source. A
-recommendation about structure or a pattern names the source from
-`sources.md` it rests on, or says it rests on none. An unverified
-recommendation is a guess with a citation painted on.
+## In keel
 
-## Stop at the rule
+- Ask in a plain message: a question form that holds only a few would cut the
+  round short. Keep the numbers running across rounds.
+- Before you call the frontier empty, attack what is already settled: take each
+  decision and look for the case where it gives a result the owner would not
+  want. Each one you find is a new question, so the frontier is not empty yet.
+- Write each answer down where the calling skill records it, in the same turn:
+  an answer that lives only in the chat is lost with the session. A file that
+  looks finished is not a reason to stop asking.
+- Check a tool, version or default at its source before you recommend it.
+- The owner may stop whenever they like: list what is still open and what you
+  would assume for each.
+- Nobody there to answer (a scheduled or non-interactive run, not an owner who
+  seems busy) → write the questions where the calling skill keeps open ones
+  (else `QUESTIONS.md`) with your recommendations, mark everything they decide `proposed`, and continue on the
+  recommendations.
 
-Keep asking while an answer would change what gets built: for `govern` a
-rule, the model unit or the shape of the next unit; for `grill` a behaviour, a
-refusal, an edge case or a term. Stop when it would not: the default, the
-library choice inside one unit, the style nobody will copy, and the wording
-of a button are not interview questions. Do not
-interview until the frontier is empty for its own sake; the goal is a record
-the next unit or ticket can follow, not a complete design document.
-
-A question is in the wrong interview when its answer is about the other
-skill's subject. "How long before a booking can a customer cancel?" is
-`grill`; "what shape is every error body?" is `govern`. Write it down for
-the other skill instead of answering it here.
-
-When the owner is unreachable, write the frontier to `QUESTIONS.md` with the
-same options and recommendation, mark what it decides as proposed (an ADR
-`Status: proposed`, a rule's row marked `proposed`, a feature
-file `Status: proposed`), and continue on the recommendation.
-Only the owner accepts a decision.
-
-## Small mode (govern)
-
-Small asks only the frontier the first unit cannot be built without: what a
-unit is, where it lives, who may use whom, `known-places`, `unit-shape`, the
-"First unit runs" item, the check command, and the unit to copy. Do not expand
-the tree into errors, money, time, auth and the rest; those questions open
-when a unit first needs them ("Point (one open decision)"). An answer the README or
-an ADR already gives is recorded, never asked again.
+The method above is `grilling` by Matt Pocock
+(<https://github.com/mattpocock/skills>, MIT; notice in
+`THIRD_PARTY_NOTICES.md` at the plugin root).

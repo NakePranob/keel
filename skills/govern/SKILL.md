@@ -1,21 +1,13 @@
 ---
 name: govern
 description: >-
-  Agree how a software project is built, with its owner, once: what a unit is
-  and where it lives, which units may use which, the contracts every unit
-  shares (errors, money, time, ids, auth), the unit others copy, and the
-  checks that hold it in CI, using the project's own linter, types and tests,
-  each seen failing on a real violation. Works for any language, framework or
-  project type (API, web, mobile, worker, CLI, monorepo); reads the stack
-  from the project. Use when starting or adopting a repo whose `AGENTS.md`
-  has no Rules, when someone wants to change a convention, or add lint or
-  architecture rules that stop one module importing another's internals —
-  "decide the architecture", "lock the structure", "lint against imports
-  across features", "change the error format", "set up conventions for this
-  repo", "agents keep putting files in the wrong place", "re-prove the checks
-  after the upgrade", "prove the check really catches it". Not for what a feature must do (grill), formatter or
-  style settings with no unit rule, building or changing a unit (build-unit),
-  or fixing code that breaks a convention (refactor).
+  Agree with the owner how a project is built, and hold it with checks seen
+  failing: what a unit is and where it lives, what may import what, the
+  contracts units share, the unit others copy. Use when a repo has no
+  recorded conventions, when agents put files in the wrong place, to decide
+  or change a convention or the architecture, to add a lint or boundary rule
+  between modules, or to prove a check really catches its violation. What a
+  feature must do is grill.
 ---
 
 # Govern
@@ -32,7 +24,8 @@ keel adds no config, script or folder of its own to the project: the record is
 
 The details live in `references/` and are read only when that step is
 running: `../grill/references/grilling.md` (how to ask, shared with `grill`),
-`record.md` (what to write and where), `checks.md` (building a check and
+`record.md` (what to write and where), `adr.md` (when a decision gets an ADR,
+and what happens when it changes), `checks.md` (building a check and
 seeing it fail), `deciding.md` (one open point), `escalation.md` (when to
 stop), `sources.md` (where knowledge of the stack comes from).
 
@@ -45,7 +38,7 @@ stop), `sources.md` (where knowledge of the stack comes from).
 | One point is undecided (from build-unit, audit) | **Point** below. |
 | A check's tool was upgraded, or a check is doubted | **See it fail again** below. |
 
-Do not interview a project that already has a record.
+A project with a record is revised, not interviewed again.
 
 ## Setup
 
@@ -53,12 +46,14 @@ Two sizes; recommend one and ask once:
 
 - **quick**: the default when the project already has code. Read the code
   (step 1), confirm the structure in one message (step 2, without the
-  examples), then record (step 4): one ADR for the structure, and `AGENTS.md`
-  with Structure, Rules, the guidance and the Flows. A rule the project's
-  check already holds needs no row; the others say `not yet`. No
-  interview beyond step 2, no new check. It takes minutes; the report says
-  plainly which rules nothing checks yet, and that the `correct` skill builds
-  a check the first time one is broken (or run small later).
+  examples), then record (step 4): `AGENTS.md` with Structure, Rules, the guidance and
+  the Flows, and an ADR only for a structure decision that passes `adr.md`. A rule the project's
+  check already holds needs no row once you have seen that check fail on one
+  planted violation (`checks.md`, "See it fail"); until then it is a row, `not
+  yet: <tool> should hold it, not seen failing`. The others say `not yet` or
+  `review`. No interview beyond step 2, no new check. It takes minutes; the
+  report says plainly which rules nothing checks yet, and that the `correct`
+  skill builds a check the first time one is broken (or run small later).
 - **small**: the default for a project with no code yet, or when the owner
   wants checks now. Decides only what the first unit cannot be built without,
   builds those checks and sees each one fail. The CODEOWNERS and hook offers
@@ -67,9 +62,8 @@ Two sizes; recommend one and ask once:
 Quick runs steps 1, 2, 4 and 6; small runs all of them. Everything else is
 decided when a unit first needs it ("Point" below): a rule made before any
 code touches it is a guess. An owner who asks for every topic now gets small,
-then one Point per topic the code already touches, at most ten questions a
-round; a topic nothing touches yet is one line under `Later` in
-`QUESTIONS.md`.
+then every topic the code already touches as one interview (step 3); a topic
+nothing touches yet is one line under `Later` in `QUESTIONS.md`.
 
 **1. Read before asking.** The request; `AGENTS.md`/`CLAUDE.md`;
 `GLOSSARY.md` or `CONTEXT.md`; `docs/adr/`; README, lint/build config, CI,
@@ -81,13 +75,15 @@ No code yet: ask workload, which parts exist and whether they share a repo,
 each part's stack, how code splits into units, and what is inside a unit, in
 that order, each answer shaping the next.
 
-Then find the sources for each part's stack (with no code yet, right after
-the stack is answered, before asking how code splits): installed skills
-first, then skills found with `npx skills find`, else the official docs a
-subagent reads; each skill is installed only on the owner's yes to that one,
-and only in the project. Name the maintained tool for each check too; the ones the
-project lacks go on an install list in step 2. `references/sources.md` is the
-method. Recommendations from here on rest on those sources, not on memory.
+Then find the sources for each part's stack (with no code yet, right after the
+stack is answered, before asking how code splits): installed skills first,
+then skills found with `npx skills find`, else the official docs a subagent
+reads; each skill is installed only on the owner's yes to that one, and only
+in the project: list them apart from the structure message, since a yes to the
+structure or to "your recommendations" is not a yes to a skill. Name the
+maintained tool for each check too; the ones the project lacks go on an
+install list in step 2. `references/sources.md` is the method. Recommendations
+from here on rest on those sources, not on memory.
 
 **2. Confirm the structure in one message** the owner can answer "yes" to or
 correct line by line:
@@ -109,25 +105,30 @@ subagent writes them from the structure statement, with one disguised
 violation per boundary; wait for it. No subagent → write them yourself and
 say so in the report.
 
-**3. Ask only what the code does not answer.** Build the design tree and ask
-the frontier whose parents are decided; stop when an answer would no longer
-change a rule, the model unit or the next unit.
-`../grill/references/grilling.md` is the method. Check the applicable packs
-(`references/packs/`: `api`, `web`, `mobile`, `worker`, `library`, plus
-`common`) so nothing usual is forgotten; a pack is questions, never answers.
+**3. Ask what the code does not answer.** `../grill/references/grilling.md` is
+the method: the whole frontier each round, until it is empty. What belongs on
+the tree is every decision that would change a rule, the unit others copy or
+the next unit. Grow it from this project first, then check it against the
+applicable packs (`references/packs/`: `api`, `web`, `mobile`, `worker`,
+`library`, plus `common`) for anything usual you missed; a pack is questions,
+never answers. Say what the code does today beside each question, and name the
+source a recommendation rests on, or that it rests on none. Small puts on the
+tree only what the first unit cannot be built without: what a unit is, where
+it lives, who may use whom, the structure rules, the check command, the unit to
+copy and how the first unit runs.
 
 Read the README for the shape of the domain too: something one party can
 claim at a time (a slot, a seat, stock), something that moves through stages
 (booked, shipped), and any "within N hours" rule each open a question. Every
 business rule it implies goes to `QUESTIONS.md` for the `grill` skill, which
-also owns `GLOSSARY.md`; this skill never writes it. In small mode, cover only
+also owns `GLOSSARY.md`; `grill` writes it. In small mode, cover only
 the "First unit runs" item and what the README or an ADR already decides; on a
 running project that item only records how it runs today.
 
-**4. Record.** `references/record.md` has the formats: the ADR, then the
-Structure, Rules, guidance and Flows in `AGENTS.md`. Write each answer as it
-arrives, in the place "Where a decision goes" gives it: most need no ADR, and a
-long explanation never goes in `AGENTS.md`. Only the owner accepts an ADR;
+**4. Record.** `references/record.md` has the formats of Structure, Rules,
+guidance and Flows in `AGENTS.md`; `references/adr.md` has the ADR. Write each
+answer as it arrives, once, in the place "Where a decision goes" gives it: most
+need no ADR, and a long explanation never goes in `AGENTS.md`. Only the owner accepts an ADR;
 until then it is `proposed`, with its question in `QUESTIONS.md`. An owner who
 says "record your recommendations as proposed" gets exactly that: `proposed`
 ADRs, and rows marked `proposed`.
@@ -149,9 +150,11 @@ and what agents may do on a machine.
 
 ## Revise
 
-1. If the old decision has an ADR, a new one supersedes it and the old one says
-   so. Settle the examples with the owner, then change the check or the row,
-   and the model unit; see the check fail.
+1. Settle the examples with the owner, then change the check or the row, and
+   the model unit; see the check fail. If the old decision has an ADR, write a
+   new whole one and delete it (`references/adr.md`, "When the decision
+   changes"). Then search for the old rule's words: every other place that
+   still states it is fixed or turned into a link.
 2. List the existing units that now break the rule and ask: fix now (the
    `refactor` skill, one spec per rule) or grant exceptions. This skill does
    not rewrite units.
@@ -167,18 +170,14 @@ rule by rule.
 
 build-unit or audit hit a decision the record does not make.
 `references/deciding.md` holds the steps; `references/escalation.md`
-says when to stop and ask: money, deleting data, permissions, a schema, or a
-public contract. Decide one point, not the pack around it.
+has the test for when to stop and ask. Decide one point, not the pack around it.
 
 ## Rules of thumb
 
 - A rule leaves the Rules table only when a check holding it was seen failing.
 - A line in `AGENTS.md` is there because an agent would get it wrong and
   nothing would say so.
-- A maintained linter before a home-made test; never a script that only
-  re-prints what a tool already says.
-- Ask only what changes a rule, the model unit or the next unit; find facts
-  yourself.
+- A maintained linter before a home-made test.
 - A README that rules something out is a decision; what it leaves unclear is
   a question. Never create a directory the project does not have.
 - Quick is the default on existing code, small on a new project.
@@ -191,6 +190,7 @@ public contract. Decide one point, not the pack around it.
       lines.
 - [ ] Every row says why and is `review` or `not yet` with the reason; every
       rule without a row has a check that was seen failing.
-- [ ] Every ADR written here is expensive to change, surprising, and had an alternative.
+- [ ] Every ADR written here passes the three questions in `adr.md`, holds one
+      decision, and nothing in `docs/adr/` has stopped being true.
 - [ ] No planted file is left (`git status`), and the check is green.
 - [ ] The report lists what is open and what still needs the owner's yes.

@@ -1,34 +1,27 @@
 ---
 name: review
 description: >-
-  Check finished work against the project's own record: review a diff,
-  branch or pull request against the rules and ADRs it must keep and the
-  feature file it is meant to satisfy (two separate passes, Standards and
-  Spec, each finding with the rule or line it breaks, what triggers it and
-  the shortest fix), then run the app and drive the feature, saving the
-  evidence.
-  Use when someone asks to review code, a PR, a branch, uncommitted
-  changes, a diff before commit, or changes since a commit — "review this",
-  "code review", "review since main", "check the diff",
-  "review the PR", "check the work before merge", "does this follow the
-  spec", "does it really
-  work", "test this feature for real", "run it for real", "test before we ship". Changes
-  no code. Not for auditing the whole
-  repository or checking it is ready for production (audit), proving a check catches violations (govern), or
-  writing unit tests (build-unit).
+  Review a diff, branch, pull request or uncommitted changes three ways:
+  against the project's rules, against what the feature was meant to do, and
+  for bugs neither mentions; then drive the feature in the running app and
+  keep the evidence. Use for any code review, a check before commit, merge
+  or shipping, or to find out whether a feature really works. Changes no
+  code. The whole repository is audit.
 ---
 
 # Review
 
 A diff can pass every check and still do the wrong thing: checks hold the
-rules, not the behaviour the owner asked for. Review answers two questions
-separately — did this diff keep the project's standards, and did it do what
-the spec said — then reports both without letting one hide the other.
+rules, not the behaviour the owner asked for. Review answers three questions
+separately: did this diff keep the project's standards, did it do what the spec
+said, and is it right in itself, whatever the rules and the spec say. Each is
+reported on its own, so one cannot hide another.
 
 This skill changes no code. It does not fix, format, comment on the PR, or
-commit; running the app (step 5) touches only scratch data it cleans up.
+commit; running the app (step 6) touches only scratch data it cleans up. The
+one thing it writes to the record is a finished spec's status (step 9).
 
-Asked only "does it really work", with no diff to read: do step 5 alone.
+Asked only "does it really work", with no diff to read: do step 6 alone.
 
 ## 1. Fix the point
 
@@ -55,9 +48,14 @@ and stop at the first that exists:
    resolved through the tracker when reachable, or the `docs/issues/` file
    that names that id;
 2. a spec path linked from the request or the branch name;
-3. the newest `docs/specs/*.md` whose behaviour covers this change;
-4. the PR body, when the host is reachable;
-5. none.
+3. the `docs/specs/*.md` not yet `built` whose behaviour covers this change;
+4. rules the owner confirmed in this conversation;
+5. the PR body, when the host is reachable;
+6. none.
+
+A `built` spec is history, not a promise this diff must keep: what it and the
+diff disagree on is a question only when no test and no later decision shows
+the change was meant.
 
 `none` is a finding, not a licence to invent one. The Spec pass then says
 "no spec; behaviour was checked against the request, not a written promise",
@@ -71,9 +69,11 @@ Review the diff, not the whole repository. For each change:
 
 - the rule it breaks, or the ADR / `AGENTS.md` line it contradicts;
 - each `review` and `not yet` row of the Rules table the diff touches: no
-  tool holds these, so this pass is the only thing that does;
+  tool holds these, so this pass is the only thing that does. A `not yet` row
+  the diff breaks is a finding whose next step is `correct`, which builds the
+  check;
 - a check, lint config or suppression the diff loosens: a `must` unless the
-  owner's ADR asks for it;
+  owner granted it (the suppression says why and until when, or an ADR does);
 - the repo's own pattern it departs from (the sibling unit, the model unit).
 
 When no rule covers the issue, it is a judgement call, not a violation:
@@ -97,27 +97,32 @@ Read the spec's user-visible behaviour and acceptance criteria. For each:
 - does each acceptance criterion have something that can check it?
 
 A spec that is itself wrong or contradicts an ADR is reported as such; the
-diff is not failed for following a bad spec without saying so.
+diff is not failed for following a bad spec without saying so. So is a rule the
+diff writes down a second time (`../govern/references/record.md`, "One home for
+each fact").
 
-## 5. Run it, when a user can see it
+## 5. Bugs pass
+
+Read the changed code as the person who will be called when it breaks. Follow
+each input, each write and each failure to where it ends, in order and out of
+order, once and twice, and ask what would be wrong for a user, for the stored
+data or for whoever relies on it. Neither the rules nor the spec has to mention
+it: what nobody wrote down is exactly what this pass is for.
+
+## 6. Run it, when a user can see it
 
 When the change is something a user or another system can see, launch the
-app, check it is healthy, drive each confirmed example from the feature
-file, save the evidence in `docs/verify/<date>-<slug>/` and clean up;
+app, check it is healthy, drive each confirmed example from the spec,
+then try to break it, put the evidence in the report and clean up;
 `references/run.md` holds the steps. An app that cannot start is a `must`
-finding, never "partially verified". A change no one can see (a rename, an
+finding. A change no one can see (a rename, an
 internal helper) skips this and says so.
 
-## 6. Blast radius, when the change is shared
+## 7. Blast radius, when the change is shared
 
-A diff can be correct inside its own lines and still break a caller. Run
-this step when the diff changes or removes something another part of the
-system depends on:
-
-- an exported signature, a route, a CLI flag or an event/queue format;
-- a database schema, a migration, or stored data other code reads;
-- a shared module or package that units import;
-- a rename or delete with callers outside the diff.
+A diff can be correct inside its own lines and still break a caller. Run this
+step when anything outside the diff relies on what it changes or removes: code
+that calls it, data already stored, another system that reads it.
 
 Name the one fact the change is safe because of ("this column is only read
 by the report being deleted"), and get it as far down this list as is cheap:
@@ -136,17 +141,15 @@ reads (JSON, a DB column, a wire format). If you cannot get past 3, report
 `unproven` with what would settle it. Listing callers is not the answer; a
 search that finds no caller is evidence, and it names what it searched.
 
-This is a gate, not a third axis: it produces at most one `must` (a caller
-that breaks) and one `unproven` line. Leave it out when the diff only
-touches code inside one unit and no shared contract.
+This is a gate, not another pass: each caller that breaks is a `must`, and what
+you could not prove is one `unproven` line.
 
-## 7. Keep the axes apart
+## 8. Keep the passes apart
 
-Run the two passes in separate contexts when subagents are available: one
-gets the standards and the diff, the other the spec and the diff. Do not let
-one pass see the other's findings, and do not rerank or merge the lists at
-the end. A finding raised in both appears in both, which is a signal, not a
-duplicate to hide.
+Run the passes in separate contexts when subagents are available: one gets the
+standards and the diff, one the spec and the diff, one the diff and the code
+around it. Keep each list as its pass wrote it. A finding raised in two lists
+stays in both: that is a signal.
 
 Verify every finding against the code at the fixed point before reporting:
 read the line, trace the call, run a read-only command when it settles the
@@ -156,14 +159,13 @@ Tag each finding with how far it was checked: `read` (the line or call was
 read), `ran` (a command showed the failure), `repro` (it failed in the
 running app). A `must` tagged `read` is still valid when the rule is
 textual, but say so; do not dress a reading up as a run.
-`references/subagent-prompts.md` holds the two prompts and the blast-radius
-prompt when subagents are available.
+`references/subagent-prompts.md` holds the prompts.
 
-Cap each axis at five findings. Merge the same cause; move the rest to a
-short "also seen, not detailed" list with paths only. A review that lists
-twenty nits hides the one that matters.
+Report every finding that survives, worst first, one entry per cause: two
+causes on one line are two findings. The order and the `must` / `should` split
+are what keep a long review readable.
 
-## 8. Report
+## 9. Report
 
 ```text
 Reviewed: <ref>@<sha> (untracked: <n> files)
@@ -176,12 +178,21 @@ Standards
 Spec
 - must: <file:line> [read|ran|repro] — <behaviour / AC>: <trigger> → <shortest fix>
 - should: …
+Bugs
+- must: <file:line> [read|ran|repro] — <what goes wrong, for whom>: <trigger> → <shortest fix>
+- should: …
 Could not check: <check not run, service unreachable, spec missing>
 Verdict: ready | changes requested
 ```
 
-`must` means it breaks a rule, an ADR, an acceptance criterion or a caller.
-`should` means it departs from the repo's pattern without breaking a
-decision. `unproven` is a gap in the evidence, not a finding: say what would
-settle it. Nothing else is a finding. Do not pad the report with praise; say
-what to change or say the diff is ready.
+`must` means it breaks a rule, an ADR, an acceptance criterion or a caller, or
+harms a user, the data or the security of the system. `should` is worth fixing
+but harms nobody yet. `unproven` is a gap in the evidence: say what would
+settle it. The report says what to change, or that the diff is ready.
+
+**Close the spec** when the verdict is `ready`, every one of its rules is built,
+no other ticket is open, and the reviewed code is what is checked out: set its status
+to `built (<YYYY-MM-DD>)`, and delete its `Plan` table if it has one. Its rules
+stay as the record of what was decided. Anything still under `Not settled` goes
+to the owner first. Reviewing somebody else's branch → write nothing, and say in
+the report that the spec is ready to close.

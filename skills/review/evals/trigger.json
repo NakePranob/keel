@@ -10,7 +10,7 @@
  {"query": "audit the whole repo for places that drifted", "should_trigger": false},
  {"query": "prove the lint rule actually bites", "should_trigger": false},
  {"query": "fix the file the boundary check flags", "should_trigger": false},
- {"query": "write a spec and break it into tickets", "should_trigger": false},
+ {"query": "break the spec into tickets", "should_trigger": false},
  {"query": "add a cancel endpoint to orders", "should_trigger": false},
  {"query": "does the checkout feature actually work end to end", "should_trigger": true},
  {"query": "run the app and prove the booking flow works", "should_trigger": true},

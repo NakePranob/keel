@@ -1,23 +1,14 @@
 ---
 name: build-unit
 description: >-
-  Build any code change inside a project's units the way the project already
-  builds them: a new unit (an API module, a web route or feature slice, a
-  mobile screen, a job) copied from the unit the project named for it, a change to
-  an existing one following that unit's own pattern, or a bug fixed from a
-  failing reproduction. One skill from request to green check. Takes work whose behaviour is decided: a ticket,
-  an accepted feature file, or a request that states the rule; a new area
-  whose rules nobody has decided goes to grill first. Use for every feature or change, however small,
-  because a small change is where a second way of doing things slips in —
-  "add suppliers", "we need a settings screen", "build the booking part",
-  "add a cancel endpoint to orders", "customers need a phone number", "refuse
-  an order over the limit", "cart total returns NaN, fix it", "is this module
-  getting too big", "add a module", "build a new page",
-  "add a field", "add a condition", "fix this bug", "does this module need
-  refactoring". Not for deciding conventions (govern), deciding what an undecided
-  feature must do (grill), restructuring without
-  changing behaviour (refactor), the same mistake a second time (correct), or
-  planning a feature into tickets (spec).
+  Build or change code in a project the way that project already does it,
+  one failing test at a time. Open it before writing any feature, change or
+  bug fix, however small: add a feature, module, page or endpoint, add a
+  field, refuse or limit something, fix a wrong result, build a ticket or an
+  accepted spec, or answer whether a unit has outgrown its shape. A
+  feature whose rules nobody has stated goes to grill first, restructuring
+  without changing behaviour to refactor, the same mistake a second time to
+  correct.
 ---
 
 # Build a unit
@@ -29,37 +20,38 @@ read the record, pick the path, build, check.
 
 ## 1. Read the record
 
-Read `AGENTS.md`: Structure, Rules, and whatever Read first names for this
-work. Rules lists only what the check does not catch. Run `ls docs/adr`: a file
-name says what was decided, so open the ones that touch the work (deletes,
-time, money, errors, auth, data ownership). Read `QUESTIONS.md` and
-`GLOSSARY.md` (or `CONTEXT.md`) if present, and any spec or ticket that covers
-it: its acceptance criteria are part of done. Structure names the **model
-unit**, the one new units are copied from. For an existing unit, read the whole
-unit. The code shows the shape; the ADRs hold the decisions it cannot show. A
-request that crosses one follows the ADR — a "cancel" that hard-deletes in a
-project that decided to keep history is the common case.
+Read `AGENTS.md` at the root and in every folder above the files you will
+change: Structure, Rules, and whatever Read first names for this work. Rules
+lists only what the check does not catch. Run `ls docs/adr`: a file name says
+what was decided, so open the ones that touch the work. Read `QUESTIONS.md`
+and `GLOSSARY.md` (or `CONTEXT.md`) if present, and the spec or ticket that
+covers it: its rules are part of done. A spec marked `built` is what was decided
+then; where the code and its tests differ, they are what is true now. Structure names the
+**model unit**, the one new units are copied from. For an existing unit, read
+the whole unit. The code shows the shape; an ADR shows why it was chosen and
+what was turned down. A request that crosses one follows the ADR — a "cancel"
+that hard-deletes in a project that decided to keep history is the common
+case.
 
-- No Structure recorded and a new unit → stop: the project has not decided what
-  a unit is. Offer the govern skill; do not invent a layout. For an
-  existing unit, follow its own pattern and say that nothing records it.
-- The work needs a decision the record does not make (the first payment,
-  the first soft delete, the first public route) → hand that point to
-  govern ("Point (one open decision)"). In a project set up small this
-  is normal. Stop for money, deleting data, permissions, a schema or a
-  public contract; otherwise take the narrowest local choice, comment it,
-  and list it for govern. The policy is
-  `govern/references/escalation.md` in the same skills folder. A rule
-  that points to a file that does not exist is
+- No Structure recorded and a new unit → stop: the project has not decided
+  what a unit is. Offer the govern skill. For an existing unit, follow its own
+  pattern and say that nothing records it.
+- The work needs a decision the record does not make → hand that point to
+  govern ("Point (one open decision)"). In a project set up small this is
+  normal. `../govern/references/escalation.md` has the test for stopping to
+  ask or going on. A rule that points to a file that does not exist is
   reported, not guessed around.
-- The work brings in a technology the project has not used (its first
-  payment provider, realtime, a new framework) → find a source before writing
-  code: an installed skill, else one found and offered, else the official docs
-  for the installed version. The method, and the owner's yes each skill needs,
-  are in `govern/references/sources.md`.
+- The work is a ticket (an issue, or a row of the spec's `Plan` table) → take
+  one with nothing left before it. One marked `owner` waits for the owner's go,
+  whoever asked for the plan. The spec lists something this work needs under
+  `Not settled` → that is the owner's question, not yours to fill in.
+- The work brings in a technology the project has not used → find a source
+  before writing code: an installed skill, else one found and offered, else
+  the official docs for the installed version. The method, and the owner's yes
+  each skill needs, are in `../govern/references/sources.md`.
 - The behaviour itself is undecided (who may do it, the limit, what is
-  refused) and no spec, ADR or the request states it → stop and offer the
-  grill skill; a business rule guessed in code becomes the rule.
+  refused) and no spec, ADR, the request or the owner in this chat states it →
+  stop and offer the grill skill; a business rule guessed in code becomes the rule.
 
 ## 2. Pick the path
 
@@ -67,14 +59,16 @@ project that decided to keep history is the common case.
   step 3.
 - **Change** — anything an existing unit does differently afterwards: a
   function, field, endpoint, rule, limit, state → step 4.
-- **Bug** — the unit does something its spec, ADRs or tests say it should
-  not → step 5. If the same mistake happened before (a revert, an earlier
-  fix of the same thing), stop: that is the correct skill.
+- **Bug** — the unit does something its rules, tests or a spec not yet `built`
+  say it should not, or something that harms a user or the data → step 5. If the same mistake
+  happened before (a revert, an earlier fix of the same thing), or the code
+  breaks a rule the Rules table lists as `not yet`, stop: that is the correct
+  skill, which also builds the check.
 
 One request can touch several units; take each through its own path.
 
 **New and Change go one test at a time.** List the behaviours first: each
-rule or acceptance criterion of the ticket, with its worked examples. Then,
+rule the ticket or the owner stated, with its worked examples. Then,
 for one behaviour, write its test at the seam the spec names (or the one the
 unit's tests already use), see it fail for the right reason (missing
 behaviour, not a typo or a broken import), write only the code that passes
@@ -84,11 +78,11 @@ not the code the first one taught you to write.
 A test is worth keeping when:
 
 - it goes through the unit's public entry and would survive a rewrite inside;
-- its expected value comes from the feature file's example, never computed
-  the way the code computes it, so the two can disagree;
-- a fake stands only at an outside edge (network, clock, another system)
-  and returns what the real one returns, taken from its docs, its types or a
-  recorded reply; code in this unit is never mocked.
+- its expected value comes from the spec's example, worked out
+  independently of the code, so the two can disagree;
+- a fake stands only at an outside edge (network, clock, another system) and
+  returns what the real one returns, taken from its docs, its types or a
+  recorded reply; this unit's own code runs for real.
 
 A behaviour no test can reach is driven through the feature map
 (`docs/verify/feature-map.md`) when it exists, and is otherwise named in the
@@ -105,17 +99,16 @@ units. Rename every occurrence of its name — files, identifiers, routes, table
 names, permission or error codes — in every case form (`Tag`, `tag`, `tags`,
 `TAG`); a name with one form for singular and plural, like `staff`, keeps
 identifiers apart the way the model does (`staffList`). Grep the copy for the
-old name afterwards: zero hits. Never write the unit's files from scratch. No
-model named → copy the closest existing unit the same way and say so in the
-report.
+old name afterwards: zero hits. No model named → copy the closest existing
+unit the same way and say so in the report.
 
 **Make it real.** Replace the model's fields and behaviour with what the
 request asks for, following the pattern it shows, and delete what the request
-does not need; do not introduce a second way of doing something the model
-already does. If the model and the other units disagree, follow the model and
-report the contradiction for govern. Add whatever the rules say a
-unit ships with (migrations, tests, a permission, a route registration) and
-wire it in where Structure says. Then step 6.
+does not need. What the model already does is done the model's way. If the
+model and the other units disagree, follow the model and report the
+contradiction for govern. Add whatever the rules say a unit ships with
+(migrations, tests, a permission, a route registration) and wire it in where
+Structure says. Then step 6.
 
 ## 4. Change: follow the sibling
 
@@ -135,53 +128,68 @@ caller safe, and prove the doubtful ones by reading the call or running the
 test. A change that breaks a public contract stops for the owner.
 
 **Change** every place the sibling touches: code, migration, tests, error
-codes, permissions, API spec, copy. Never reach into another unit's
-internals; use the boundary the rules name. Then step 6.
+codes, permissions, API spec, copy. Another unit is reached through the
+boundary the rules name. Then step 6.
 
 ## 5. Bug: reproduce first
 
 1. **Reproduce** before touching code: a test in the project's runner that
    fails for the reported reason, at the seam the unit's tests already use.
-   When no test can reach it, use the feature map (`docs/verify/feature-map.md`), when it exists, to drive it and
-   save the failing evidence. No reproduction → report what was tried and
-   stop; a fix you cannot see fail is a guess.
+   When no test can reach it, use the feature map
+   (`docs/verify/feature-map.md`), when it exists, to drive it and save the
+   failing evidence. No reproduction → report what was tried and stop; a fix
+   you cannot see fail is a guess.
 2. **Find the cause**, not the line that shows it. Name the competing
    causes and rule each out with evidence (the failing test, a log, the
    data), not by reading alone. It comes and goes, it is slow, it worked in
-   an earlier version, or two causes are still standing → follow
-   `references/hard-bugs.md`.
+   an earlier version, two causes are still standing, or a fix did not hold →
+   follow `references/hard-bugs.md`.
 3. **Fix** it as a change (step 4): the sibling pattern and the blast
-   radius hold the same way.
+   radius hold the same way. Then search the project for every other place with
+   the same fault, whatever its symptom, and fix each one with its own failing
+   test. One whose fix needs a decision is reported instead.
 4. **Run the reproduction again**; it passes, and the tests around it still
    do. Name the mistake in one line in the commit message and the report,
    so a second occurrence can be found later by the correct skill.
 
-## 6. Shared code
+## 6. Shared code and comments
 
 Before writing a helper, component, hook or type in any path, search the
 shared places Structure names for one that does it and use it, or add a
-variant the way the record says. If the same code exists only inside
-another unit, do not copy it: offer the refactor skill to move it to shared
-first. If the owner wants the work now, copy once, mark the copy with a
-comment naming the original, and list it in the report.
+variant the way the record says. If the same code exists only inside another
+unit, offer the refactor skill to move it to shared first. If the owner wants
+the work now, copy once, mark the copy with a comment naming the original, and
+list it in the report.
+
+Names, types and tests say what the code does; a comment says why it must.
+Picture someone next year simplifying each part you wrote: where they would
+break it because the reason is nowhere in the code, put that reason beside it,
+as the bare fact, and stop. What the code used to do, who asked and which
+ticket are in git; a reason that needs a paragraph is an ADR. Here alone the
+unit around you is no pattern: long or chatty comments in it are not copied,
+and stay as they are unless your change makes one untrue.
 
 ## 7. Health
 
 For a changed unit, say plainly if it has outgrown its shape: it holds real
-business rules in a shape the record calls "lean", it talks to many
-other units, or one file carries most of it. Recommend the move; do not do
-it unasked. When the owner wants it done, that is the refactor skill.
+business rules in a shape the record calls "lean", it talks to many other
+units, or one file carries most of it. Recommend the move; the refactor skill
+does it when the owner wants it.
 
 ## 8. Check
 
 Run the project's check command; it must pass. Fix the code, never the rule:
-this skill never edits `AGENTS.md`, `CLAUDE.md`, `docs/adr/` or a check, and
-never adds a lint suppression to get green. If a rule itself seems wrong, say
-so and leave it to govern.
+this skill never edits `AGENTS.md`, `CLAUDE.md`, `docs/adr/` or a check
+(except the Read first line for a skill the owner just accepted), and never
+adds a lint suppression to get green. If a rule itself seems wrong, say so and
+leave it to govern.
 
-Then read the rules no check holds (`review` and `not yet` in the Rules
-table) against the diff and say, per rule, whether the work keeps it. Report what was created or changed, what
-was wired, the check result, those verdicts, and every choice the record
-did not settle. Then hand it to `review` as the Flows say (always for a
-feature or a bug; for a small change only when a user can see it); review
-also runs the feature, since a green check is not evidence that it runs.
+Then read the rules no check holds (`review` and `not yet` in the Rules table)
+against the diff and say, per rule, whether the work keeps it. Close the ticket
+where it lives: today's date in the `Done` column of a `Plan` table, or
+`Closes #<n>` for an issue, so the merge closes it. Report what was created
+or changed, what was wired, the check result, those verdicts, and every choice
+the record did not settle. Then hand it to `review` as the Flows say (always
+for a feature or a bug; for a small change only when a user can see it);
+review also runs the feature, since a green check is not evidence that it
+runs.

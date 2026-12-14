@@ -1,7 +1,7 @@
 # Security findings
 
-This file is the detail behind `audit` step 3 (the security bucket) and
-step 4 (where a finding is sent). Read it only when the audit found one.
+The detail behind `audit` step 5 (the security bucket) and step 6 (where a
+finding is sent), for when the audit found one.
 
 ## Verify before drafting
 

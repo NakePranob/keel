@@ -3,7 +3,7 @@
 The detail behind audit's readiness pass. Read it only when the request is
 about launch, production or readiness. The pass reads the same pinned SHA as
 the rest of the audit, changes nothing, and sorts every finding into audit's
-buckets (step 3): this file decides what to look at, not where it goes.
+buckets (step 5): this file decides what to look at, not where it goes.
 
 ## Ask once, at the start
 
@@ -29,7 +29,7 @@ Every topic gets exactly one line in the report, never silence:
   here) and the command that would check it;
 - **not applicable**: why, in a few words (no prices, no jobs, no UI). A
   topic the code does not touch is not investigated. A topic `govern`
-  already decided (an `off` rule, an ADR) is read from the record, not
+  already decided (a row, an ADR) is read from the record, not
   re-litigated.
 
 "Not checked" is never written as "passed". A tool that exits zero proves
@@ -45,6 +45,11 @@ yes, read the code where reading can decide the topic, else "not checked".
 Never write a checker for the audit.
 
 ## Topics
+
+First, before the list: what is the worst day this product could have in its
+first month, and what in the code lets it happen? Write down the answers, follow
+each one into the code, and report them as topic 0. The topics below are what
+goes wrong in most systems; topic 0 is what would go wrong in this one.
 
 **1. Secrets.** In the tree and in the whole history: a key committed and
 later deleted is still in every clone. Tool: gitleaks (a git scan, which
@@ -112,8 +117,8 @@ version. When the app cannot start here, or there is no yes, all three are
 ## Report
 
 `docs/audit/<date>.md` gets a "Ready for production" section after the
-security heading and before the drift findings: one line per topic, in the order above, with its status.
-The "top three to act on" puts readiness findings first, security first
-among them. A topic that failed in two places, or that was fixed once and
-came back, is also offered to `correct` as a rule, so CI catches the next
-one instead of the next audit.
+security heading and before the drift findings: one line per topic, in the
+order above and topic 0 first, with its status. The "top three to act on" puts
+readiness findings first, security first among them. A topic that failed in
+two places, or that was fixed once and came back, is also offered to `correct`
+as a rule, so CI catches the next one instead of the next audit.

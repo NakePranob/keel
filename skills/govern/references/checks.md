@@ -13,7 +13,7 @@ Make the mistake impossible at the highest level that works, and stop there:
 3. **Lint or CI**: an error that names the file and what to use instead.
 4. **Test**: the behaviour is locked where callers enter.
 5. **Review**: a judgement no tool can make. Its row in the Rules table says
-   `review`; never dress it up as a check.
+   `review`.
 
 For levels 3 and 4, take the first that can catch the mistake:
 
@@ -119,8 +119,8 @@ is a real unit, named on the "Copy a new one from" line of Structure. The
 project's own check builds and tests it like any other code, so it cannot rot.
 
 - **The project has units** → name the best one. If none shows everything a
-  unit does here (each pack lists them under "The model unit shows"), name the closest
-  and say in the same line what to take from elsewhere.
+  unit does here (each pack lists them under "The model unit shows"), name the
+  closest and say in the same line what to take from elsewhere.
 - **No code yet, or a pattern the owner chose that no unit has** → write one
   small example unit in the place units live, with one of each thing a unit
   does, tested and wired like a real one. Get its shape from the sources of
@@ -139,7 +139,8 @@ folder with no file is a name, not a boundary: give each at least one.
 ## Structure rules
 
 Consider these for every project. The ones it wants get a check, or a row
-until they have one; one it turns down is a sentence in the structure ADR.
+until they have one; one it turns down is named in the report, and needs no
+record unless it passes `adr.md`.
 
 | Name | Rule | An example it must refuse |
 |---|---|---|

@@ -1,22 +1,24 @@
 # When to stop and ask
 
-build-unit and audit both meet decisions the record does not make:
-the first soft delete, the first money field, the first public route, two
-error shapes already in the code. This file is the one policy they follow;
-each skill hands the point to govern ("Point (one open decision)"), which
-records it and builds its check.
+build-unit and audit both meet decisions the record does not make. This file
+is the one policy they follow; each skill hands the point to govern ("Point
+(one open decision)"), which records it and builds its check.
 
-**Stop the work and ask now** only when a wrong guess means tearing work out
-later:
+**The test.** Picture the choice shipped and in use for a month, and then the
+owner says it was wrong. Would one later commit to this repo put everything
+right?
 
-- money, prices, rounding, currency;
-- deleting or keeping data, and anything a schema change cannot undo;
-- permissions, roles, who may see or do what;
-- a database schema or migration;
-- a public contract: an API shape, a webhook, an error format other systems
-  read.
+- **No, or you cannot tell** → stop and ask now. Something would remain that
+  the commit does not take back: for people, for what is stored, or for anyone
+  who came to rely on it.
+- **Yes** → keep going, as below.
 
-**Otherwise keep going.** Take the narrowest local choice (a plain error
+Judge the consequence, not the topic. There is deliberately no list of topics
+here: a list gets read as complete, so what nobody thought of passes as safe,
+and a trivial edit in a listed area stops for nothing. Say in one line what
+would remain, or why nothing would.
+
+**Keep going.** Take the narrowest local choice (a plain error
 inside the unit, no new shared type), mark it with a comment naming the
 missing decision, and list it in the report. The questions are then asked
 together once the work is done, so the owner is interrupted once per task,
@@ -34,6 +36,7 @@ by a guard (CODEOWNERS, the `PreToolUse` hook), put the same text in a
 `decision` issue for the owner to apply; never turn the guard off to get
 through.
 
-The working skill keeps its own boundary: it never edits
-`docs/adr/`, `AGENTS.md`, `CLAUDE.md` or the checks. The record changes in govern,
-and the work that asked uses the answer at once.
+The working skill keeps its own boundary: it never edits `docs/adr/`,
+`AGENTS.md`, `CLAUDE.md` or the checks, with one exception: the Read first
+line for a skill the owner just accepted (`sources.md`). The record changes in
+govern, and the work that asked uses the answer at once.

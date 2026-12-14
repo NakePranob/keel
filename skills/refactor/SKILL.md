@@ -1,19 +1,15 @@
 ---
 name: refactor
 description: >-
-  Restructure existing code without changing what it does, so it follows the
-  project's recorded conventions: fix code a check flags, retire an exception
-  (a lint suppression, an ignore entry), move code copied between units into one shared
-  component or function, split a file that grew too big, or delete code nobody
-  uses. Writes a short spec, pins behaviour with tests, then changes in steps
-  that each pass the project's check. Use when asked to refactor, clean up,
-  dedupe, extract a component, split a file, or fix code that breaks the
-  conventions — "refactor this page", "this is copied in three places, make it
-  one component", "fix what the boundary check flags", "the exception for
-  legacy expires next week", "write a refactor spec", "fix code that
-  breaks our conventions", "move this to a shared component", "merge these
-  copies into one function", "this file is too big, split it". Not for adding a unit, changing what it does or fixing a bug
-  (build-unit), or deciding a convention (govern).
+  Refactor code: change its structure while what it does stays the same.
+  Open it before splitting a file that is too big, moving copied code into
+  one shared function or component, renaming or moving across the code,
+  deleting dead code, or bringing existing code back in line when it fails a
+  boundary check, breaks a convention or sits under a lint exception; also to
+  write the plan (a refactor spec) before anyone restructures. However simple
+  it looks: behaviour is pinned by tests first, then moved in steps that each
+  pass the check. A change in behaviour is build-unit; deciding the convention
+  is govern.
 ---
 
 # Refactor
@@ -59,13 +55,13 @@ For a duplicate, decide where the one copy goes:
 - used by one unit only → it stays in that unit.
 
 Before extracting, run the deletion test: if deleting the duplicate makes the
-remaining code simpler with no new cost, delete it; do not wrap it. Extract
-only when the shared version removes more than it adds.
+remaining code simpler with no new cost, delete it. Extract only when the
+shared version removes more than it adds.
 
-Merge copies only when they are the same thing, not when they look alike.
-A wrong merge costs more than the duplicate: every caller then bends one
-function to its own case. Merge when all of these hold, else leave the
-copies and list them in the spec with the reason:
+Merge copies that are the same thing; looking alike is not enough. A wrong
+merge costs more than the duplicate: every caller then bends one function to
+its own case. Merge when all of these hold, else leave the copies and list
+them in the spec with the reason:
 
 - three or more copies, or two with a written reason they will always
   change together (one business fact, one external format);

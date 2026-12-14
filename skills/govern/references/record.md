@@ -4,11 +4,36 @@ What `govern` writes, and who may change it. Read this when you record a
 decision or set up `AGENTS.md`. There are three places, all plain Markdown:
 
 - `AGENTS.md`: what an agent must know before it edits, and nothing else;
-- `docs/adr/`: why a decision was made, for the few that need a reason kept;
+- `docs/adr/`: why a decision was made, for the few that need a reason kept
+  (`adr.md` beside this file: when to write one, how, and what to do when it
+  changes);
 - `QUESTIONS.md`: what still waits for the owner.
 
 The checks themselves live in the project's own lint config, types and tests.
 keel adds no config file, script or folder of its own.
+
+## One home for each fact
+
+A fact written twice will one day say two things, and the reader cannot tell
+which is true. Each kind has one home; everywhere else links to it.
+
+| To know | The home |
+|---|---|
+| what the app does now | the code and its tests |
+| what a feature must do, until it is built | its spec in `docs/specs/` |
+| what nobody may do | the check; a Rules row when no check holds it |
+| why it is so | the ADR, or the row's Why |
+| what a word means | `GLOSSARY.md` |
+| what work is left | the issues, or the spec's `Plan` table, never both |
+
+Before writing a fact, look for it. Found → link to it, or change it there.
+Two places already disagree → the home above is right, the other gets fixed or
+deleted, and the report says so.
+
+A spec marked `built` is a record of what was decided that day, not of the app:
+where the code and its tests differ from it, they are right. Never update one to
+match later work; when a new spec takes over, the old one's status becomes
+`replaced by <file>`.
 
 ## Where a decision goes
 
@@ -22,7 +47,7 @@ tell it?
 | an agent can break it and nothing complains | one row in Rules |
 | it takes more than a line to explain (auth, error handling) | its own file, `docs/<topic>.md`, and one line under Read first: "Before changing auth: `docs/auth.md`" |
 
-Whether it also gets an ADR is a separate question; see below.
+Whether its reason also gets an ADR is a separate question: `adr.md`.
 
 `AGENTS.md` is loaded in every session, so each line costs every task. Put a
 line in the `AGENTS.md` of the folder it is about, and only what is true
@@ -64,8 +89,9 @@ The last column has one of two values:
 
 When a check comes to hold a rule, and has been seen failing (`checks.md`,
 "See it fail"), delete the row and add `Held by: <file>` to its ADR if it has
-one. Why is an ADR number, or a few of the owner's own words when the rule has no
-ADR; never a reason they did not give. A rule the
+one. Why is an ADR number, or a few of the owner's own words when the
+rule has no ADR. No reason given → `owner's choice`; read from the code →
+`the code does it (<file>)`. Never a reason nobody gave. A rule the
 owner has not accepted also says `proposed`, with its question in
 `QUESTIONS.md`.
 
@@ -78,61 +104,32 @@ sections, and a `CLAUDE.md` beside it holding `@AGENTS.md`. What the halves
 share (error body, money, ids, time, commit format) is decided once, in the
 root `AGENTS.md`, which also maps which half reads which file.
 
-## ADRs: `docs/adr/`
-
-An ADR records why, so that nobody undoes a decision without knowing what it
-cost. Nobody should have to read one to learn how to work here. Write one only
-when all three are true:
-
-- changing it later is expensive;
-- a reader would wonder why it was done this way;
-- there was a real alternative.
-
-Anything less is a row, a comment beside the check, or nothing. The structure
-of the project passes; a naming choice does not.
-
-Number after the highest that exists; this is the same log `grill` writes
-business rules to, never a second one. The file name states the decision
-(`0004-cancel-keeps-the-order.md`, not `0004-orders.md`), so `ls docs/adr` is
-the index; past a few dozen, add a `README.md` there that groups them by topic.
-One short paragraph: context, decision,
-why. Say what called for it: a mistake, a reverted commit, a review comment,
-or a choice made up front. Name the tool, its version and the docs page it
-was set up from when the decision rests on one.
-
-One status line: `Status: proposed`, or
-`Status: accepted, <who>, <YYYY-MM-DD>`, written only from the owner's own
-answer. An agent never accepts its own recommendation. When a new ADR replaces
-one, the old one's status becomes `superseded by <number>` and everything that
-pointed to it points to the new one. Leave any other ADR that was there before
-keel as it is, whatever its format.
-
 ## `QUESTIONS.md`
 
 Each open question with at least two options, their costs and a
-recommendation, and what was done meanwhile. A last section, `Later`, has one
-line per topic nothing needs yet, with what makes it due. Remove a question
-when its answer is recorded.
+recommendation, and what was done meanwhile. A question about one feature that
+has a spec is in that spec, under `Not settled`, and not here. A last section,
+`Later`, has one line per topic nothing needs yet, with what makes it due.
+Remove a question when its answer is recorded.
 
 ## `AGENTS.md`: Guidance
 
 After the Rules, these lines adapted to the project's words:
 
 ```text
-Add a unit, change one even slightly, or fix a bug in one: the build-unit skill.
-Restructure code without changing what it does: the refactor skill.
-Decide what a feature must do, its business rules and terms: the grill skill.
-Plan a decided feature into tickets: the spec skill.
-Check finished work (the diff against the rules and the feature file, and
-the feature run for real): the review skill.
-Set up or change how code is built: the govern skill.
-The same mistake a second time: the correct skill.
-Start a session: read QUESTIONS.md and the newest file in docs/specs/ and
-docs/audit/.
-A decision the record does not make: stop and ask through the govern
-skill, never decide it in code.
+Start a session: read QUESTIONS.md, any file in docs/specs/ not marked built,
+and the newest in docs/audit/.
+A decision the record does not make: picture it shipped and in use for a month,
+then found wrong. If one later commit could not put everything right, or you
+cannot tell, stop and ask through the govern skill. Otherwise take the
+narrowest choice, comment it, and list it in the report.
 Before editing a unit, read the Rules above. Before changing a decision,
 read its ADR (file names in docs/adr/ say what was decided).
+Each fact has one home: code and tests say what the app does, a check or a row
+what nobody may do, an ADR why. Link to it; do not write it again.
+A decision that changed, even in part, gets a new ADR that reads whole; the old
+file is deleted and every mention repointed in the same commit. Never a note on
+the old one. The govern skill does this.
 Never loosen a check, a lint config or a rule to get green.
 ```
 
@@ -140,8 +137,8 @@ Name skills plainly so every agent finds them; add the Claude Code form
 (`/keel:build-unit`) beside it only when the project uses Claude Code. Point to
 the ADRs; do not restate them. An `AGENTS.md` a generator wrote may make
 claims; keep only what is true. Claude Code reads `CLAUDE.md`, not
-`AGENTS.md`: if there is no `CLAUDE.md`, create one holding `@AGENTS.md` and
-say so in the report.
+`AGENTS.md`: beside every `AGENTS.md`, nested ones too, there is a `CLAUDE.md`
+holding `@AGENTS.md`; create the missing ones and say so in the report.
 
 ## `AGENTS.md`: Flows
 
@@ -154,12 +151,12 @@ Flows. Copy the matching flow into your task list before starting; keep a
 skipped step in the list with the reason. Open each skill's SKILL.md when
 its step starts; do not act on this summary of it.
 
-Feature: grill → build-unit → check → review.
-  spec between grill and build-unit when the work spans more than one
-  session, has a step that needs the owner (money, data deletion, a
-  schema), or the owner asks for a plan.
-  docs/specs/ already has an accepted file for it: start at build-unit
-  (its next startable ticket, if it has a plan).
+Feature: grill → build-unit → check → review. The review of the last piece
+  marks the spec built.
+  tickets between grill and build-unit when the work spans more than one
+  session, has a step that needs the owner, or the owner asks for a plan.
+  docs/specs/ already has an accepted file for it, not marked built: start at
+  build-unit (its next startable ticket, if it was cut into tickets).
   One behaviour that an accepted spec, ADR or the request fully states
   (who, the rule, the refusal): build-unit → check → review.
   Needs a build decision the record does not make (layout, errors, a
@@ -167,12 +164,15 @@ Feature: grill → build-unit → check → review.
 Small change (one function, field or rule, no new decision):
   build-unit → check. review only when a user can see it.
 Bug: build-unit (bug path: failing reproduction first) → check → review.
-  The same mistake before (a revert, an earlier fix): correct instead.
-Drift or a check that flags old code: audit → refactor or govern.
+  The same mistake before (a revert, an earlier fix), or a `not yet` rule
+  broken: correct instead.
+Same behaviour, better structure: refactor → check.
+Drift or a check that flags old code: audit → build-unit, refactor or govern.
+How the code is built, set up or changed: govern.
 ```
 
 Branch on a fact the agent can check (sessions, a decision in the record, a
-revert in history, an accepted file in `docs/specs/`), not on how big the
+revert in history, an accepted spec not yet built), not on how big the
 work feels. Every step is a keel skill and lands its result in this record
 (ADRs, the Rules table, `GLOSSARY.md`, `docs/specs/`). Other installed skills
 are sources of stack knowledge (`sources.md`), never owners of a step.

@@ -1,14 +1,9 @@
 # Point (one open decision)
 
-build-unit or audit hit a decision the record does not make (the
-first soft delete, the first money field, two error shapes in the code).
-Decide that one point, not the pack around it.
+build-unit or audit hit a decision the record does not make. Decide that one
+point, not the pack around it.
 
-**When to ask.** `references/escalation.md` holds the policy build-unit,
-audit and this skill all follow: stop for money, deleting data,
-permissions, a schema or a public contract; otherwise take the narrowest
-local choice, comment the open point, and ask the rest together when the
-work is done.
+**When to ask.** `references/escalation.md` holds the one policy.
 
 1. Read the record, the ADRs near the point, and how the code does it today
    (every place, if more than one way).
@@ -17,11 +12,12 @@ work is done.
    whatever is written says `proposed`.
 3. Write the decision on its own branch or in the task's PR: where it goes is
    in `references/record.md`, "Where a decision goes": a check, a row, a topic
-   file, or nothing, plus an ADR only when it meets the three tests there
-   (`Status: accepted, <who>, <date>` only from the owner's own answer). The
+   file, or nothing, plus an ADR only when it passes the three questions in
+   `references/adr.md` (`Status: accepted, <who>, <date>` only from the owner's
+   own answer). The
    work that asked uses the answer at once; the record changes when the owner
    merges it. If a guard refuses the edit (CODEOWNERS, the `PreToolUse` hook),
-   put the same text in a `decision` issue (audit step 4 says where issues
+   put the same text in a `decision` issue (audit step 6 says where issues
    live) for the owner to apply. Never turn the guard off to get through.
 4. What holds it:
    - a linter, type or test runner the project already has can: the owner (or a

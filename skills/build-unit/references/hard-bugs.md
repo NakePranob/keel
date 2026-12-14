@@ -1,8 +1,9 @@
 # Hard bugs
 
 For a bug whose first reproduction does not settle it: it comes and goes,
-it is slow rather than wrong, it only shows in one environment, or it broke
-somewhere between two versions. An ordinary bug stays in build-unit step 5.
+it is slow rather than wrong, it only shows in one environment, it broke
+somewhere between two versions, or a fix for it did not hold. An ordinary bug
+stays in build-unit step 5.
 
 ## Get one command that goes red
 
@@ -38,6 +39,13 @@ Write three to five causes, most likely first, each with a prediction: "if
 it is X, changing Y makes it go away". Show the owner the list when they are
 there; they often know which is ruled out. Test one at a time. Tag every
 temporary log with one prefix (`[DEBUG-a4f2]`) so one search removes them.
+
+## When a second fix fails
+
+Two fixes that failed the same way usually share a belief. Stop fixing: write
+down the one sentence both of them assumed, then find something you can observe
+that would come out differently if it were false, and look. If it is false, start
+again from what the failures have in common.
 
 ## Fix the cause, not the odds
 

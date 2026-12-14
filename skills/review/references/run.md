@@ -1,6 +1,6 @@
 # Run the feature
 
-The mechanics behind `review` step 5: a green check says the code obeys the
+The mechanics behind `review` step 6: a green check says the code obeys the
 rules, not that the screen loads or the endpoint answers. Drive the feature
 the way a user would and leave evidence someone else can open. This changes
 no product code; a bug found here is a `must` finding for `build-unit`.
@@ -10,9 +10,11 @@ already exercise: a server, a screen, a CLI, a job, a migration. When the
 feature is reachable only through the same function calls the tests make,
 the passing tests are the evidence: say so and stop here.
 
-The script is the feature file's numbered rules and their examples, plus
-the feature map (`docs/verify/feature-map.md`) when it exists. Do not invent extra scenarios to look thorough. No feature
-file → the request's own words, and say so.
+Start from the spec's numbered rules and their examples, plus the
+feature map (`docs/verify/feature-map.md`) when it exists; no spec → the
+request's own words, and say so. Every rule gets driven. Then use the feature
+as someone who has not read the rules, and as someone trying to get more than
+they allow: the examples are what the owner already thought of.
 
 ## 1. Launch
 
@@ -48,6 +50,9 @@ input. For each criterion, record:
 - the observed result (status, body, screen text, row count);
 - whether it matches the criterion.
 
+What you tried beyond the rules is recorded the same way, as `Tried:`. One that
+goes wrong is a finding in the Bugs list.
+
 A behaviour that needs a signed-in user: use the local sign-in path, not a
 production account. A behaviour that deletes data: use the scratch copy.
 Anything that would send, pay or post outside the machine is out of scope;
@@ -72,12 +77,12 @@ running is a bug in the verification.
 
 ## 6. Update the feature map
 
-Only when the app has a launch command a later run would have to
-rediscover: in `docs/verify/feature-map.md`, one row per feature: what it is, how to
+Only when the app has a launch command a later run would have to rediscover:
+in `docs/verify/feature-map.md`, one row per feature: what it is, how to
 launch it, the seam to drive, one known-good evidence folder, and anything
 that must exist first (seed data, a local account). This is what makes the
-next verification minutes instead of an investigation. Keep it current when
-a feature's entry point moves.
+next verification minutes instead of an investigation. Keep it current when a
+feature's entry point moves.
 
 ## 7. Report
 
@@ -86,6 +91,7 @@ Feature: <name>   Spec: <path | none>
 Launch: <command> (pid …, port …) — up | failed
 Rule 1: pass | fail | not run — <what you saw>
 …
+Tried: <what> — <what you saw>
 Evidence: docs/verify/<date>-<slug>/
 Cleanup: <stopped, removed>
 Could not verify: <service, permission, environment>
@@ -101,4 +107,9 @@ When a project verifies the same stack often, copy
 (for example `.claude/skills/verify-<project>/SKILL.md`) and fill in the
 launch, doctor, drive and cleanup commands. The project-local skill holds
 the specifics; this skill holds the method. Create it only when the owner
-asks; do not install skills outside the project without a yes.
+asks; never install a skill outside the project.
+
+Before handing it over, follow it yourself once from a clean start: launch,
+doctor, drive one feature, save the evidence, clean up, and see that the evidence
+is still there. Fix what fails and run it again. One that nobody has run is a
+draft: say so, and name the step that could not run.
