@@ -23,7 +23,7 @@ which is true. Each kind has one home; everywhere else links to it.
 | what a feature must do, until it is built | its spec in `docs/specs/` |
 | what nobody may do | the check; a Rules row when no check holds it |
 | why it is so | the ADR, or the row's Why |
-| what a word means | `GLOSSARY.md` |
+| what a word means | the glossary: `GLOSSARY.md`, or `CONTEXT.md` where the project has that one; one file, never both |
 | what work is left | the issues, or the spec's `Plan` table, never both |
 
 Before writing a fact, look for it. Found → link to it, or change it there.
@@ -174,7 +174,7 @@ How the code is built, set up or changed: govern.
 Branch on a fact the agent can check (sessions, a decision in the record, a
 revert in history, an accepted spec not yet built), not on how big the
 work feels. Every step is a keel skill and lands its result in this record
-(ADRs, the Rules table, `GLOSSARY.md`, `docs/specs/`). Other installed skills
+(ADRs, the Rules table, the glossary, `docs/specs/`). Other installed skills
 are sources of stack knowledge (`sources.md`), never owners of a step.
 
 ## `AGENTS.md`: Read first

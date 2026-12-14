@@ -66,7 +66,8 @@ then every topic the code already touches as one interview (step 3); a topic
 nothing touches yet is one line under `Later` in `QUESTIONS.md`.
 
 **1. Read before asking.** The request; `AGENTS.md`/`CLAUDE.md`;
-`GLOSSARY.md` or `CONTEXT.md`; `docs/adr/`; README, lint/build config, CI,
+`GLOSSARY.md` or `CONTEXT.md` (both present: merge into one, repoint every
+link); `docs/adr/`; README, lint/build config, CI,
 dependency manifest; enough code to see how units are built; the last 30
 commit subjects, hooks and PR checks. Note where the code does one thing two
 ways: an agent copies whichever side it reads first.
@@ -121,7 +122,7 @@ Read the README for the shape of the domain too: something one party can
 claim at a time (a slot, a seat, stock), something that moves through stages
 (booked, shipped), and any "within N hours" rule each open a question. Every
 business rule it implies goes to `QUESTIONS.md` for the `grill` skill, which
-also owns `GLOSSARY.md`; `grill` writes it. In small mode, cover only
+also owns the glossary; `grill` writes it. In small mode, cover only
 the "First unit runs" item and what the README or an ADR already decides; on a
 running project that item only records how it runs today.
 

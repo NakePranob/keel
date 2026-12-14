@@ -21,9 +21,9 @@ it asks is whether the cut is right.
 ## 1. Read
 
 The spec in `docs/specs/`, the Rules in `AGENTS.md`, the ADRs the work
-touches, `GLOSSARY.md`, `QUESTIONS.md`, the other specs not yet `built` (two
-features must not contradict each other), and the units the work touches with
-their tests.
+touches, `GLOSSARY.md` (or `CONTEXT.md`), `QUESTIONS.md`, the other specs not
+yet `built` (two features must not contradict each other), and the units the
+work touches with their tests.
 
 - No spec, but an accepted ADR or a request that states who, the rule and the
   refusal → write the spec from that source with

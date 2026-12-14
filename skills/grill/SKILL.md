@@ -22,8 +22,9 @@ for it.
 
 ## 1. Read before asking
 
-The request, `GLOSSARY.md`, `docs/adr/`, `docs/specs/`, `QUESTIONS.md`, the
-README, and the units the feature touches with their tests. This feature
+The request, `GLOSSARY.md` (or `CONTEXT.md`), `docs/adr/`, `docs/specs/`,
+`QUESTIONS.md`, the README, and the units the feature touches with their
+tests. This feature
 already has a spec that is not `built` → continue it from what it leaves open.
 A `built` one says what was decided then; the code and its tests say what is
 true now.
@@ -36,7 +37,7 @@ and ask what would have to be decided for that picture to be complete.
 
 Along the way:
 
-- **Challenge the words.** A term that conflicts with `GLOSSARY.md` or with the
+- **Challenge the words.** A term that conflicts with the glossary or with the
   code is called out at once: "the glossary says a cancelled order is kept, you
   seem to mean deleted. Which?" A vague or overloaded one gets a precise name
   proposed.
@@ -77,9 +78,10 @@ Each answer is written in the turn it arrives, in its one home
   `docs/specs/<YYYY-MM-DD>-<slug>.md`. It is as long as the decisions are; a
   section with nothing in it is deleted. A rule holds one decision, its
   examples sit under it, and its subject's heading says where to look for it.
-- **A term** → `GLOSSARY.md`, the moment it is settled: what it means, with no
-  implementation detail. This skill owns that file; an existing term changes
-  on the owner's yes.
+- **A term** → the glossary (`GLOSSARY.md`, or `CONTEXT.md` where the project
+  has that one; never start a second), the moment it is settled: what it
+  means, with no implementation detail. This skill owns that file; an
+  existing term changes on the owner's yes.
 - **A rule other features must keep too** → a row in the Rules table of
   `AGENTS.md` (`not yet` when a test could hold it, else `review`). The spec
   then names the row and gives only this feature's examples of it.

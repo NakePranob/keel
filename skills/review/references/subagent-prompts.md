@@ -16,7 +16,7 @@ Diff: <git diff --merge-base <sha> ...> and <git ls-files --others --exclude-sta
 Commits: <git log <sha>..HEAD --oneline>
 
 Sources, read all that exist:
-<AGENTS.md (Structure, Rules), the ADRs the diff touches, GLOSSARY.md, the model unit>
+<AGENTS.md (Structure, Rules), the ADRs the diff touches, GLOSSARY.md or CONTEXT.md, the model unit>
 
 Report, per file and hunk:
 (a) a documented standard the diff breaks, citing the rule, ADR line or
