@@ -190,6 +190,8 @@ where it lives: today's date in the `Done` column of a `Plan` table, or
 `Closes #<n>` for an issue, so the merge closes it. Report what was created
 or changed, what was wired, the check result, those verdicts, and every choice
 the record did not settle. Then hand it to `review` as the Flows say (always
-for a feature or a bug; for a small change only when a user can see it);
-review also runs the feature, since a green check is not evidence that it
-runs.
+for a feature or a bug; for a small change only when a user can see it, and
+a change is small only if it stays inside one existing unit, touches nothing
+outside it (wiring, build, CI, an API doc) and makes no new decision; a
+new unit never is); review also runs the feature, since a green check is not
+evidence that it runs.

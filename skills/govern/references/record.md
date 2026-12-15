@@ -161,7 +161,8 @@ Feature: grill → build-unit → check → review. The review of the last piece
   (who, the rule, the refusal): build-unit → check → review.
   Needs a build decision the record does not make (layout, errors, a
   shared contract): govern (one point) first.
-Small change (one function, field or rule, no new decision):
+Small change (inside one existing unit, nothing outside it touched: no
+  wiring, build, CI or API doc; no new decision; a new unit never is):
   build-unit → check. review only when a user can see it.
 Bug: build-unit (bug path: failing reproduction first) → check → review.
   The same mistake before (a revert, an earlier fix), or a `not yet` rule
@@ -171,11 +172,12 @@ Drift or a check that flags old code: audit → build-unit, refactor or govern.
 How the code is built, set up or changed: govern.
 ```
 
-Branch on a fact the agent can check (sessions, a decision in the record, a
-revert in history, an accepted spec not yet built), not on how big the
-work feels. Every step is a keel skill and lands its result in this record
-(ADRs, the Rules table, the glossary, `docs/specs/`). Other installed skills
-are sources of stack knowledge (`sources.md`), never owners of a step.
+Branch on a fact the agent can check (sessions, the files a change touches,
+a decision in the record, a revert in history, an accepted spec not yet
+built), not on how big the work feels. Every step is a keel skill and lands
+its result in this record (ADRs, the Rules table, the glossary,
+`docs/specs/`). Other installed skills are sources of stack knowledge
+(`sources.md`), never owners of a step.
 
 ## `AGENTS.md`: Read first
 
