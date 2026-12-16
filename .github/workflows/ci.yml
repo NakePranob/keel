@@ -15,7 +15,7 @@ jobs:
           python-version: "3.12"
 
       - name: compile scripts
-        run: python3 -m py_compile skills/audit/scripts/scan.py tools/trigger_eval.py tools/trigger_matrix.py tools/skill-size.py tools/stale-claims.py
+        run: python3 -m py_compile skills/audit/scripts/scan.py skills/tidy/scripts/tidy.py tools/trigger_eval.py tools/trigger_matrix.py tools/skill-size.py tools/stale-claims.py
 
       - name: skill body size
         run: python3 tools/skill-size.py

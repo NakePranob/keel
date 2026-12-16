@@ -1,0 +1,12 @@
+[
+ {"query": "which worktrees can I delete?", "should_trigger": true},
+ {"query": "clean up the branches that were already merged", "should_trigger": true},
+ {"query": "the worktrees are eating my disk, which ones are finished?", "should_trigger": true},
+ {"query": "are there pull requests nobody has touched in weeks that we should close?", "should_trigger": true},
+ {"query": "remove the working copies left over from the parallel run", "should_trigger": true},
+ {"query": "delete the dead code in src/shared", "should_trigger": false},
+ {"query": "delete old bookings from the database every night", "should_trigger": false},
+ {"query": "which of the open tickets can be built at the same time?", "should_trigger": false},
+ {"query": "review this branch before I merge it", "should_trigger": false},
+ {"query": "create a branch and fix the booking date format", "should_trigger": false}
+]

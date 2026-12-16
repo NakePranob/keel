@@ -1,0 +1,16 @@
+[
+ {"query": "which of the open tickets can be built at the same time?", "should_trigger": true},
+ {"query": "what can we do together from the to-do list without them clashing", "should_trigger": true},
+ {"query": "there are six issues ready, work through all of them", "should_trigger": true},
+ {"query": "share the waiting tickets out between two agents", "should_trigger": true},
+ {"query": "T1 landed, what can start now and can any of it run side by side", "should_trigger": true},
+ {"query": "can these two bug fixes go in parallel or do they touch the same code", "should_trigger": true},
+ {"query": "split the accepted returns spec into tickets", "should_trigger": false},
+ {"query": "cut this feature into pieces we can build one by one", "should_trigger": false},
+ {"query": "build ticket T2 of the booking spec", "should_trigger": false},
+ {"query": "fix the total on the invoice page, it is off by one cent", "should_trigger": false},
+ {"query": "run the export and the email job at the same time in the worker", "should_trigger": false},
+ {"query": "two requests at the same time book the same room, fix it", "should_trigger": false},
+ {"query": "review this diff since main", "should_trigger": false},
+ {"query": "find what is drifting in this codebase", "should_trigger": false}
+]

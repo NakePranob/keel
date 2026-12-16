@@ -168,6 +168,7 @@ Change the request, an accepted spec or an ADR states in full, so nothing
 Bug: build-unit (bug path: failing reproduction first) → check → review.
   The same mistake before (a revert, an earlier fix), or a `not yet` rule
   broken: correct instead.
+Several pieces waiting: parallel; each piece then takes its own flow here.
 Same behaviour, better structure: refactor → check.
 Drift or a check that flags old code: audit → build-unit, refactor or govern.
 How the code is built, set up or changed: govern.

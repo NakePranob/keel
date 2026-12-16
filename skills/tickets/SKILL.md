@@ -115,12 +115,13 @@ tests enter, and `Cut confirmed: <owner, date>`.
 ## 6. Hand off
 
 The next ticket with nothing left before it goes to `build-unit`, with the spec
-and the ticket. Coding and closing tickets happen there. When all are done,
-`review` checks the whole against the spec, runs it, and marks the spec
-`built`.
+and the ticket. Two or more have nothing left before them → offer `parallel`,
+which finds out from the code whether they can be built together. Coding and
+closing tickets happen in `build-unit`. When all are done, `review` checks the
+whole against the spec, runs it, and marks the spec `built`.
 
 ## Report
 
 The spec's path, where the tickets are, the table, what the owner changed, the
-first startable ticket, and anything still open. Talk in the owner's words:
+tickets that can start, and anything still open. Talk in the owner's words:
 not seam.

@@ -62,7 +62,7 @@ Every feature goes through three, with a plan in between when it is big:
 | `build-unit` | build or change it, one failing test at a time; or fix a bug from a failing reproduction |
 | `review` | check the diff against the rules and the spec, look for bugs, run it for real, and mark the spec built |
 
-And four now and then:
+And six now and then:
 
 | Skill | When |
 |---|---|
@@ -70,6 +70,8 @@ And four now and then:
 | `correct` | the same mistake a second time, turned into a check |
 | `refactor` | fix code that breaks a rule, merge duplicates, split what grew too big |
 | `audit` | find what is wrong or has drifted in the whole codebase |
+| `parallel` | from work already waiting, find what can be built at the same time, and run it on your word, one agent each |
+| `tidy` | find worktrees, branches and open pull requests whose work has landed or was abandoned, and remove the ones you confirm |
 
 You don't need to name the skill. "add a settings screen" picks `build-unit`
 on its own, and `build-unit` opens `review` when it is done. It skips the

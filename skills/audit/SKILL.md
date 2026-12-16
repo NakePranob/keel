@@ -161,7 +161,8 @@ finding was handled or deliberately left.
 4. On the owner's yes, create the issues from the report (`gh issue create`, or
    write the files; security findings in the channel the table gives) and put
    their links in it. Creating a host issue posts to the host; without a yes,
-   write nothing there. Offer to start the first one.
+   write nothing there. Offer to start the first one, or `parallel` when
+   several can start.
 
 The audit never edits code, checks, ADRs or agent docs; its files
 are the report and, without host issues, `docs/issues/`.
