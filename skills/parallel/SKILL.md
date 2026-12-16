@@ -76,14 +76,22 @@ Machine: <free memory and disk> against <what one more takes> → <how many, and
         what takes turns>
 ```
 
-In the same message ask everything the run will need, each with a
-recommendation, so it does not stop for it later:
+Show the plan, then ask in the same turn for everything the run will need, so it
+does not stop for it later. Each is a question of its own with its own answer,
+in a question form when there is one:
 
-- the open choices the pieces carry;
+- each open choice a piece carries: what it decides, in words someone who has
+  not opened the piece can follow, the options and what each leads to, your
+  recommendation first, and one to leave that piece out for now;
 - how many agents at once: what the machine carries, and two at most unless the
   owner or the project says otherwise;
 - how far each piece goes alone. Recommend built, reviewed and handed in the way
   the project hands in a change, with the owner landing it.
+
+More than one form holds → first the choices that let something start soonest,
+then the rest. "Start" answers the plan, never a choice: one nobody answered
+keeps its piece waiting while the others go. Only the owner saying to take your
+recommendations settles them together.
 
 Nothing starts before the owner's yes, and the yes covers what it named and no
 more. Only one piece can start → say so and hand it to `build-unit`.
