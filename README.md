@@ -72,7 +72,9 @@ And four now and then:
 | `audit` | find what is wrong or has drifted in the whole codebase |
 
 You don't need to name the skill. "add a settings screen" picks `build-unit`
-on its own.
+on its own, and `build-unit` opens `review` when it is done. It skips the
+review only for a change it has already seen working in full, that nothing
+else relies on, and that one later commit could put right; the report says so.
 
 **Two ways in.** Plan first (`govern` once, then per feature `grill` →
 `tickets` → `build-unit`), or start from damage: when the owner corrects the

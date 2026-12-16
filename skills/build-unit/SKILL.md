@@ -187,11 +187,31 @@ leave it to govern.
 Then read the rules no check holds (`review` and `not yet` in the Rules table)
 against the diff and say, per rule, whether the work keeps it. Close the ticket
 where it lives: today's date in the `Done` column of a `Plan` table, or
-`Closes #<n>` for an issue, so the merge closes it. Report what was created
-or changed, what was wired, the check result, those verdicts, and every choice
-the record did not settle. Then hand it to `review` as the Flows say (always
-for a feature or a bug; for a small change only when a user can see it, and
-a change is small only if it stays inside one existing unit, touches nothing
-outside it (wiring, build, CI, an API doc) and makes no new decision; a
-new unit never is); review also runs the feature, since a green check is not
-evidence that it runs.
+`Closes #<n>` for an issue, so the merge closes it.
+
+## 9. Review, or say why not
+
+A review can cost several times what a tiny change did, and rarely finds more
+when everything the change does has already been seen. Suppose this diff is wrong
+in the way hardest to notice. It needs no review only when all three hold:
+
+- **It stays where you looked.** Nothing outside the unit relies on what it
+  changed: no caller, stored row, document or other system.
+- **You saw all of it.** Every path it adds or changes, the rare ones too, had a
+  test that failed first or was opened in the running app after the change. A
+  green check alone is not seeing.
+- **One later commit would put everything right**, the test in
+  `../govern/references/escalation.md`.
+
+Judge by these, not by the number of lines or by calling it a bug or a feature:
+one line can change what is stored. One that fails, or that you cannot tell →
+open the `review` skill now, before reporting the work done, committing or
+opening a PR; the owner does not have to ask. The last piece of a spec is always
+reviewed, since that review marks it built. Fix each `must` it finds here and
+run the check again; review the fix only if the fix itself fails the three.
+
+## Report
+
+What was created or changed, what was wired, the check result, the verdict per
+rule, every choice the record did not settle, and the review's verdict, or
+`Review: skipped` with the one line that makes each of the three true.

@@ -149,7 +149,11 @@ branches are in the file the agent always loads, adapted to the project:
 ```text
 Flows. Copy the matching flow into your task list before starting; keep a
 skipped step in the list with the reason. Open each skill's SKILL.md when
-its step starts; do not act on this summary of it.
+its step starts; do not act on this summary of it. Go on to the next step
+without being asked; stop only where a skill needs the owner's answer. A new
+message that changes the list keeps the steps still owed: asked to commit or
+open a PR, do the review first if it is owed.
+review is owed unless the last step of build-unit says this change needs none.
 
 Feature: grill → build-unit → check → review. The review of the last piece
   marks the spec built.
@@ -157,13 +161,10 @@ Feature: grill → build-unit → check → review. The review of the last piece
   session, has a step that needs the owner, or the owner asks for a plan.
   docs/specs/ already has an accepted file for it, not marked built: start at
   build-unit (its next startable ticket, if it was cut into tickets).
-  One behaviour that an accepted spec, ADR or the request fully states
-  (who, the rule, the refusal): build-unit → check → review.
   Needs a build decision the record does not make (layout, errors, a
   shared contract): govern (one point) first.
-Small change (inside one existing unit, nothing outside it touched: no
-  wiring, build, CI or API doc; no new decision; a new unit never is):
-  build-unit → check. review only when a user can see it.
+Change the request, an accepted spec or an ADR states in full, so nothing
+  about what it must do is left to ask: build-unit → check → review.
 Bug: build-unit (bug path: failing reproduction first) → check → review.
   The same mistake before (a revert, an earlier fix), or a `not yet` rule
   broken: correct instead.
@@ -172,12 +173,12 @@ Drift or a check that flags old code: audit → build-unit, refactor or govern.
 How the code is built, set up or changed: govern.
 ```
 
-Branch on a fact the agent can check (sessions, the files a change touches,
-a decision in the record, a revert in history, an accepted spec not yet
-built), not on how big the work feels. Every step is a keel skill and lands
-its result in this record (ADRs, the Rules table, the glossary,
-`docs/specs/`). Other installed skills are sources of stack knowledge
-(`sources.md`), never owners of a step.
+Branch on a fact the agent can check (sessions, a decision in the record, a
+revert in history, an accepted spec not yet built), not on how big the work
+feels. When a change needs no review is written in `build-unit` only. Every
+step is a keel skill and lands its result in this record (ADRs, the Rules
+table, the glossary, `docs/specs/`). Other installed skills are sources of
+stack knowledge (`sources.md`), never owners of a step.
 
 ## `AGENTS.md`: Read first
 
