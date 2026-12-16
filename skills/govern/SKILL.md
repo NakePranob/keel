@@ -107,7 +107,7 @@ violation per boundary; wait for it. No subagent → write them yourself and
 say so in the report.
 
 **3. Ask what the code does not answer.** `../grill/references/grilling.md` is
-the method: the whole frontier each round, until it is empty. What belongs on
+the method: one subject each round, until nothing is open. What belongs on
 the tree is every decision that would change a rule, the unit others copy or
 the next unit. Grow it from this project first, then check it against the
 applicable packs (`references/packs/`: `api`, `web`, `mobile`, `worker`,
