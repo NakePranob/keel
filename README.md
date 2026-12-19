@@ -1,299 +1,50 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="keel: your coding agent builds every feature the way your project decided" width="100%">
+  <img src="assets/banner.jpg" alt="keel: your coding agent builds every feature the way your project decided" width="100%">
 </p>
 
-Your coding agent builds every feature the way your project decided, not
-the way it happened to see last.
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#one-home-per-fact">The record</a> ·
+  <a href="#checks-seen-failing">Seen failing</a> ·
+  <a href="#status--scope">Status</a>
+</p>
 
-> **Version 1.0.** Its current form has run only on small trial projects in
-> TypeScript; earlier versions also ran on a few real ones, a Go module and a
-> Python service. Expect gaps; reports from other stacks are welcome.
+Your coding agent builds every feature the way your project **decided** — not the way it happened to see last.
 
-## Sound familiar?
+- Same folder layout, error format, and module boundaries across every feature.
+- Your own linter, types, and tests enforce what tools can catch — **seen failing before they count**.
+- Plain Markdown (`AGENTS.md`, `docs/adr/`, `QUESTIONS.md`). Zero keel config files, zero lock-in.
 
-- You ask for a new feature and the agent writes it differently from the
-  last one: another folder layout, another error format, another way to
-  talk to the database.
-- It imports another module's internals because nothing said not to.
-- The same helper ends up written three times in three places.
-- "Cancel an order" deletes the row, though the team agreed to keep history.
-- The rules exist in your head, or in a doc the agent skimmed.
-- There is a lint rule for it, but nobody has ever seen that rule fail.
+> **v1.0 note:** Tested in its current form on small TypeScript trial projects (earlier versions also ran on Go and Python). Reports from other stacks are welcome.
 
-## How it works
-
-keel calls a feature a *unit*: whatever your project repeats, such as an API
-module, a web route, a mobile screen or a background job.
-
-1. **Agree a small core.** What a unit is, where it lives, who may use whom,
-   which unit to copy and one check command. Each decision is written down in
-   your repo. Your own linter, types and tests hold it in CI once a mistake
-   or your decision calls for that (quick setup writes the rules first and
-   builds each check the first time the rule is broken).
-2. **Build from it.** New units are copied from the one you chose; changes follow
-   how the unit already works. CI fails when anyone breaks a rule.
-3. **Decide the rest when it comes up.** When a unit needs something nobody
-   has decided, the agent asks you first if a wrong guess could not be put
-   right later, and otherwise lists its choice for you at the end. Your answer
-   becomes a rule.
-4. **Catch drift.** An audit finds where the code has started doing one
-   thing two ways and turns each finding into an issue to fix or decide.
-   Before a launch, ask "are we ready for production?" and the audit also
-   checks what is costly to get wrong: secrets in history, routes with no
-   access check, migrations that destroy data, money in floating point,
-   retries that act twice, vulnerable dependencies, and whether errors,
-   health and rollback are in place. Every topic is passed, a finding, or
-   not checked with the reason.
-5. **Decide each feature before it is built.** keel questions you about
-   what a feature must do (who, the rules, what is refused, the edge cases,
-   each with a worked example) and, when anyone outside that chat will need the
-   answers, writes a spec: how it works, the rules, and what is not settled.
-6. **Review, verify, and learn.** A big feature becomes tickets you confirm, in
-   your issue tracker or under the spec; each diff is reviewed against the rules, the spec, and for bugs
-   neither mentions; a finished feature is driven on the running app; and the same
-   mistake twice becomes a rule, not a third fix.
-
-Every feature goes through three, with a plan in between when it is big:
-
-| Skill | When |
-|---|---|
-| `grill` | what the feature must do: a spec of numbered rules, each with an example you confirm |
-| `tickets` | only for work that spans sessions or needs you mid-way: the spec cut into pieces you confirm |
-| `build-unit` | build or change it, one failing test at a time; or fix a bug from a failing reproduction |
-| `review` | check the diff against the rules and the spec, look for bugs, run it for real, and mark the spec built |
-
-And six now and then:
-
-| Skill | When |
-|---|---|
-| `govern` | once to set up how code is built (quick takes minutes), then one decision at a time |
-| `correct` | the same mistake a second time, turned into a check |
-| `refactor` | fix code that breaks a rule, merge duplicates, split what grew too big |
-| `audit` | find what is wrong or has drifted in the whole codebase |
-| `parallel` | from work already waiting, find what can be built at the same time, and run it on your word, one agent each |
-| `tidy` | find worktrees, branches and open pull requests whose work has landed or was abandoned, and remove the ones you confirm |
-
-You don't need to name the skill. "add a settings screen" picks `build-unit`
-on its own, and `build-unit` opens `review` when it is done. It skips the
-review only for a change it has already seen working in full, that nothing
-else relies on, and that one later commit could put right; the report says so.
-
-**Two ways in.** Plan first (`govern` once, then per feature `grill` →
-`tickets` → `build-unit`), or start from damage: when the owner corrects the
-same thing twice, `correct` builds the rule from the real mistake. `audit` is the sweep between the two.
-
-Every question keel asks says what the code does today and gives options
-with their costs and a recommendation:
-
-```text
-Q4. How do features talk to each other?
-    Today: cart imports catalog/products.ts directly.
-    a) Only through each feature's index.ts. Costs: one export per use.
-    b) Anything goes. Costs: every feature can break every other.
-    Recommended: a), and the existing cart import becomes the first fix.
-```
-
-## The record is three places
-
-No config file, script or folder of keel's own: your linter, types and tests
-do the checking, and the rest is Markdown where every agent already looks.
-
-Where a decision goes depends on what happens when an agent gets it wrong:
-
-| | Goes |
-|---|---|
-| the code already shows it | nowhere |
-| a check catches it | the check, whose error says what to do instead |
-| nothing would complain | one row in the Rules table of `AGENTS.md` |
-| it takes more than a line to explain | its own file in `docs/`, with one line in `AGENTS.md` saying when to read it |
-
-So `AGENTS.md`, which every session loads, stays short (about 150 lines at
-most):
-
-```markdown
-| Rule | Why | Checked by |
-|---|---|---|
-| A new order status needs the owner's decision first | ADR 0004 | review |
-| A list says why it is empty | users took a filter for lost data | review |
-| A feature has only the folders catalog has | ADR 0002 | not yet: no one has broken it |
-```
-
-`review` means no tool can see it, so the `build-unit` and `review` skills read
-it against the diff. `not yet` says plainly that nothing holds the rule today;
-once a check does, the row goes.
-
-`docs/adr/` keeps the reason for the few decisions that are expensive to
-change, surprising, and had a real alternative, each accepted only by you: one
-decision per file, one to three sentences. Nobody needs to read one to work
-here. `QUESTIONS.md` has what still waits for your answer.
-
-**Each fact has one home**, and everything else links to it. The code and its
-tests say what the app does. A check or a row says what nobody may do. An ADR
-says why. A spec says what a feature must do until it is built; after that it is
-marked `built` and kept as a record. When a decision changes, its ADR is
-rewritten whole and the old file deleted, so nothing in `docs/adr/` is half
-true; git has the history.
-
-## A check is seen failing before it counts
-
-A check that has never failed may catch nothing. Before keel writes one, it
-settles with you the code the check must refuse, including a disguised
-version. Then it plants that code, runs your check, and removes it again.
-
-In one run CI was green. The boundary check was a string match, and it missed
-this:
-
-```ts
-export { findProduct } from "../catalog/./products.ts";
-```
-
-The check gets fixed, not the example. Once it resolves the path instead of
-matching the string, it goes red, and only then does it count.
-This is a step, not a system: nothing is stored, and nothing else has to be
-kept in step. After a major upgrade of the linter, ask keel to see the checks
-fail again.
-
-What this cannot stop is a pull request that loosens a lint config on
-purpose. The `review` skill looks for it, and CODEOWNERS on `AGENTS.md`,
-`docs/adr/` and the lint config, with branch protection, is what holds it.
-
-## Who it's for
-
-**A good fit:**
-- projects where no framework settles the structure for you (Next.js with
-  Supabase, Express, Go services, a monorepo of your own design);
-- teams where agents, or people new to the code, write much of it;
-- codebases that already show the same thing done two ways.
-
-**Probably not worth it:**
-- a throwaway prototype or a weekend script;
-- a project whose framework already decides layout and boundaries (Rails,
-  an Nx workspace with generators) and whose team follows it;
-- teams that will not answer questions about how the code should be built:
-  keel records decisions, it does not make them for you.
-
-## Quickstart
-
-```bash
-claude plugin marketplace add NakePranob/keel
-claude plugin install keel@keel
-```
-
-Then, in your project:
-
-```text
-you: set up conventions for this repo
-```
-
-**What the first session does.** The agent reads your code and states the
-structure in one message for you to confirm or correct. On a project that
-already has code that is the whole session (**quick**): it writes
-`AGENTS.md` with the order the skills run in, and builds a check only when
-a rule is first broken. Ask for **small** and it also asks what the first
-unit cannot be built without and builds those checks now. Everything
-else (errors, money, time, auth) is decided the first time a unit needs it.
-Small mode has not
-been timed with a real owner yet; on an existing Next.js + Supabase app it
-recorded three structure rules and left 8 questions.
-
-**What lands in your repo:**
-
-```text
-AGENTS.md            where things live, the rules no check catches, and the
-                     order the skills run in
-docs/adr/            why, for the few decisions that need a reason kept
-QUESTIONS.md         what still waits for your answer
-```
-
-Bigger features add `docs/specs/` and, when the running app was checked,
-`docs/verify/`. Later, `docs/refactor/` (one spec per refactor, in its PR) and
-`docs/audit/` (audit summaries). A one-line `CLAUDE.md` (`@AGENTS.md`) is
-added if you have none.
-
-**When keel asks you.** At once when a wrong guess, once shipped, could not be
-put right by a later commit: something would remain for people, in stored
-data, or for anyone who came to rely on it. Everything else is asked together
-at the end of the task. Busy? The agent goes ahead with its recommendations,
-marks each one `proposed`, and lists the questions in `QUESTIONS.md`.
-
-**What always waits for your yes:** changes to CI, Git hooks or agent
-hooks, installing a skill (one yes per skill), opening an issue on your host,
-and rewriting existing code. Code that
-breaks a new rule can stay as a lint exception with a reason and an end date.
-
-## Why not just AGENTS.md, or a lint rule?
-
-- **AGENTS.md alone** is prose. The agent may skim it, and nothing fails
-  when code ignores it. keel keeps it short: what a check can catch goes
-  in the check, and what is left says plainly that nothing catches it.
-- **A lint rule alone** (eslint-plugin-boundaries, dependency-cruiser,
-  ArchUnit) can enforce a rule, but someone has to decide the rule, keep the
-  config honest, and show that it actually fails. keel does the deciding
-  with you, uses that tool, and sees the check fail before trusting it.
-- **A template generator** gives you the first copy. keel copies a real unit
-  your CI already builds, and the agent reads the decisions that unit can't
-  show before changing one.
-- **An AI reviewer on every PR** catches problems after they are written,
-  every time. keel decides once and lets a deterministic check hold it.
-
-## With other skills
-
-keel covers the whole flow itself, from the first question about a feature
-to the review of its diff; it does not hand a step to another workflow
-skill set. Other skills serve as sources of stack knowledge only.
-
-keel holds what your project decided; it carries no React, Go or database
-know-how of its own. Before it asks how your code should be split, it looks
-for a source for your stack: a skill you already have installed, then skills
-it finds on [skills.sh](https://www.skills.sh/), then the official docs for
-the versions in your manifest. It reads each skill first, says what it
-overlaps with, and asks you about each one; a skill is installed in the
-project only, never for your whole machine. The same happens when a feature
-brings in a technology the project has not used. Each topic gets one source,
-and `AGENTS.md` says that where a skill and your record disagree, the record
-wins. A skill's advice becomes a rule only when you decide it, and is then
-checked by your own linter like any other rule.
-
-## Status
-
-- **Tested on:** by the authors, mostly with earlier versions: a Node API,
-  Next.js, a Nuxt + NestJS monorepo, and an existing Next.js + Supabase app.
-- **Not yet tested in this form:** other languages (the skills are written for
-  any stack and use the tools your project already runs), `correct` and
-  `refactor`, `audit` beyond one small made-up repo, small mode with a real
-  owner, the audit-to-issue flow on a live repository, the readiness pass
-  on a real launch (its evals exist, `evals/audit-readiness*`).
-- **No lock-in.** Everything lives in your repo as Markdown and your own
-  lint and tests. Remove keel and CI still holds the rules.
-- **Out of scope:** visual design, deploy, infrastructure, setting up
-  monitoring (the readiness pass reports its absence), and fixing security
-  issues the audit finds. keel names what's missing and
-  leaves those to you. Business rules are decided with you in `grill`;
-  keel does not invent them.
+---
 
 ## Install
 
-**Claude Code** (installs as a plugin):
+### Claude Code (recommended)
 
 ```bash
 claude plugin marketplace add NakePranob/keel
 claude plugin install keel@keel
 ```
 
-**Any other agent** reads the same [Agent Skills](https://agentskills.io)
-folders. The quickest way:
+### Any other agent (Codex, Gemini CLI, Cursor, Copilot, Antigravity)
 
 ```bash
 npx skills add NakePranob/keel
 ```
 
-Or copy the skills yourself. Get them once:
+<details>
+<summary>Manual copy or symlink paths per agent</summary>
+
+Clone once:
 
 ```bash
 git clone https://github.com/NakePranob/keel ~/keel
 ```
 
-Then, from your project's root, copy them where your agent looks:
+Then copy `~/keel/skills/*` into your agent's skills directory (from your project root):
 
 | Agent | This project | Every project |
 |---|---|---|
@@ -303,49 +54,187 @@ Then, from your project's root, copy them where your agent looks:
 | Cursor | `.cursor/skills/` | `~/.cursor/skills/` |
 | GitHub Copilot | `.github/skills/` | `~/.copilot/skills/` |
 
-For example, Codex in this project:
+Example (Codex, current project):
 
 ```bash
 mkdir -p .agents/skills && cp -R ~/keel/skills/* .agents/skills/
 ```
 
-Gemini CLI can link instead of copy, so `git pull` in `~/keel` updates it:
+Gemini CLI can symlink instead of copy so `git pull` updates it:
 
 ```bash
 gemini skills link ~/keel
 ```
 
-These paths change between releases; if a skill does not show up, check your
-agent's skills docs. In Gemini CLI, run `/skills list` to see what it found.
+*Paths change between agent releases; in Gemini CLI run `/skills list` to verify.*
 
-The agent needs a shell; the audit also uses `python3`, and opens issues with
-`gh` when it is available. keel is developed and tested on Claude Code. On
-other agents the skills work the same, except the Claude Code hooks that
-`govern` can install: they do nothing there, while the lint and CI checks
-still hold. The `PreToolUse` hook is the only guard that stops an agent
-editing the record while it works, and it exists in Claude Code only;
-elsewhere, CI and branch protection are what hold it.
+</details>
 
-## Develop
+**Requirements:** A shell for the agent. `audit` also uses `python3` (and `gh` to open issues when available). `govern` hooks exist on Claude Code only; elsewhere, CI and branch protection enforce the same checks.
+
+---
+
+## Quickstart
+
+In your project, just ask:
+
+```text
+set up conventions for this repo
+```
+
+1. **Confirm the structure.** keel reads your repo and summarizes your unit layout and conventions in one message for you to confirm or tweak.
+2. **Quick or Small.** On an existing repo, **quick** writes `AGENTS.md` and builds each check the first time a rule is broken. Ask for **small** to agree on the core rules and build their checks right away.
+3. **Build normally.** You never need to name a skill — say `"add a settings screen"` and keel runs `build-unit` (and opens `review` when done).
+
+What lands in your repo:
+
+```text
+AGENTS.md        where things live, rules no check catches, skill order
+docs/adr/        1–3 sentence reasons for costly, surprising decisions
+QUESTIONS.md     decisions still waiting on your answer
+```
+
+*(Bigger features add `docs/specs/`, `docs/verify/`, `docs/refactor/`, or `docs/audit/`. A one-line `CLAUDE.md` containing `@AGENTS.md` is added if you have none.)*
+
+---
+
+## How it works
+
+<p align="center">
+  <img src="assets/workflow.jpg" alt="keel workflow: core feature loop (grill, tickets, build-unit, review) and supporting skills (govern, correct, refactor, audit, parallel, tidy)" width="100%">
+</p>
+
+keel calls any repeated piece of your project a **unit** — an API module, a web route, a mobile screen, or a background job.
+
+### Core feature loop
+
+| Skill | What it does |
+|---|---|
+| `grill` | Interviews you on what a feature must do (who, rules, refusals, edge cases with examples) → writes a spec in `docs/specs/` |
+| `tickets` | *Optional.* Cuts big multi-session work into ordered pieces you confirm |
+| `build-unit` | Copies the canonical unit you chose; builds or fixes one failing test at a time |
+| `review` | Checks the diff against rules, spec, and hidden bugs — then runs the real app to verify |
+
+### When you need them
+
+| Skill | When to use it |
+|---|---|
+| `govern` | Set up conventions once (`quick` or `small`), or record one decision later |
+| `correct` | Same mistake happened twice → turn it into a check, not a third fix |
+| `refactor` | Split oversized files, merge duplicates, or bring drifting code back in line |
+| `audit` | Sweep the whole repo for drift, bugs, security issues, or launch readiness |
+| `parallel` | Find independent waiting work and run it in parallel, one agent each |
+| `tidy` | Find finished or abandoned worktrees, branches, and PRs to remove with your yes |
+
+Every question keel asks states what the code does today, compares options with their costs, and recommends one:
+
+```text
+Q4. How do features talk to each other?
+    Today: cart imports catalog/products.ts directly.
+    a) Only through each feature's index.ts. Costs: one export per use.
+    b) Anything goes. Costs: every feature can break every other.
+    Recommended: a), and the existing cart import becomes the first fix.
+```
+
+---
+
+## One home per fact
+
+<p align="center">
+  <img src="assets/record.jpg" alt="Three places in your repo: deterministic checks in CI, AGENTS.md for un-checked rules, and docs/adr plus QUESTIONS.md" width="100%">
+</p>
+
+No duplicated docs. Every rule lives in the highest layer that can hold it:
+
+| Situation | Where it goes |
+|---|---|
+| The code already shows it | Nowhere |
+| A tool can catch it | Your linter, types, or tests (error says what to do instead) |
+| No tool catches it yet | One row in `AGENTS.md` (`review` or `not yet`) |
+| Needs more than a line | Its own file in `docs/`, linked from `AGENTS.md` |
+
+```markdown
+| Rule | Why | Checked by |
+|---|---|---|
+| A new order status needs the owner's decision first | ADR 0004 | review |
+| A list says why it is empty | users took a filter for lost data | review |
+| A feature has only the folders catalog has | ADR 0002 | not yet: no one has broken it |
+```
+
+When a decision changes, its ADR is rewritten whole and the old file is deleted — git keeps the history.
+
+---
+
+## Checks seen failing
+
+<p align="center">
+  <img src="assets/seen-failing.jpg" alt="Naive string-match rule misses a disguised import and stays falsely green; path-resolved rule catches it and turns CI red" width="100%">
+</p>
+
+A rule that has never failed might catch nothing. Before keel trusts a check, it plants a **disguised violation**, confirms CI goes red, and removes the probe.
+
+What always waits for your explicit yes:
+- Changes to CI, Git hooks, or agent hooks
+- Installing an external stack skill (one yes per skill, project-only)
+- Opening issues on your host or rewriting existing code
+
+*(Busy? keel proceeds with its recommendation, marks it `proposed`, and logs open items in `QUESTIONS.md`. Decisions that can't be undone after shipping always pause for your answer first.)*
+
+---
+
+## Why not just…?
+
+| Alternative | Gap | What keel adds |
+|---|---|---|
+| `AGENTS.md` alone | Prose agents can skim; nothing fails | Keeps it short; moves enforceable rules into real checks |
+| Lint rule alone | Nobody proves the rule catches bypasses | Decides the rule with you and sees it fail before trusting it |
+| Template generator | Only helps on day one | Copies a real unit your CI builds and tracks unwritten rules |
+| AI PR reviewer | Catches the same mistake on every PR | Decides once and lets a deterministic check hold it forever |
+
+**With other skills:** keel carries no framework know-how of its own. When it needs stack advice, it looks for installed skills, [skills.sh](https://www.skills.sh/), or official docs — your project's record always wins on conflict.
+
+---
+
+## Who it's for
+
+**Good fit**
+- Projects where no framework dictates structure (Next.js + Supabase, Express, Go services, custom monorepos)
+- Teams where coding agents or new contributors write lots of code
+- Codebases already showing the same thing done two ways
+
+**Probably overkill**
+- Throwaway prototypes or weekend scripts
+- Strongly opinionated frameworks (Rails, Nx with generators) that the team already follows
+- Teams that don't want to answer questions — keel records decisions, it doesn't invent them
+
+---
+
+## Status & Scope
+
+- **Tested on:** Node API, Next.js, Nuxt + NestJS monorepo, and an existing Next.js + Supabase app (mostly earlier versions).
+- **Not yet tested in v1.0:** Languages beyond TypeScript (skills are stack-agnostic), `correct`/`refactor` in the wild, `audit` beyond a small sample repo, `small` mode with a real owner, live audit-to-issue creation, and launch readiness on a real release (`evals/audit-readiness*` exist).
+- **Out of scope:** Visual design, deploy, infrastructure, monitoring setup (readiness reports if absent), and fixing security issues found by `audit`.
+- **Zero lock-in:** Remove keel anytime and your checks and Markdown keep working.
+
+<details>
+<summary>Develop &amp; run checks</summary>
 
 ```bash
-claude --plugin-dir .                       # try it in one session
+claude --plugin-dir .                        # try locally in one session
 claude plugin validate . --strict
 python3 skills/audit/scripts/test_scan.py
 python3 tools/skill-size.py
-python3 tools/trigger_matrix.py --fixture <project dir> --runs 1
 python3 tools/stale-claims.py
+python3 tools/trigger_matrix.py --fixture <project dir> --runs 1
 ```
 
-CI runs all but the first and the trigger matrix on every push and pull
-request (`.github/workflows/ci.yml`). Trigger evals need a real project:
-`python3 tools/trigger_eval.py skills/build-unit --fixture <project dir>`.
-Behavioural evals need Claude Code 2.1.269+ and a model call:
-`claude plugin eval . --scaffold --allow-tools Write Edit Bash --runs 1`.
+Trigger evals: `python3 tools/trigger_eval.py skills/build-unit --fixture <project dir>`
+Behavioural evals (Claude Code 2.1.269+): `claude plugin eval . --scaffold --allow-tools Write Edit Bash --runs 1`
+
+</details>
+
+---
 
 ## License
 
-[MIT](LICENSE). Parts of `grill`, `tickets`, `govern`, `review`, `correct` and
-`build-unit` are adapted from [Matt Pocock's skills](https://github.com/mattpocock/skills) and
-Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (both
-MIT): see [third-party notices](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). Parts of `grill`, `tickets`, `govern`, `review`, `correct`, and `build-unit` are adapted from [Matt Pocock's skills](https://github.com/mattpocock/skills) and Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (both MIT) — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
