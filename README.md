@@ -101,7 +101,7 @@ QUESTIONS.md     decisions still waiting on your answer
 ## How it works
 
 <p align="center">
-  <img src="assets/workflow.jpg" alt="keel workflow: core feature loop (grill, tickets, build-unit, review) and supporting skills (govern, correct, refactor, audit, parallel, tidy)" width="100%">
+  <img src="assets/workflow.jpg" alt="keel workflow: core feature loop (grill, tickets, build-unit, review) and supporting skills (govern, correct, refactor, audit, parallel, goal, tidy)" width="100%">
 </p>
 
 keel calls any repeated piece of your project a **unit** — an API module, a web route, a mobile screen, or a background job.
