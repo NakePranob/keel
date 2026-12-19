@@ -124,6 +124,7 @@ keel calls any repeated piece of your project a **unit** — an API module, a we
 | `refactor` | Split oversized files, merge duplicates, or bring drifting code back in line |
 | `audit` | Sweep the whole repo for drift, bugs, security issues, or launch readiness |
 | `parallel` | Find independent waiting work and run it in parallel, one agent each |
+| `goal` | Drive a settled ticket queue through `build-unit` → `review` (sequential or parallel) until done or blocked |
 | `tidy` | Find finished or abandoned worktrees, branches, and PRs to remove with your yes |
 
 Every question keel asks states what the code does today, compares options with their costs, and recommends one:
