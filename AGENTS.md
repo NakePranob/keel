@@ -4,7 +4,7 @@
 
 ### Issue tracker
 
-Issues and specs are markdown files in `docs/issues/`.
+Issues are markdown files in `docs/issues/`; specs are markdown files in `docs/specs/`.
 
 ### Domain docs
 

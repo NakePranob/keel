@@ -15,7 +15,7 @@ import sys
 months = int(sys.argv[sys.argv.index("--months") + 1]) if "--months" in sys.argv else 6
 root = pathlib.Path(__file__).resolve().parent.parent / "skills"
 today = datetime.date.today()
-mark = re.compile(r"checked (\d{4})-(\d{2})(?:-\d{2})?")
+mark = re.compile(r"\b(?:checked|written)\s+(\d{4})-(\d{2})(?:-\d{2})?", re.I)
 stale = 0
 for f in sorted(root.rglob("*.md")):
     if "-workspace" in str(f) or "/evals/" in str(f):

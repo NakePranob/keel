@@ -123,8 +123,8 @@ keel calls any repeated piece of your project a **unit** — an API module, a we
 | `correct` | Same mistake happened twice → turn it into a check, not a third fix |
 | `refactor` | Split oversized files, merge duplicates, or bring drifting code back in line |
 | `audit` | Sweep the whole repo for drift, bugs, security issues, or launch readiness |
-| `parallel` | Find independent waiting work and run it in parallel, one agent each |
-| `goal` | Drive a settled ticket queue through `build-unit` → `review` (sequential or parallel) until done or blocked |
+| `parallel` | Find independent waiting work and run it concurrently in separate worktrees with your yes |
+| `goal` | Drain a settled ticket queue sequentially (1 commit per ticket, rollback on block) until done or blocked |
 | `tidy` | Find finished or abandoned worktrees, branches, and PRs to remove with your yes |
 
 Every question keel asks states what the code does today, compares options with their costs, and recommends one:
@@ -214,8 +214,8 @@ What always waits for your explicit yes:
 
 - **Tested on:** Node API, Next.js, Nuxt + NestJS monorepo, and an existing Next.js + Supabase app (mostly earlier versions).
 - **Not yet tested in v1.0:** Languages beyond TypeScript (skills are stack-agnostic), `correct`/`refactor` in the wild, `audit` beyond a small sample repo, `small` mode with a real owner, live audit-to-issue creation, and launch readiness on a real release (`evals/audit-readiness*` exist).
-- **Out of scope:** Visual design, deploy, infrastructure, monitoring setup (readiness reports if absent), and fixing security issues found by `audit`.
-- **Zero lock-in:** Remove keel anytime and your checks and Markdown keep working.
+- **Out of scope:** Visual aesthetics (palette, typography, layout rhythm — token & UI primitive usage boundaries are in scope), deploy, infrastructure, monitoring setup (readiness reports if absent), and fixing security issues found by `audit`.
+- **Zero lock-in:** Remove keel anytime and your checks and Markdown keep working. (Install the full `keel` skill suite together; skills link to sibling references.)
 
 <details>
 <summary>Develop &amp; run checks</summary>

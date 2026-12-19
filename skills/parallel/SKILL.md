@@ -5,8 +5,9 @@ description: >-
   spoiling each other, and on the owner's word run them to the end, one agent
   each. Use when the owner asks what can be done at the same time or together,
   what to start next from several waiting pieces, to share existing work out
-  between agents, or to work through a whole list. The pieces already exist:
-  cutting a feature into them is tickets; building one is build-unit.
+  between agents, or run several ready pieces concurrently in separate
+  worktrees. Finishing a single queue sequentially end-to-end is goal; cutting
+  a feature into tickets is tickets; building one is build-unit.
 ---
 
 # Parallel
@@ -106,7 +107,11 @@ report. It follows the project's Flows from there, as if it were the only one:
 `build-unit` through to `review`, or the skill its kind of work starts with.
 
 - It needs to change something its brief did not name → it stops before the
-  edit and says so; group again with that fact.
+  edit and says so; group again with that fact. For a bug fix under `parallel`,
+  report matching faults outside the brief instead of editing them.
+- It must **not** edit shared index files (`## Plan` table, `QUESTIONS.md`,
+  `docs/verify/feature-map.md`); report those updates in the summary so the
+  coordinator applies them when landing.
 - It meets a question only the owner can answer → that piece is parked with the
   question, and the others go on.
 - It reports done → a claim. Read its diff, the check's result and the review's

@@ -36,9 +36,11 @@ Before driving the feature, check that the environment can answer:
 - required env vars are present (names only, never values);
 - the local sign-in works, if the app needs one.
 
-If any of these fails, stop and report **fail** with what is missing and
-the command output. An app that cannot start is not "verified". Never skip
-the scenario and call it a pass.
+If any of these fails because **this diff broke startup**, stop and report
+**fail** (`must`) with the command output. If it fails because the
+**environment lacks prerequisites** (Docker, cloud OAuth, secrets, simulator),
+stop and report **not run (unproven)** with what is missing so the owner can
+run it or supply env — never call it a pass and never loop on it.
 
 ## 3. Drive
 
@@ -61,9 +63,10 @@ say it was not driven.
 ## 4. Evidence
 
 Put the evidence in the review report, one line per rule: `Rule 1: pass —
-<what you saw>`. Save files to `docs/verify/<YYYY-MM-DD>-<slug>/` only for
-what a line cannot hold: a screenshot, an HTML snapshot, a wide response
-body. Never commit a run log; it is stale after the next commit.
+<what you saw>`. Save files to `docs/verify/<YYYY-MM-DD>-<slug>/` (gitignored run evidence,
+never committed) only for what a line cannot hold: a screenshot, an HTML
+snapshot, a wide response body. Never commit a run log; it is stale after the
+next commit.
 
 Do not write a summary that says "works" without the per-rule lines. A
 criterion that was not driven is `not run` with the reason, never `pass`.
@@ -77,12 +80,11 @@ running is a bug in the verification.
 
 ## 6. Update the feature map
 
-Only when the app has a launch command a later run would have to rediscover:
-in `docs/verify/feature-map.md`, one row per feature: what it is, how to
-launch it, the seam to drive, one known-good evidence folder, and anything
-that must exist first (seed data, a local account). This is what makes the
-next verification minutes instead of an investigation. Keep it current when a
-feature's entry point moves.
+Only when the app has a launch command a later run would have to rediscover
+(under `parallel`, report the row instead of editing this file):
+in `docs/verify/feature-map.md` (committed), one row per feature: what it is,
+how to launch it, the seam to drive, and anything that must exist first (seed
+data, a local account). Keep it current when a feature's entry point moves.
 
 ## 7. Report
 

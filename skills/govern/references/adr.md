@@ -29,9 +29,10 @@ Status: proposed | accepted, <who>, <YYYY-MM-DD>
 the alternative.>
 ```
 
-One decision per file. The file name is the decision too
-(`0004-cancel-keeps-the-order.md`, not `0004-orders.md`), so `ls docs/adr` is
-the index. Number after the highest ever used. Add a line only when the next
+One decision per file. The file name is the date plus the decision
+(`<YYYY-MM-DD>-cancel-keeps-the-order.md`, not `0004-orders.md`), so
+`ls docs/adr` is the index and parallel branches never collide on sequence
+numbers. Add a line only when the next
 reader would be misled without it: an alternative someone will propose again, a
 consequence nobody would guess, the source it rests on
 (`<skill or URL>, checked <date>`), the check that holds it

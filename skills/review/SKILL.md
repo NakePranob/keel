@@ -18,8 +18,10 @@ said, and is it right in itself, whatever the rules and the spec say. Each is
 reported on its own, so one cannot hide another.
 
 This skill changes no code. It does not fix, format, comment on the PR, or
-commit; running the app (step 6) touches only scratch data it cleans up. The
-one thing it writes to the record is a finished spec's status (step 9).
+commit; running the app (step 6) touches only scratch data it cleans up and
+writes gitignored evidence under `docs/verify/<date>-<slug>/` (plus a row in
+`docs/verify/feature-map.md` when launch steps are new). The one other record
+update is a finished spec's status (step 9).
 
 Asked only "does it really work", with no diff to read: do step 6 alone.
 
@@ -114,8 +116,10 @@ it: what nobody wrote down is exactly what this pass is for.
 When the change is something a user or another system can see, launch the
 app, check it is healthy, drive each confirmed example from the spec,
 then try to break it, put the evidence in the report and clean up;
-`references/run.md` holds the steps. An app that cannot start is a `must`
-finding. A change no one can see (a rename, an
+`references/run.md` holds the steps. If the diff breaks app startup, that is a
+`must` finding; if the environment lacks prerequisites (Docker, cloud OAuth,
+secrets, simulator), report `not run (unproven)` and escalate to the owner
+instead of looping. A change no one can see (a rename, an
 internal helper) skips this and says so.
 
 ## 7. Blast radius, when the change is shared
@@ -136,8 +140,9 @@ by the report being deleted"), and get it as far down this list as is cheap:
 Paste the command and its output for step 4 or 5. Stop at 3 only when the
 walk is short enough to state in one paragraph. Look where a symbol search
 stops: the library's source at its pinned version, when the code runs
-(microtasks, teardown, retries), and formats another service or language
-reads (JSON, a DB column, a wire format). If you cannot get past 3, report
+(microtasks, teardown, retries), previously deployed app versions / existing
+stored rows, and formats another service or language reads (JSON, a DB column,
+a wire format). If you cannot get past 3, report
 `unproven` with what would settle it. Listing callers is not the answer; a
 search that finds no caller is evidence, and it names what it searched.
 
@@ -190,7 +195,8 @@ harms a user, the data or the security of the system. `should` is worth fixing
 but harms nobody yet. `unproven` is a gap in the evidence: say what would
 settle it. The report says what to change, or that the diff is ready.
 
-**Close the spec** when the verdict is `ready`, every one of its rules is built,
+**Close the spec** when the verdict is `ready`, every one of its rules is built
+and verified together (not only the final ticket's diff),
 no other ticket is open, and the reviewed code is what is checked out: set its status
 to `built (<YYYY-MM-DD>)`, and delete its `Plan` table if it has one. Its rules
 stay as the record of what was decided. Anything still under `Not settled` goes

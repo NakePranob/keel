@@ -28,4 +28,7 @@
 - **The model unit shows.** A list, a form that saves, offline or error
   handling, and the loading, empty and error states.
 
-Look and feel is design work, not a convention: no check proves it.
+Look and feel is design work, not a convention: no check proves it. Token and
+UI-primitive usage boundaries (importing primitives from the UI folder the
+project chose in `AGENTS.md`, banning raw hex/arbitrary values outside token
+definitions) **are** enforceable rules; discover stack tools via `sources.md`.

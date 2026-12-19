@@ -1,7 +1,7 @@
 [
  {"query": "which of the open tickets can be built at the same time?", "should_trigger": true},
  {"query": "what can we do together from the to-do list without them clashing", "should_trigger": true},
- {"query": "there are six issues ready, work through all of them", "should_trigger": true},
+ {"query": "there are six independent issues ready, split them across worktrees", "should_trigger": true},
  {"query": "share the waiting tickets out between two agents", "should_trigger": true},
  {"query": "T1 landed, what can start now and can any of it run side by side", "should_trigger": true},
  {"query": "can these two bug fixes go in parallel or do they touch the same code", "should_trigger": true},

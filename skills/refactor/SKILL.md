@@ -1,15 +1,10 @@
 ---
 name: refactor
 description: >-
-  Refactor code: change its structure while what it does stays the same.
-  Open it before splitting a file that is too big, moving copied code into
-  one shared function or component, renaming or moving across the code,
-  deleting dead code, or bringing existing code back in line when it fails a
-  boundary check, breaks a convention or sits under a lint exception; also to
-  write the plan (a refactor spec) before anyone restructures. However simple
-  it looks: behaviour is pinned by tests first, then moved in steps that each
-  pass the check. A change in behaviour is build-unit; deciding the convention
-  is govern.
+  Refactor code without changing behaviour: split oversized files, merge
+  duplicates, rename across the repo, delete dead code, or fix convention/lint
+  violations. Pins behaviour with tests first, then moves in green steps.
+  Behaviour changes are build-unit; setting conventions is govern.
 ---
 
 # Refactor
@@ -42,7 +37,8 @@ reviewer's comment.
 A finding names one place; the same problem is usually in several. Search
 the whole project for every copy, every caller of what will move, and every
 place that does the same thing a second way. The refactor covers all of
-them, or the spec lists the ones it leaves and why.
+them, or the spec lists the ones it leaves and why (for a `Legacy (frozen)`
+zone, opportunistic vertical-slice migration is valid).
 
 For a duplicate, decide where the one copy goes:
 

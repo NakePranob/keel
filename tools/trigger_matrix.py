@@ -53,6 +53,8 @@ def main():
     ap.add_argument("--jobs", type=int, default=3, help="skills evaluated in parallel")
     ap.add_argument("--skill", action="append", default=None, help="limit to a skill name (repeatable)")
     ap.add_argument("--fail-under", type=float, default=0.8)
+    ap.add_argument("--joint", action="store_true",
+                    help="inject ALL skills at once and print an NxN confusion matrix")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     if not os.path.isdir(a.fixture):
@@ -62,6 +64,78 @@ def main():
     skills = skill_dirs(a.skill)
     if not skills:
         sys.exit("no skill has evals/trigger.json")
+
+    if a.joint:
+        import shutil
+        import subprocess
+        import tempfile
+        import uuid
+
+        all_skills = skill_dirs()
+        descs = {os.path.basename(s): runner.description(s) for s in all_skills}
+        tags = {n: f"{n}-skill-{uuid.uuid4().hex[:6]}" for n in descs}
+        confusion = {}
+        misroutes = 0
+        queries = []
+        for s in skills:
+            sname = os.path.basename(s)
+            cases = json.load(open(os.path.join(s, "evals", "trigger.json"), encoding="utf-8"))
+            for c in cases:
+                if c.get("should_trigger"):
+                    queries.append((sname, c["query"]))
+
+        def run_joint(item):
+            expected, query = item
+            work = tempfile.mkdtemp(prefix="trigger-joint-")
+            try:
+                shutil.copytree(fixture, work, dirs_exist_ok=True)
+                cmds = os.path.join(work, ".claude", "commands")
+                os.makedirs(cmds, exist_ok=True)
+                for n, desc in descs.items():
+                    with open(os.path.join(cmds, tags[n] + ".md"), "w", encoding="utf-8") as f:
+                        f.write("---\ndescription: |\n  %s\n---\n\n# %s\n\nThis skill handles: %s\n" % (desc, n, desc))
+                env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+                cmd = ["claude", "-p", query, "--output-format", "stream-json", "--verbose",
+                       "--max-turns", str(a.max_turns)]
+                try:
+                    out = subprocess.run(cmd, cwd=work, env=env, stdin=subprocess.DEVNULL,
+                                         capture_output=True, text=True, timeout=a.timeout).stdout
+                except subprocess.TimeoutExpired as e:
+                    out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+                called = []
+                for line in out.splitlines():
+                    try:
+                        ev = json.loads(line)
+                    except ValueError:
+                        continue
+                    if ev.get("type") != "assistant":
+                        continue
+                    for c in ev["message"].get("content", []):
+                        if c.get("type") == "tool_use" and c.get("name") == "Skill":
+                            sk = str(c.get("input", {}).get("skill", ""))
+                            for n, tag in tags.items():
+                                if tag in sk or sk.split(":")[-1] == n:
+                                    if n not in called:
+                                        called.append(n)
+                return expected, called[0] if called else "NONE", query
+            finally:
+                shutil.rmtree(work, ignore_errors=True)
+
+        with ThreadPoolExecutor(a.workers) as pool:
+            rows = list(pool.map(run_joint, queries))
+        for exp, got, q in rows:
+            confusion.setdefault(exp, {})
+            confusion[exp][got] = confusion[exp].get(got, 0) + 1
+            if got != exp:
+                misroutes += 1
+                print(f"MISROUTE expected={exp} got={got}: {q}")
+        if a.json:
+            print(json.dumps(confusion, indent=2, ensure_ascii=False))
+        else:
+            print("\nJoint confusion counts (expected -> {triggered: count}):")
+            for exp in sorted(confusion):
+                print(f"  {exp}: {confusion[exp]}")
+        sys.exit(1 if misroutes else 0)
 
     def one(skill):
         try:

@@ -55,3 +55,7 @@
 
 Look and feel (palette choice, layout rhythm, visual style) is design work,
 not a convention: no check proves it. Leave it to the design system's owner.
+Token and UI-primitive usage boundaries (importing primitives from the UI
+folder the project chose in `AGENTS.md`, banning raw hex/arbitrary values
+outside token definitions) **are** enforceable rules; discover stack tools via
+`sources.md`.

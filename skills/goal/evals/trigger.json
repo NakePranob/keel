@@ -1,0 +1,12 @@
+[
+ {"query": "finish all the settled tickets in docs/issues one by one until done", "should_trigger": true},
+ {"query": "drain the ticket queue sequentially and stop only on blockers", "should_trigger": true},
+ {"query": "work through the remaining tickets end-to-end, one commit per ticket", "should_trigger": true},
+ {"query": "run goal on the accepted auth spec tickets", "should_trigger": true},
+ {"query": "which of the open tickets can be built at the same time?", "should_trigger": false},
+ {"query": "there are six independent issues ready, split them across worktrees", "should_trigger": false},
+ {"query": "split the accepted returns spec into tickets", "should_trigger": false},
+ {"query": "build ticket T2 of the booking spec", "should_trigger": false},
+ {"query": "fix the total on the invoice page, it is off by one cent", "should_trigger": false},
+ {"query": "review this diff since main", "should_trigger": false}
+]

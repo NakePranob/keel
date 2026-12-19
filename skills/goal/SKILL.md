@@ -1,68 +1,61 @@
 ---
 name: goal
 description: >-
-  Work through a queue of already-settled tickets until the queue is done or
-  every remaining ticket is blocked, following keel's flow (build-unit then
-  review per ticket). Decides whether to run tickets sequentially or borrow
-  parallel ideas for independent tickets, using git worktrees only when running
-  in parallel.
+  Finish a queue of already-settled tickets sequentially in the current working
+  copy until done or every remaining ticket is blocked. Use when the owner
+  wants to drain a ticket queue end-to-end. Running independent tickets in
+  parallel worktrees is parallel; cutting a spec into tickets is tickets.
 ---
 
 # Goal
 
-Drive a queue of settled tickets (`docs/issues/` or wherever `AGENTS.md` keeps
-work) to completion using keel's existing flow: `build-unit` → `review` per
-ticket. Keep no extra config or state files — progress and open questions live
-in the tickets and `QUESTIONS.md`.
+Drive a queue of settled tickets (`docs/issues/` or the tracker named in
+`AGENTS.md`) to completion **sequentially in the current working copy**. Keep
+no extra config or state files — progress and open questions live in the
+tickets, specs, and `QUESTIONS.md`.
 
 ## 1. Gather the queue
 
-Read the requested tickets (or the open queue in `docs/issues/`), `AGENTS.md`,
-and `QUESTIONS.md`.
+Read the requested tickets (or open tickets in `docs/issues/`), `AGENTS.md`,
+relevant specs, and `QUESTIONS.md`.
 
-- Skip tickets that are already done or already waiting on an unanswered owner
-  decision in `QUESTIONS.md`.
-- Note which tickets depend on which. A ticket that still needs undecided
-  behaviour goes to `grill`, not here.
+- Skip tickets already marked `Status: done`, marked `Who: owner`, or waiting
+  on an unanswered decision in `QUESTIONS.md` / spec `Not settled`.
+- A ticket whose behaviour is undecided goes to `grill`, not here.
+- Order by `After:` dependencies. Do **not** create worktrees in `goal`: if
+  multiple independent tickets are ready and the owner wants them built
+  concurrently, offer `parallel` instead.
 
-## 2. Choose how to run
+## 2. Run each ticket (sequential, 1 commit each)
 
-Decide on your own based on dependencies and collisions:
+For the next unblocked ticket:
 
-- **Dependent or colliding tickets** → run sequentially in the current working
-  copy. Do not create a worktree for sequential work.
-- **Independent, non-colliding tickets** → you may borrow `parallel` and run
-  them concurrently (one agent per ticket). Create a git worktree per
-  concurrent ticket **only** when running in parallel, and check free memory
-  and disk first as `parallel` does.
+1. Build or fix it with `build-unit`. Do **not** run `review` a second time —
+   `build-unit` step 9 owns the review gate.
+2. Require `build-unit` to finish with either a passing `review` verdict or a
+   valid `Review: skipped` (all 3 criteria true).
+3. If checks or review fail, allow at most **2 fix cycles**.
+4. When done: confirm the ticket is closed (`Status: done` in `docs/issues/`,
+   `Done` date in a `Plan` table, or `Closes #<n>`), and make **one commit**
+   for that ticket before starting the next.
 
-## 3. Run each ticket
+## 3. Handle blockers
 
-For every ticket in the run:
+If a ticket still fails after 2 fix cycles or hits a decision needing the owner:
 
-1. Build or fix it using `build-unit`.
-2. Immediately run `review` on that ticket's changes.
-3. Fix any issues `review` finds and re-check until it passes.
+1. Stash or revert the ticket's uncommitted edits so the working copy is clean
+   for later tickets.
+2. Record `Status: blocked` and the reason on the ticket.
+3. Put the open question in the spec's `Not settled` (when the ticket belongs
+   to a spec) or `QUESTIONS.md` otherwise.
+4. Pause that ticket **and** anything that depends on it, then continue with
+   remaining unaffected tickets.
 
-A ticket is **done** only after `review` passes. Do not start any ticket that
-depends on it before then.
+## 4. Report
 
-## 4. Handle blockers
+When the queue is finished or every remaining ticket is blocked, report:
 
-If a ticket cannot finish (repeatedly failing tests, unresolved `review`
-findings, or a decision that needs the owner):
-
-1. Record the blocked status and reason on the ticket.
-2. Write the open question to `QUESTIONS.md`.
-3. Pause that ticket **and** anything that depends on it.
-4. Keep working through every remaining unaffected ticket.
-
-## 5. Report
-
-When the queue is finished or every remaining ticket is blocked, report in one
-concise summary:
-
-- **Done:** tickets that passed `review` (and note any finished worktrees to
-  clean up with `tidy`).
-- **Blocked / Waiting:** tickets paused, what each waits on, and the link to
-  `QUESTIONS.md`.
+- **Done:** tickets committed (with commit ref and review verdict / skip line).
+- **Blocked / Waiting:** paused tickets, dependent tickets held back, and
+  where the open question lives (`Not settled` or `QUESTIONS.md`).
+- **Skipped:** any `Who: owner` tickets left for the owner.

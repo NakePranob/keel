@@ -54,55 +54,30 @@ line in the `AGENTS.md` of the folder it is about, and only what is true
 everywhere in the root one. Keep each file under about 150 lines; over that,
 move explanations out and delete rows a check now holds, before adding.
 
-## `AGENTS.md`: Structure and Rules
+## `AGENTS.md`: Structure, Rules, Guidance, and Flows
 
-Every skill reads these two sections, so keep their headings, even when Rules
-says only "None: the check holds them all".
+Copy-paste templates live in `references/record-templates.md`. Key rules:
 
-```markdown
-## Structure
-
-- Unit: a feature, `src/features/<name>/`, entered only through its `index.ts`
-- Copy a new one from: `src/features/catalog/`
-- Shared code: `src/shared/`. Search it before writing a helper or component.
-- Wiring: `src/wiring.ts`
-- Check: `npm run check` (CI runs the same command)
-- Run locally: `npm run dev`, needs `.env` from `.env.example`
-
-## Rules
-
-What the check does not catch. It prints the rest.
-
-| Rule | Why | Checked by |
-|---|---|---|
-| A new order status needs the owner's decision first | ADR 0004 | review |
-| A list says why it is empty | users took a filter for lost data | review |
-| `unit-shape`: a feature has only the folders catalog has | ADR 0002 | not yet: no one has broken it; look again 2027-03 |
-```
-
-The last column has one of two values:
-
-- **review**: no tool can see it. `build-unit` and `review` read these rows
-  against the diff.
-- **not yet: <why>**: a tool could see it and nothing does. Add
-  `look again <YYYY-MM>` when the owner chose to wait.
-
-When a check comes to hold a rule, and has been seen failing (`checks.md`,
-"See it fail"), delete the row and add `Held by: <file>` to its ADR if it has
-one. Why is an ADR number, or a few of the owner's own words when the
-rule has no ADR. No reason given → `owner's choice`; read from the code →
-`the code does it (<file>)`. Never a reason nobody gave. A rule the
-owner has not accepted also says `proposed`, with its question in
-`QUESTIONS.md`.
-
-**Exceptions** stay where the tool reads them: the lint suppression on the
-offending line, or the tool's own ignore list. Each says why and until when:
-`-- ADR 0007, until 2027-03`. Only the owner grants one.
-
-In a monorepo each independently built half has its own `AGENTS.md` with these
-sections, and a `CLAUDE.md` beside it holding `@AGENTS.md`. What the halves
-share (error body, money, ids, time, commit format) is decided once, in the
-root `AGENTS.md`, which also maps which half reads which file.
+- Keep the `## Structure` and `## Rules` headings in every `AGENTS.md` (even
+  when Rules says only "None: the check holds them all").
+- The last column of Rules is **`review`** (no tool can see it) or **`not yet:
+  <why>`** (a tool could see it and nothing does; add `look again <YYYY-MM>`
+  when the owner chose to wait).
+- Delete a row only after a check holding it has been seen failing (`checks.md`,
+  "See it fail"), and add `Held by: <file>` to its ADR if it has one.
+- **Why** is an ADR name, or a few of the owner's own words; never a reason
+  nobody gave. Unaccepted rules also say `proposed`, with the question in
+  `QUESTIONS.md`.
+- **Exceptions** stay beside the offending line or in the tool's ignore list,
+  with why and until when (`-- ADR <name>, until YYYY-MM`). Only the owner
+  grants one.
+- In a monorepo, each independently built half has its own `AGENTS.md` and a
+  sibling `CLAUDE.md` holding `@AGENTS.md`; shared contracts live in the root.
+- Claude Code reads `CLAUDE.md`, not `AGENTS.md`: keep a sibling `CLAUDE.md`
+  holding `@AGENTS.md` beside every `AGENTS.md`.
+- Flows branch on checkable facts (sessions, accepted spec, revert history),
+  not feel. Other installed skills are sources of stack knowledge
+  (`sources.md`), never owners of a step.
 
 ## `QUESTIONS.md`
 
@@ -111,75 +86,6 @@ recommendation, and what was done meanwhile. A question about one feature that
 has a spec is in that spec, under `Not settled`, and not here. A last section,
 `Later`, has one line per topic nothing needs yet, with what makes it due.
 Remove a question when its answer is recorded.
-
-## `AGENTS.md`: Guidance
-
-After the Rules, these lines adapted to the project's words:
-
-```text
-Start a session: read QUESTIONS.md, any file in docs/specs/ not marked built,
-and the newest in docs/audit/.
-A decision the record does not make: picture it shipped and in use for a month,
-then found wrong. If one later commit could not put everything right, or you
-cannot tell, stop and ask through the govern skill. Otherwise take the
-narrowest choice, comment it, and list it in the report.
-Before editing a unit, read the Rules above. Before changing a decision,
-read its ADR (file names in docs/adr/ say what was decided).
-Each fact has one home: code and tests say what the app does, a check or a row
-what nobody may do, an ADR why. Link to it; do not write it again.
-A decision that changed, even in part, gets a new ADR that reads whole; the old
-file is deleted and every mention repointed in the same commit. Never a note on
-the old one. The govern skill does this.
-Never loosen a check, a lint config or a rule to get green.
-```
-
-Name skills plainly so every agent finds them; add the Claude Code form
-(`/keel:build-unit`) beside it only when the project uses Claude Code. Point to
-the ADRs; do not restate them. An `AGENTS.md` a generator wrote may make
-claims; keep only what is true. Claude Code reads `CLAUDE.md`, not
-`AGENTS.md`: beside every `AGENTS.md`, nested ones too, there is a `CLAUDE.md`
-holding `@AGENTS.md`; create the missing ones and say so in the report.
-
-## `AGENTS.md`: Flows
-
-Skills are picked by guess, one at a time; nothing makes an agent finish the
-sequence. Add a "Flows" block under the guidance so the sequence and its
-branches are in the file the agent always loads, adapted to the project:
-
-```text
-Flows. Copy the matching flow into your task list before starting; keep a
-skipped step in the list with the reason. Open each skill's SKILL.md when
-its step starts; do not act on this summary of it. Go on to the next step
-without being asked; stop only where a skill needs the owner's answer. A new
-message that changes the list keeps the steps still owed: asked to commit or
-open a PR, do the review first if it is owed.
-review is owed unless the last step of build-unit says this change needs none.
-
-Feature: grill → build-unit → check → review. The review of the last piece
-  marks the spec built.
-  tickets between grill and build-unit when the work spans more than one
-  session, has a step that needs the owner, or the owner asks for a plan.
-  docs/specs/ already has an accepted file for it, not marked built: start at
-  build-unit (its next startable ticket, if it was cut into tickets).
-  Needs a build decision the record does not make (layout, errors, a
-  shared contract): govern (one point) first.
-Change the request, an accepted spec or an ADR states in full, so nothing
-  about what it must do is left to ask: build-unit → check → review.
-Bug: build-unit (bug path: failing reproduction first) → check → review.
-  The same mistake before (a revert, an earlier fix), or a `not yet` rule
-  broken: correct instead.
-Several pieces waiting: parallel; each piece then takes its own flow here.
-Same behaviour, better structure: refactor → check.
-Drift or a check that flags old code: audit → build-unit, refactor or govern.
-How the code is built, set up or changed: govern.
-```
-
-Branch on a fact the agent can check (sessions, a decision in the record, a
-revert in history, an accepted spec not yet built), not on how big the work
-feels. When a change needs no review is written in `build-unit` only. Every
-step is a keel skill and lands its result in this record (ADRs, the Rules
-table, the glossary, `docs/specs/`). Other installed skills are sources of
-stack knowledge (`sources.md`), never owners of a step.
 
 ## `AGENTS.md`: Read first
 

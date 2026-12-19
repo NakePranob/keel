@@ -2,7 +2,7 @@
 
 Starting points, not instructions. Tools change: read the current docs and
 `--version` before writing any config, and record what you checked in a
-comment beside the check. Written 2026-11; the bullets below come from eval
+comment beside the check. checked 2026-11; the bullets below come from eval
 runs on 2026-11-14.
 
 | Rule | Go | TS / Next | Python / Django | Kotlin / Android | Swift / iOS |

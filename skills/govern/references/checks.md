@@ -89,28 +89,9 @@ rules that tool holds.
 
 ## Hooks
 
-CI catches a violation after the agent has finished; the agent learns faster
-when the check runs while it works. When the project uses Claude Code, offer
-project hooks in `.claude/settings.json`, written from the current hooks docs:
-
-- **after an edit** (`PostToolUse` on `Edit|Write` under the units' place):
-  the check, or its quick part, when it runs in under ~30 s. It reports; it
-  cannot undo the edit.
-- **before the agent finishes** (`Stop`): the full check; a failure blocks
-  the stop and hands the output back. Let a second stop through when the hook
-  input says a stop hook is already active, so a check the agent cannot fix
-  does not loop.
-- **before an edit to the record** (`PreToolUse` on `Edit|Write`): refuse
-  edits to `AGENTS.md`, `CLAUDE.md`, `docs/adr/`, and the config and test
-  files that hold a rule, naming the govern skill as the way to change
-  them (`grill` for a business-rule ADR). Agents have been seen switching a
-  lint rule off to get green; CODEOWNERS catches that at review, this catches
-  it as it is typed. While this skill itself is building the record, the
-  owner turns the hook off or runs it in a session without it.
-
-The same command runs in all three and in CI, so the agent never sees a
-rule CI does not hold. Each hook needs the owner's yes; other agents still
-rely on CI.
+Project hooks for Claude Code (`PostToolUse`, `Stop`, `PreToolUse`) live in
+`references/hooks.md`. Read it only when setting up or updating
+`.claude/settings.json`.
 
 ## The unit others copy
 

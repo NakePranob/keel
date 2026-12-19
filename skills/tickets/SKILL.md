@@ -63,9 +63,10 @@ cutting: say so and hand the spec to `build-unit`.
 - **Rules** — the rule numbers it closes; every rule is closed by one.
   `build-unit` names a failing test after each rule's example first.
 - **After** — the tickets that must land first, or `–`. Order by this, not
-  by layer; a rename or schema change every later ticket needs goes first. A
-  ticket that would leave the app breaking a rule until a later one lands says
-  so, or waits for it.
+  by layer; a rename or schema change every later ticket needs goes first (for
+  online DB/wire changes, cut separate expand → backfill → contract tickets
+  across deploy boundaries). A ticket that would leave the app breaking a rule
+  until a later one lands says so, or waits for it.
 - **Who** — `agent` when an agent can take it to a green check alone; `owner:
   <why>` when it needs a person during the work: something only they hold or
   may judge, or a step a later commit could not take back. An agent never
@@ -79,10 +80,11 @@ A wide rename is expand → migrate in batches → contract, handed to
 
 One place, because a status kept twice goes out of step:
 
-1. what the project says (`AGENTS.md`, `docs/agents/issue-tracker.md`);
+1. what the project says (`AGENTS.md`);
 2. else the host's issues, when the project already uses them
    (`gh issue list --state all --limit 5` is not empty);
-3. else the table, as a `## Plan` section at the end of the spec.
+3. else markdown tickets in `docs/issues/<YYYY-MM-DD>-<slug>.md`, or the
+   table as a `## Plan` section at the end of the spec.
 
 ## 5. Confirm the cut
 
@@ -98,6 +100,16 @@ them.
 
 **As a table**, the section starts with the rules and ADRs to keep, where the
 tests enter, and `Cut confirmed: <owner, date>`.
+
+**As `docs/issues/` markdown files**, one file per ticket with a minimal header:
+
+```markdown
+Status: open   <!-- open | blocked | done -->
+After: –       <!-- comma-separated ticket IDs/files, or – -->
+Who: agent     <!-- agent | owner: <why> -->
+Spec: <path>   <!-- optional -->
+Rules: <nums>  <!-- rule numbers it closes -->
+```
 
 **As issues**, one per ticket in order, so `After` can name real numbers:
 
@@ -115,10 +127,10 @@ tests enter, and `Cut confirmed: <owner, date>`.
 ## 6. Hand off
 
 The next ticket with nothing left before it goes to `build-unit`, with the spec
-and the ticket. Two or more have nothing left before them → offer `parallel`,
-which finds out from the code whether they can be built together. Coding and
-closing tickets happen in `build-unit`. When all are done, `review` checks the
-whole against the spec, runs it, and marks the spec `built`.
+and the ticket. Two or more ready → offer `goal` (sequential end-to-end) or
+`parallel` (concurrent worktrees after checking the code). Coding and closing
+tickets happen in `build-unit`. When all are done, `review` checks the whole
+against the spec, runs it, and marks the spec `built`.
 
 ## Report
 
