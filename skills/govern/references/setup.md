@@ -64,7 +64,7 @@ The owner can answer "yes" or correct line by line:
   the tools to add for the checks (small);
 - small: one file that must be refused and one that must pass per boundary,
   including `known-places` and `unit-shape` unless the owner turns them down
-  (`checks.md`, "Structure rules").
+  (`structure-checks.md`, "Structure rules").
 
 The owner settles the examples now, before any check exists: the agent that
 writes a check does not also write its exam. Owner unreachable → a fresh
@@ -100,7 +100,7 @@ One rule at a time, as `references/checks.md` says: pick the highest level
 that holds it, wire it into the one check command, then see it fail on each
 example and pass on the good one. Then the rule's row goes. Follow the "Run
 locally" line once. Hooks (`references/hooks.md`) and `CODEOWNERS` need the
-owner's yes.
+owner's yes; CI and branch protection for other agents are in `references/ci.md`.
 
 ## 6. Report
 

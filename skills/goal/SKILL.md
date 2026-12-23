@@ -22,9 +22,10 @@ relevant specs, and `QUESTIONS.md`.
 - Skip tickets already marked `Status: done`, marked `Who: owner`, or waiting
   on an unanswered decision in `QUESTIONS.md` / spec `Not settled`.
 - A ticket whose behaviour is undecided goes to `grill`, not here.
-- Order by `After:` dependencies. Do **not** create worktrees in `goal`: if
-  multiple independent tickets are ready and the owner wants them built
-  concurrently, offer `parallel` instead.
+- Order by `After:` dependencies. Do **not** create worktrees in `goal`.
+- Two or more ready tickets with no `After:` link between them → say so in one
+  line and offer `parallel` before starting. No answer, or the owner wants one
+  working copy → carry on sequentially.
 
 ## 2. Run each ticket (sequential, 1 commit each)
 

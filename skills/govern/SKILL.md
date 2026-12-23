@@ -1,9 +1,14 @@
 ---
 name: govern
 description: >-
-  Agree with the owner how a project is built, and hold it with checks seen
-  failing: unit layout, imports, shared contracts, token/UI-primitive
-  boundaries, and the model unit. What a feature must do is grill.
+  Use BEFORE adding, recording or changing any rule or convention for how the
+  project is built (layout, imports, shared contracts, naming, UI-token
+  boundaries) and before editing AGENTS.md, an ADR or a check. Agrees it with
+  the owner, records it, and holds it with checks seen failing. Also the first
+  step in a project with no keel record: "set up keel", "init". Also to
+  re-prove that a lint rule or boundary check still fails on a violation (after
+  a tool upgrade, or when doubted) and to add one to CI. What a feature must do
+  is grill.
 ---
 
 # Govern
@@ -17,12 +22,19 @@ own linter, types, and tests after seeing them fail on a real violation.
 
 keel adds no config, script, or folder of its own.
 
+**Not govern:** how the running system behaves (speed, logging, error handling
+in production, secrets, safe migrations, dependency health) is `audit`'s
+readiness pass (`../audit/references/readiness.md`). Govern records a rule
+about it only when the owner makes a decision a check can hold (for example
+"every handler logs through `logger`").
+
 ## Start here
 
 | Situation | Do |
 |---|---|
 | `AGENTS.md` has no `## Rules` | **Setup** — read `references/setup.md` (and `references/brownfield.md` if the repo is chaotic/already red). If `QUESTIONS.md` shows a stopped setup, continue from its open questions. |
 | The record exists, a rule changes | **Revise** below. |
+| The repo holds several apps or packages | Read `references/monorepo.md` first, then Setup per package. |
 | One point is undecided (from `build-unit`, `audit`) | **Point** below. |
 | A check's tool was upgraded, or a check is doubted | **See it fail again** below. |
 

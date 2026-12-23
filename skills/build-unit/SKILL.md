@@ -1,13 +1,26 @@
 ---
 name: build-unit
 description: >-
-  Build or change code one failing test at a time, matching the project's
-  conventions: add a feature/module/page/endpoint, change behaviour, fix a bug,
-  or check if a unit outgrew its shape. Undecided rules go to grill;
+  Use BEFORE writing or editing any code when asked to add a feature, module,
+  page, endpoint or job, change behaviour, or fix a bug. Builds one failing
+  test at a time in the shape the project recorded, and stops to offer govern
+  when a new unit has no recorded shape. Undecided rules go to grill;
   restructuring to refactor; repeated mistakes to correct.
 ---
 
 # Build a unit
+
+**Gate, before writing anything:** a new unit needs a recorded Structure (a
+model unit or layout rule in `AGENTS.md`). Two siblings built two different
+ways is not a Structure. None recorded → stop, say so in one line, and offer
+`govern`; write no file, and do not pick a sibling's layout yourself.
+
+**Second gate:** behaviour the request leaves open (who is told or allowed,
+when, limits, refusals, what happens on failure) and no spec or ticket settles
+it → list the open points in one message and offer `grill`; write no file and
+do not choose the rules yourself, even if the request says "build it". A spec
+or ticket that settles them, or a request that states them, passes. Only then
+read on.
 
 Copy the model unit (or sibling pattern in an existing unit) so new code looks
 like the project. Path: read the record → pick the path → build → check.
@@ -57,8 +70,8 @@ else noted in the report.
 casing and singular/plural style.
 
 **Copy and rename.** Copy the model unit into the units folder and rename every
-occurrence in all case forms (`Tag`, `tag`, `tags`, `TAG`); grep for zero hits
-of the old name. No model named (and no `do NOT copy legacy` note) → copy the
+occurrence in all case forms (`Tag`, `tag`, `tags`, `TAG`); then run
+`python3 scripts/old_name.py <old-name>` until it prints `no hits`. No model named (and no `do NOT copy legacy` note) → copy the
 closest existing unit and say so in the report.
 
 **Make it real.** Replace fields and behaviour, delete unused parts, and follow

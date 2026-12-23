@@ -76,10 +76,10 @@ gemini skills link ~/keel
 
 ## Quickstart
 
-In your project, just ask:
+In your project, just ask (there is no separate `init` command: this is it):
 
 ```text
-set up conventions for this repo
+set up keel for this repo
 ```
 
 1. **Confirm the structure.** keel reads your repo and summarizes your unit layout and conventions in one message for you to confirm or tweak.

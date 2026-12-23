@@ -9,10 +9,12 @@ do not need this file.
 When existing code cannot be summarized as one clean unit pattern, do **not**
 pick a messy unit to copy and do **not** rewrite the repo up front:
 
-1. Ask the owner to confirm a **clean zone** folder for new code (this narrows
-   `govern`'s "never create a directory the project does not have" rule, only
-   on the owner's explicit yes) and mark existing tangled areas as
-   **`Legacy (frozen)`** in `AGENTS.md` `## Structure`.
+1. Propose a **clean zone** folder for new code and ask the owner to confirm
+   it (this narrows `govern`'s "never create a directory the project does not
+   have" rule). No answer → do not wait: record it as **provisional** in
+   `AGENTS.md` with its question in `QUESTIONS.md`, create nothing until a
+   feature needs it, and move it if the owner later says otherwise. Mark
+   existing tangled areas as **`Legacy (frozen)`** in `AGENTS.md` `## Structure`.
 2. Add two boundary rules to stop the mess from spreading:
    - **`no-new-legacy-files`** — fail when a diff adds a file inside a
      `Legacy (frozen)` folder (except bug fixes in existing files).
@@ -32,7 +34,15 @@ When the repo already has hundreds of type/lint errors or no test runner:
 - Run `See it fail` (`checks.md`) inside that green scope. Do not wait for the
   entire legacy repo to go green before protecting new code.
 
-## 3. First Real Feature = Model Unit
+## 3. Ratchet: old breaches may only go down
+
+Save the count of current breaches per rule (the tool's baseline file, or a
+short test comparing against a number kept in the repo). The check fails when
+a count goes **up** and prompts lowering the number when it goes down. When
+`build-unit` changes a legacy file, it clears that file's breaches in the same
+change (state it in the report); nothing else is rewritten.
+
+## 4. First Real Feature = Model Unit
 
 Avoid wiring a fake dummy unit into a messy production app. Instead:
 

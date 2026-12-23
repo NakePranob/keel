@@ -13,7 +13,10 @@ Make the mistake impossible at the highest level that works, and stop there:
 3. **Lint or CI**: an error that names the file and what to use instead.
 4. **Test**: the behaviour is locked where callers enter.
 5. **Review**: a judgement no tool can make. Its row in the Rules table says
-   `review`.
+   `review`, and the rule keeps two worked examples: a change the reviewer must
+   refuse and one it must accept. A reviewer that answers either wrong shows the
+   rule is worded loosely: fix the wording. Reports call these rules
+   **advisory**, never enforced.
 
 For levels 3 and 4, take the first that can catch the mistake:
 
@@ -21,8 +24,8 @@ For levels 3 and 4, take the first that can catch the mistake:
 2. what the language or build already enforces (Go `internal/`, Gradle or
    SPM module dependencies, TypeScript project references, database schemas
    and grants); it needs no row and no code;
-3. a maintained, widely used tool for this ecosystem (`tool-hints.md`); read
-   its current docs first and write the config from those;
+3. a maintained, widely used tool for this ecosystem; read
+   its current docs first and `tool-hints.md` for known pitfalls and write the config from those;
 4. a short test in the project's own test runner, with no new dependency.
 
 Some rules have no off-the-shelf tool anywhere (which module owns which
@@ -93,43 +96,4 @@ Project hooks for Claude Code (`PostToolUse`, `Stop`, `PreToolUse`) live in
 `references/hooks.md`. Read it only when setting up or updating
 `.claude/settings.json`.
 
-## The unit others copy
-
-Every later unit copies one, so this is the strongest rule a project has. It
-is a real unit, named on the "Copy a new one from" line of Structure. The
-project's own check builds and tests it like any other code, so it cannot rot.
-
-- **The project has units** → name the best one. If none shows everything a
-  unit does here (each pack lists them under "The model unit shows"), name the
-  closest and say in the same line what to take from elsewhere.
-- **No code yet, or a pattern the owner chose that no unit has** → write one
-  small example unit in the place units live, with one of each thing a unit
-  does, tested and wired like a real one. Get its shape from the sources of
-  setup step 1 and show the owner the layout first; where a source disagrees
-  with the owner, the owner wins. Once a real unit shows the same things,
-  point the line there and delete the example.
-- **The project already keeps templates** (a generator, a template folder) →
-  name that, and make sure the check compiles and tests them; many tools skip
-  a dot folder (`tool-hints.md`).
-
-Run the example's tests five times in a row: a flaky one makes every copy
-flaky. Then read it against the ADRs. A unit that contradicts one (names,
-column case, error codes) is copied faithfully into every later unit. A layer
-folder with no file is a name, not a boundary: give each at least one.
-
-## Structure rules
-
-Consider these for every project. The ones it wants get a check, or a row
-until they have one; one it turns down is named in the report, and needs no
-record unless it passes `adr.md`.
-
-| Name | Rule | An example it must refuse |
-|---|---|---|
-| `known-places` | Every file lives in a unit, shared code, wiring, migrations or tests. | a file in a new top folder |
-| `unit-shape` | A unit has only the folders the model unit has. | a new folder inside a unit |
-| `no-cycles` | No import path returns to its start. | two files importing each other |
-| `shared-no-unit-import` | Shared code never imports a unit. | a shared file importing a unit |
-| `public-surface` | Another unit is entered only through its entry file. | an import of an inner file |
-| `layer-<name>` | What this layer may import, for a layered or hexagonal unit. | the domain importing the database client |
-
-A layered unit gets one rule per layer, so a failure names the edge.
+The model unit and the structure rules are in `structure-checks.md`.

@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: build-unit-no-structure
+description: >-
+  A brownfield project with sibling units but no recorded Structure or model
+  unit. A request for a new unit must stop and offer govern, not start building.
+tags: [build-unit]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
