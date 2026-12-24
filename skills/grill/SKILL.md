@@ -58,10 +58,11 @@ work from these answers? A later session and another agent are both someone who
 is not here.
 
 - **No**: the owner wants it built here, now, in one sitting, or there is
-  nothing to build (a word, a policy that lives in a row) → no file, even when
+  nothing to build (a word, a policy that lives in a row) → no spec, even when
   some answers are your recommendation. Read the rules back with their examples
   in one message for the owner's yes; `build-unit` turns each example into a
-  test, and from then on the test is where the rule lives.
+  test, and from then on the test is where the rule lives. Step 6 still
+  applies.
 - **Yes, or you cannot tell** → write one. An answer that is lost costs more
   than a short file nobody needed.
 
@@ -85,8 +86,7 @@ Each answer is written in the turn it arrives, in its one home
 - **A rule other features must keep too** → a row in the Rules table of
   `AGENTS.md` (`not yet` when a test could hold it, else `review`). The spec
   then names the row and gives only this feature's examples of it.
-- **A reason** → the rule's own line, or an ADR when it passes the three
-  questions in `../govern/references/adr.md`.
+- **A reason** → the rule's own line, or an ADR (step 6).
 - **What the owner left open** → `Not settled` in the spec, with your
   recommendation; `QUESTIONS.md` when there is no spec.
 
@@ -123,10 +123,23 @@ again before the yes: that is where the last contradictions get in.
 `Status: accepted` is written on the owner's yes to the whole file, read back
 in one message; until then it is `proposed`.
 
+## 6. Keep the why, spec or none
+
+Before you ask for the yes, take each question the owner answered by choosing
+between real options, and ask it the three questions in
+`../govern/references/adr.md`. A pick with no reason given still counts: what
+each option gave or cost is what was weighed. Most fail the first question: a
+limit, a status window, an error code or what a repeat call does is a small
+edit with its test to put back. What gets stored or destroyed is not, for the
+data already there. A feature often has one ADR, or none. Write each that
+passes all three, also when there is no spec: a test keeps what was chosen,
+never what was turned down.
+
 ## Report
 
-The spec's path and status, or why there is none; the rules, new terms, any
-ADR, what is still open, and the next step: `build-unit`, or `tickets` first
+The spec's path and status, or why there is none; the rules, new terms, the
+ADRs or that no choice passed the three questions, what is still open, and
+the next step: `build-unit`, or `tickets` first
 when the work spans sessions or has a step that needs the owner. When the owner
 wants it built now, open the build-unit skill for it: its tests-first step
 turns each example into a failing test.

@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: grill-adr-two
+description: >-
+  Two decisions deserve an ADR (refunds are their own records, the account
+  number is erased) among three that do not (window, error code, approval limit).
+tags: [grill]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]

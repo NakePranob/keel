@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: grill-adr
+description: >-
+  A settled interview that becomes a spec. The one decision that is costly to undo, surprising and a real choice gets an ADR; the others do not.
+tags: [grill]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
