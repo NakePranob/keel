@@ -100,12 +100,12 @@ more. Only one piece can start → say so and hand it to `build-unit`.
 ## 5. Run
 
 Each piece gets its own agent and its own working copy, made from the latest
-code it will land on. Its brief stands alone: the piece and its spec, what it
-touches, what the others are touching and it must leave alone, which steps it
-must take turns at and how it knows its turn, how far it may go, and what to
-report. From there it goes on as if it were the only one: `build-unit` through to
-`review`, or the skill its kind of work starts with, and what the project's
-Flows add.
+code it will land on. Its brief stands alone: the piece and its spec, what it is
+for and what will show it is done, what it touches, what the others are touching
+and it must leave alone, which steps it must take turns at and how it knows its
+turn, how far it may go, and what to report. From there it goes on as if it
+were the only one: `build-unit` through to `review`, or the skill its kind of
+work starts with, and what the project's Flows add.
 
 - It needs to change something its brief did not name → it stops before the
   edit and says so; group again with that fact. For a bug fix under `parallel`,

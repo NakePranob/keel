@@ -64,7 +64,9 @@ cutting: say so and hand the spec to `build-unit`.
 | T2 | <one behaviour> | 3 | T1 | owner: <why> | – |
 
 - **Rules** — the rule numbers it closes; every rule is closed by one.
-  `build-unit` names a failing test after each rule's example first.
+  `build-unit` names a failing test after each rule's example first. A ticket
+  that closes none (a migration, a setup step) says instead what will show it
+  is done: something a person or a command can see, not "works".
 - **After** — the tickets that must land first, or `–`. Order by this, not
   by layer; a rename or schema change every later ticket needs goes first (for
   online DB/wire changes, cut separate expand → backfill → contract tickets
@@ -112,13 +114,15 @@ After: –       <!-- comma-separated ticket IDs/files, or – -->
 Who: agent     <!-- agent | owner: <why> -->
 Spec: <path>   <!-- optional -->
 Rules: <nums>  <!-- rule numbers it closes -->
+Done when: <…> <!-- what will show it; only when it closes no rule -->
 ```
 
 **As issues**, one per ticket in order, so `After` can name real numbers:
 
 - the title is the behaviour; the body is a link to the spec, the rule numbers
-  it closes, the rules and ADRs to keep, where the tests enter, and who does
-  it. Point at a rule, do not copy it: the spec is its home.
+  it closes (or what will show it is done), the rules and ADRs to keep, where
+  the tests enter, and who does it. Point at a rule, do not copy it: the spec
+  is its home.
 - `After` is the host's own blocking link when it has one, else a
   `Blocked by #<n>` line. `owner` is a label, or a word in the title where
   labels do not stick.

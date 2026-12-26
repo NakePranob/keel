@@ -2,10 +2,11 @@
 name: build-unit
 description: >-
   Use BEFORE writing or editing any code when asked to add a feature, module,
-  page, endpoint or job, change behaviour, or fix a bug. Builds one failing
-  test at a time in the shape the project recorded, and stops to offer govern
-  when a new unit has no recorded shape. Undecided rules go to grill;
-  restructuring to refactor; repeated mistakes to correct.
+  page, endpoint or job, change behaviour, fix a bug, or make something
+  faster or lighter. Builds one failing test at a time in the shape the
+  project recorded, and stops to offer govern when a new unit has no recorded
+  shape. Undecided rules go to grill; restructuring to refactor; repeated
+  mistakes to correct.
 ---
 
 # Build a unit
@@ -53,8 +54,16 @@ read the whole unit. A request crossing an ADR follows the ADR.
 
 - **New** — new area/page/module/job → step 3.
 - **Change** — existing unit behaves differently → step 4.
+- **Faster or lighter** — same behaviour, less time or space → step 4, with
+  the measurement below as its failing test.
 - **Bug** — violates rules, tests, or non-`built` spec, or harms users/data →
   step 5. Repeat of an earlier bug or broken `not yet` rule → `correct` instead.
+
+**Say when it is done, before the first edit**, in a line or two to the owner:
+what will be true and for whom, and what will show it. Take it from the spec,
+ticket or request; none says → state yours and go on, it is not a question. A
+wish with a size ("faster", "smaller") is measured first, and the same
+measurement afterwards is what shows it.
 
 **New and Change go one test at a time.** List each confirmed behaviour and
 example first. For one behaviour at a time: write its test at the spec/unit
@@ -157,5 +166,6 @@ what two did not.
 
 ## Report
 
-What changed, what was wired, check result, verdict per rule, unsettled choices,
+Whether what you said would show it done was seen, and where. What changed,
+what was wired, check result, verdict per rule, unsettled choices,
 and either the `review` verdict or `Review: skipped` with the 3 one-line proofs.

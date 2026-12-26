@@ -15,9 +15,12 @@ place, which holds its status (open or done):
   the reply with the ones asked for; when they are gone, put the label in the
   title (`[refactor] …`) and say once that labels need someone with triage;
 - **otherwise, files**: `docs/issues/<YYYY-MM-DD>-<slug>.md` with `Labels:`,
-  `Status: open`, `After: –`, and `Who: agent` at the top; the PR or
+  `Status: open`, `After: –`, `Who: agent` and `Done when:` at the top; the PR or
   `build-unit` sets `Status: done`. A date and a slug, so two branches never
   pick the same name.
+
+Every issue, in either place, says what will show it is done: the trigger that
+no longer goes wrong, the search that finds no copy, the decision recorded.
 
 Security findings never go into a public issue, a public comment, or a
 committed file with their details; `references/security.md` holds the routing

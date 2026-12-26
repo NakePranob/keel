@@ -22,6 +22,9 @@ relevant specs, and `QUESTIONS.md`.
 - Skip tickets already marked `Status: done`, marked `Who: owner`, or waiting
   on an unanswered decision in `QUESTIONS.md` / spec `Not settled`.
 - A ticket whose behaviour is undecided goes to `grill`, not here.
+- Know for each ticket what will show it is done: its rules' examples, its
+  `Done when`, or what its text plainly asks for. Nothing does → it is blocked on
+  that question (step 3).
 - Order by `After:` dependencies. Do **not** create worktrees in `goal`.
 - Two or more ready tickets with no `After:` link between them → say so in one
   line and offer `parallel` before starting. No answer, or the owner wants one
@@ -37,7 +40,8 @@ For the next unblocked ticket:
    valid `Review: skipped` (all 3 criteria true).
 3. A check that fails gets at most **2 fix cycles**. `build-unit` step 9 says
    when review stops.
-4. When done: confirm the ticket is closed (`Status: done` in `docs/issues/`,
+4. When done: confirm that what shows it done was seen, not only that the check
+   is green, and that the ticket is closed (`Status: done` in `docs/issues/`,
    `Done` date in a `Plan` table, or `Closes #<n>`), and make **one commit**
    for that ticket before starting the next.
 
