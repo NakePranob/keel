@@ -11,9 +11,11 @@ description: >-
 # Build a unit
 
 **Gate, before writing anything:** a new unit needs a recorded Structure (a
-model unit or layout rule in `AGENTS.md`). Two siblings built two different
-ways is not a Structure. None recorded → stop, say so in one line, and offer
-`govern`; write no file, and do not pick a sibling's layout yourself.
+model unit or layout rule in `AGENTS.md`) for the part of the project it goes
+in. A new app, package or stack has none, however much is recorded for the
+rest. Two siblings built two different ways is not a Structure. None recorded →
+stop, say so in one line, and offer `govern`; write no file, and do not pick a
+sibling's layout yourself.
 
 **Second gate:** behaviour the request leaves open (who is told or allowed,
 when, limits, refusals, what happens on failure) and no spec or ticket settles
@@ -33,14 +35,16 @@ and the covering spec or ticket. A `built` spec is history; code and tests win
 where they differ. Structure names the **model unit**; for an existing unit,
 read the whole unit. A request crossing an ADR follows the ADR.
 
-- No Structure and a new unit → stop and offer `govern`. For an existing unit,
-  follow its own pattern and note that nothing records it.
+- No Structure for this part and a new unit → stop and offer `govern`. For an
+  existing unit, follow its own pattern and note that nothing records it.
 - Undecided build point → hand that one point to `govern` ("Point"); use
   `../govern/references/escalation.md` to decide whether to stop or proceed.
   Report broken rule links instead of guessing.
 - Ticket (issue or `Plan` row) → pick one with nothing left before it. Skip
   `owner` tickets until the owner says go, and never fill in spec `Not settled`
   items.
+- About to write by hand, or add a library for, a job other units will need too
+  → a build point as well: `../govern/references/choosing-tools.md`.
 - New technology → find a source first (installed skill, offered skill, or
   official docs): `../govern/references/sources.md`.
 - Undecided behaviour (who, limits, refusals) → stop and offer `grill`.
@@ -141,7 +145,7 @@ Skip `review` **only** when all three hold:
   stored rows, docs, or other systems).
 - **Seen:** every added/changed path failed first in a test or was driven in the
   running app after the change.
-- **Reversible:** one later commit puts everything right
+- **Reversible:** one later commit, no larger than this one, puts everything right
   (`../govern/references/escalation.md`).
 
 If any fails or is uncertain → run `review` now (before reporting done,

@@ -27,7 +27,8 @@
   props naming (`variant`, `size`), `className` passthrough, how variants
   are written (cva, map). Held by the model unit.
 - **Styling method.** One way (utility classes, CSS modules, CSS-in-JS);
-  how classes are merged.
+  how classes are merged. Every page is written in it, so it is due before the
+  first one, also when the look waits.
 - **Theme and breakpoints.** Dark mode from tokens or ad hoc; one
   breakpoint set; mobile-first or not.
 - **Accessibility.** The minimum each screen meets: labels, focus,

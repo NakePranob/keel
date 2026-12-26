@@ -29,9 +29,9 @@ manifest.
 5. **Tools for the checks.** For each rule step 5 will enforce, name the
    maintained tool that holds it in this stack (the project's linter rule,
    import-linter, dependency-cruiser, a Gradle plugin), found in the docs
-   above or in `tool-hints.md`. What the project does not have yet goes on
-   one install list in the structure message: tool, version, the rules it
-   holds, and the dev-dependency line. Add them on the owner's yes, as any
+   above or in `tool-hints.md`. What the project does not have yet is a line
+   in the table of `choosing-tools.md`, in the structure message: tool,
+   version, the rules it holds, and the dev-dependency line. Add them on the owner's yes, as any
    new dependency. A tool that cannot be added here (no network, the owner
    said no) leaves its rules `not yet`, naming the tool; never a
    home-made stand-in.

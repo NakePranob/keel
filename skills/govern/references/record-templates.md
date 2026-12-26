@@ -1,7 +1,8 @@
-# `AGENTS.md` Templates
+# Record templates
 
-Copy and adapt these sections into the project's `AGENTS.md`. Read
-`references/record.md` for placement and Rules column policy.
+Copy and adapt these sections into the project's `AGENTS.md` and
+`QUESTIONS.md`. Read `references/record.md` for placement and Rules column
+policy.
 
 ## Structure and Rules
 
@@ -16,7 +17,8 @@ Every skill reads these two headings, so keep them even when Rules says only
 - Shared code: `src/shared/`. Search it before writing a helper or component.
 - Legacy (frozen): *(optional — brownfield only; `references/brownfield.md`)*
 - Wiring: `src/wiring.ts`
-- Check: `npm run check` (CI runs the same command)
+- Built with: `package.json`, versions pinned there. A job a tool on it does is not written by hand. Chosen, not installed yet: <job>: <tool>
+- Check: `npm run check` (CI runs the same command); while writing: `npm run check:quick`
 - Run locally: `npm run dev`, needs `.env` from `.env.example`
 
 ## Rules
@@ -30,17 +32,36 @@ What the check does not catch. It prints the rest.
 | `unit-shape`: a feature has only the folders catalog has | ADR 2026-12-01-feature-shape | not yet: no one has broken it; look again 2027-03 |
 ```
 
+## `QUESTIONS.md`
+
+```markdown
+# Questions
+
+Covered: `<part>` (common, <pack>), <YYYY-MM-DD>
+
+- **<Question>** Blocks <the work that would settle it by being built>.
+  <Option, its cost>; <option, its cost>. Recommended: <which, why>.
+  Meanwhile: <what was done, `proposed`, or nothing>.
+
+## Later
+
+- Before <what makes them due>: <topic>, <topic>
+```
+
 ## Guidance
 
 ```text
 Start a session: read QUESTIONS.md, any file in docs/specs/ not marked built,
 and the newest in docs/audit/.
 A decision the record does not make: picture it shipped and in use for a month,
-then found wrong. If one later commit could not put everything right, or you
-cannot tell, stop and ask through the govern skill. Otherwise take the
-narrowest choice, comment it, and list it in the report.
+then found wrong. If one later commit of the same size could not put everything
+right, or you cannot tell, stop and ask through the govern skill. Otherwise take
+the narrowest choice, comment it, and list it in the report.
 Before editing a unit, read the Rules above. Before changing a decision,
 read its ADR (file names in docs/adr/ say what was decided).
+Write that something is agreed only when you can quote the owner's answer to
+that question. What you chose is `proposed`, and its question stays in
+QUESTIONS.md. Work that a question there blocks begins by asking it.
 Each fact has one home: code and tests say what the app does, a check or a row
 what nobody may do, an ADR why. Link to it; do not write it again.
 A decision that changed, even in part, gets a new ADR that reads whole; the old
@@ -51,33 +72,20 @@ Never loosen a check, a lint config or a rule to get green.
 
 ## Flows
 
-```text
-Flows. Copy the matching flow into your task list before starting; keep a
-skipped step in the list with the reason. Open each skill's SKILL.md when
-its step starts; do not act on this summary of it. Go on to the next step
-without being asked; stop only where a skill needs the owner's answer. A new
-message that changes the list keeps the steps still owed: asked to commit or
-open a PR, do the review first if it is owed.
-review is owed unless the last step of build-unit says this change needs none.
+The steps live in the skills: each one's description says what it is for, and
+its end names what comes next. Copied here they go stale one project at a time.
+Write this block, and under it only what this project does its own way; nothing
+of its own → leave that part out.
 
-Feature: grill → build-unit → check → review. The review of the last piece
-  marks the spec built.
-  tickets between grill and build-unit when the work spans more than one
-  session, has a step that needs the owner, or the owner asks for a plan.
-  docs/specs/ already has an accepted file for it, not marked built: start at
-  build-unit (its next startable ticket, if it was cut into tickets).
-  Needs a build decision the record does not make (layout, errors, a
-  shared contract): govern (one point) first.
-Change the request, an accepted spec or an ADR states in full: build-unit →
-  check → review.
-Bug: build-unit (bug path: failing reproduction first) → check → review.
-  The same mistake before (a revert, an earlier fix), or a `not yet` rule
-  broken: correct instead.
-Queue of settled tickets (sequential, 1 commit each): goal.
-Several independent pieces (concurrent worktrees): parallel.
-Same behaviour, better structure: refactor → check.
-Drift or a check that flags old code: audit → build-unit, refactor or govern.
-Dependency/tool upgrade: branch → upgrade → check → govern (See it fail again)
-  → review.
-How the code is built, set up or changed: govern.
+```text
+Work goes through keel's skills. Before any change, open the one that fits the
+request; when it ends, open the next one it names, without being asked. Stop
+only where a skill needs the owner's answer.
+Keep the steps still owed in your task list, a skipped one with its reason. A
+new message does not cancel them: asked to commit or open a PR, do the review
+first if it is owed. After any change to behaviour it is owed, unless the last
+step of build-unit says this one needs none.
+Here:
+- <where specs and tickets live, and what closes them>
+- <what the check is, what review reads, where finished work lands>
 ```

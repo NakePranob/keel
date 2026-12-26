@@ -20,6 +20,9 @@ rules do not change; the scope of each record does.
   (and those that depend on them) when the repo's tooling can say which; if it
   cannot, run all and say so. A rule seen failing in one package says nothing
   about another: see it fail in each package that holds it.
+- **A new app or package is a setup of its own**, with the packs for its stack,
+  before its first unit is written. The root record, however whole, settles
+  nothing that only this part raises.
 - **Setup one package at a time.** Start with the package the owner works in;
   list the others under `Later` in `QUESTIONS.md`. Do not interview about
   packages nobody is touching.

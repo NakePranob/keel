@@ -3,9 +3,11 @@ name: govern
 description: >-
   Use BEFORE adding, recording or changing any rule or convention for how the
   project is built (layout, imports, shared contracts, naming, UI-token
-  boundaries) and before editing AGENTS.md, an ADR or a check. Agrees it with
+  boundaries), before choosing the framework, libraries or tools it is built
+  with, and before editing AGENTS.md, an ADR or a check. Agrees it with
   the owner, records it, and holds it with checks seen failing. Also the first
-  step in a project with no keel record: "set up keel", "init". Also to
+  step in a project with no keel record ("set up keel", "init"), and before the
+  first code of a new app, package or stack in a project that has one. Also to
   re-prove that a lint rule or boundary check still fails on a violation (after
   a tool upgrade, or when doubted) and to add one to CI. What a feature must do
   is grill.
@@ -30,15 +32,43 @@ about it only when the owner makes a decision a check can hold (for example
 
 ## Start here
 
+Read the record before you act on the request: `## Rules` in `AGENTS.md` says
+that someone recorded something, not that the record is whole.
+
+The record comes before the code it is for. One request asks for both → first
+write `AGENTS.md` and `QUESTIONS.md`, the table of tools included, and show the
+owner what waits for them; then the first code file, built from that record. A
+record written after the code only describes it.
+
 | Situation | Do |
 |---|---|
-| `AGENTS.md` has no `## Rules` | **Setup** — read `references/setup.md` (and `references/brownfield.md` if the repo is chaotic/already red). If `QUESTIONS.md` shows a stopped setup, continue from its open questions. |
-| The record exists, a rule changes | **Revise** below. |
+| `AGENTS.md` has no `## Rules`, or its Structure does not describe the part of the project this request is about | **Setup** of that part — read `references/setup.md` (and `references/brownfield.md` if the repo is chaotic/already red). If `QUESTIONS.md` shows a stopped setup, continue from its open questions. |
+| The owner asks what is missing or undecided | **Complete** below. |
+| A rule is added or changes | **Revise** below. |
+| What to build with, or whether a library or tool would help | `references/choosing-tools.md`, then record the answer (`references/record.md`). |
 | The repo holds several apps or packages | Read `references/monorepo.md` first, then Setup per package. |
 | One point is undecided (from `build-unit`, `audit`) | **Point** below. |
 | A check's tool was upgraded, or a check is doubted | **See it fail again** below. |
 
-A project with a record is revised, not interviewed again.
+What the record settles is not asked again. Asked for one rule or one point →
+do only that.
+
+## Complete (a record with gaps)
+
+A record written on the way to something smaller holds that work's rules and
+nothing else, and every later run takes it for whole.
+
+1. Do what was asked first, unless it rests on a gap.
+2. Add what needs no decision: Guidance and Flows
+   (`references/record-templates.md`), and `QUESTIONS.md` from the scan in
+   `references/setup.md` step 3.
+3. Ask for the missing Structure lines in one message, with the table of
+   `references/choosing-tools.md` for the jobs that nothing fills. No interview.
+4. Hold the Rules rows against the last merged changes. A row that most of them
+   broke is not a rule yet: ask whether to hold it or to change it.
+
+The request was only a question → report the gaps, what each one blocks first,
+and write nothing until the owner says so.
 
 ## Revise
 
@@ -56,13 +86,16 @@ A project with a record is revised, not interviewed again.
 After an upgrade or a move that can silence a check, or when someone doubts
 one, run `references/checks.md` "See it fail" for the rules that tool holds. A
 violation that passes means the check is wrong: fix the check, never the
-example. Report rule by rule.
+example. Report rule by rule. An upgrade gets its own branch: upgrade, run the
+check, prove these rules again, then `review`.
 
 ## Point (one open decision)
 
 `build-unit` or `audit` hit a decision the record does not make.
 `references/deciding.md` holds the steps; `references/escalation.md` has the
-test for when to stop and ask. Decide one point, not the pack around it.
+test for when to stop and ask. Decide one point, not the pack around it. The
+first decision in a part Structure does not describe is never a Point: every
+other topic of that part is open too, so it is Setup.
 
 ## Rules of thumb
 
@@ -74,12 +107,25 @@ test for when to stop and ask. Decide one point, not the pack around it.
   clean zone approved by the owner in `references/brownfield.md`).
 - Visual **aesthetics** (palette, font, layout rhythm) are out of scope; token
   and UI-primitive **usage boundaries** are enforceable rules.
-- Quick is the default on existing code, small on a new project.
+- Quick is the default for a part that has code, small for one that has none,
+  whatever the rest of the repo holds.
+- Agreed means that the owner answered that question (`references/record.md`,
+  "What counts as agreed").
 - Talk to the owner in their words: "a file the check must refuse".
 
 ## Done when
 
+The first three are the whole record: only Setup and Complete owe them.
+
 - [ ] `AGENTS.md` has Structure, Rules, Guidance, and Flows (under ~150 lines).
+- [ ] `QUESTIONS.md` names the packs scanned for each part, and every topic in
+      them is settled by the code, answered by the owner, or listed there with
+      what it blocks.
+- [ ] Every job the known work repeats, up to its last unit, has a tool by
+      name: installed, proposed, or written here on purpose. None says to choose
+      later, and the report shows the table whole (`references/choosing-tools.md`).
+- [ ] Nothing says agreed, decided or accepted without the owner's answer to
+      that question; what you chose says `proposed`.
 - [ ] Every row says why and is `review` or `not yet` with the reason; every
       rule without a row has a check that was seen failing.
 - [ ] Every ADR written here passes the three questions in `references/adr.md`,

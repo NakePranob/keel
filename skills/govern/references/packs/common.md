@@ -57,11 +57,11 @@ already answer it.
   never trusted.
 - **Input validation.** Where input is checked (at the edge, in the domain,
   both); whether one schema is shared across halves.
-- **Dependencies.** May an agent add a library unasked; any allowed list;
-  how versions are pinned; the lockfile is committed. Agents name packages
-  that do not exist, and attackers register those names: who checks that a
-  new package is real, maintained and not days old, and whether a manifest
-  or lockfile change needs a human's review (CODEOWNERS on it).
+- **Dependencies.** What the work ahead needs, and how versions are pinned and
+  updated (`choosing-tools.md`); may an agent add one unasked. Agents name
+  packages that do not exist, and attackers register those names: who checks
+  that a new one is real, maintained and not days old, and reviews the lockfile.
+- **Format.** One formatter, run by the check.
 - **Generated code.** What is generated (clients, queries, protobuf, mocks),
   the command that regenerates it, and that it is never edited by hand.
 - **Logging.** Structured or not; levels; what may never be logged
@@ -83,7 +83,12 @@ already answer it.
 - **Testing.** What a unit must ship with; which levels (unit, integration,
   end-to-end) and who runs each; what runs against real dependencies
   (database, network) and what uses fakes.
-- **The check.** The one command CI runs; what blocks a merge.
+- **The check.** The one command CI runs; how long it may take, and its quick
+  part for while writing; what blocks a merge.
+- **Actions nothing can take back.** What an agent working here can run or touch
+  that, done once by mistake, destroys work or data for good; which of these
+  its own permission settings refuse, and what the owner then runs by hand
+  (`../hooks.md`). Due from the first session: no later unit brings it up.
 - **Naming.** Terms come from `GLOSSARY.md` (or `CONTEXT.md`) when it exists;
   file and symbol naming rules.
 - **Git.** Commit format (Conventional, emoji, language, ticket id); branch

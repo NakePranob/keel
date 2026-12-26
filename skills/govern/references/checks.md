@@ -48,7 +48,9 @@ A good check:
   script only to print a name;
 - runs in the one command CI already runs. That command runs every step and
   fails at the end, not `a && b && c`, includes the build, and gives tests a
-  timeout. If there is no such command, add one and tell the owner;
+  timeout. If there is no such command, add one and tell the owner. Slower than
+  someone writing will wait for → name a quick part of it too (format, types,
+  lint, the tests of what changed); the whole still runs before a merge;
 - derives its lists from the code (every folder under the units' place, every
   table with a status column). A list of unit names goes stale with the next
   unit.

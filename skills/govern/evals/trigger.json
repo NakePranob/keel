@@ -28,6 +28,10 @@
     "should_trigger": true
   },
   {
+    "query": "the api's rules are all written down already. next we add a web app for our staff to this repo, get it started properly before anyone writes a page",
+    "should_trigger": true
+  },
+  {
     "query": "fix the eslint errors in src/features/cart/cart.ts",
     "should_trigger": false
   },

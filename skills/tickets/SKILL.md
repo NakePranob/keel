@@ -35,6 +35,9 @@ work touches with their tests.
   it is history: new behaviour goes to `grill`.
 - No Rules recorded → say so and offer `govern`; tickets then name no
   rules to keep.
+- The spec shows work that several tickets repeat and nothing installed does →
+  `govern` before the cut (`../govern/references/choosing-tools.md`): chosen now
+  it changes no code, chosen at the ticket that needs it, it may.
 
 Never change a rule of the spec here: that is a change of decision and goes
 back to `grill`. A question the cut turns up is added to the spec's

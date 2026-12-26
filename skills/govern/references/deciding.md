@@ -1,15 +1,17 @@
 # Point (one open decision)
 
 build-unit or audit hit a decision the record does not make. Decide that one
-point, not the pack around it.
+point, not the pack around it. The part itself is missing from Structure → stop
+here: that is Setup of the part (`references/setup.md`), not a Point.
 
 **When to ask.** `references/escalation.md` holds the one policy.
 
 1. Read the record, the ADRs near the point, and how the code does it today
    (every place, if more than one way).
 2. Ask the owner: what the code does now, at least two options with what each
-   costs later, your recommendation first. Unreachable → `QUESTIONS.md`, and
-   whatever is written says `proposed`.
+   costs later, your recommendation first. Unreachable, or put off →
+   `QUESTIONS.md` with the work it blocks, and whatever is written says
+   `proposed`.
 3. Write the decision on its own branch or in the task's PR: where it goes is
    in `references/record.md`, "Where a decision goes": a check, a row, a topic
    file, or nothing, plus an ADR only when it passes the three questions in

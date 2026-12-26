@@ -42,12 +42,26 @@ tell it?
 
 | The decision | Goes |
 |---|---|
-| the code already shows it | nowhere |
+| the code already shows it, and no question about it is open | nowhere |
 | a check holds it | the check: its message says what to do instead, a comment beside it names the reason or the ADR |
 | an agent can break it and nothing complains | one row in Rules |
 | it takes more than a line to explain (auth, error handling) | its own file, `docs/<topic>.md`, and one line under Read first: "Before changing auth: `docs/auth.md`" |
 
 Whether its reason also gets an ADR is a separate question: `adr.md`.
+
+## What counts as agreed
+
+Write that something is agreed, decided or accepted only when you can quote the
+owner's answer to that very question. A yes covers what the message asked and
+nothing beside it; an answer put off is not one. Record it, with who and when,
+as it arrives: later there may be only a summary left to quote.
+
+What the code did before anyone asked is a fact, written as one ("the code does
+this"). Code written while the question was open settles nothing.
+
+Everything you chose yourself says `proposed`, and its question stays in
+`QUESTIONS.md` until the owner answers. Rewording or moving a line never turns
+one into the other.
 
 `AGENTS.md` is loaded in every session, so each line costs every task. Put a
 line in the `AGENTS.md` of the folder it is about, and only what is true
@@ -75,17 +89,24 @@ Copy-paste templates live in `references/record-templates.md`. Key rules:
   sibling `CLAUDE.md` holding `@AGENTS.md`; shared contracts live in the root.
 - Claude Code reads `CLAUDE.md`, not `AGENTS.md`: keep a sibling `CLAUDE.md`
   holding `@AGENTS.md` beside every `AGENTS.md`.
-- Flows branch on checkable facts (sessions, accepted spec, revert history),
-  not feel. Other installed skills are sources of stack knowledge
-  (`sources.md`), never owners of a step.
+- Flows hold what this project does its own way, never the order of the skills:
+  each skill names its next step. A copied order in an older record comes out
+  once every line of it is either in a skill or under `Here:`. Other installed
+  skills are sources of stack knowledge (`sources.md`), never owners of a step.
 
 ## `QUESTIONS.md`
 
-Each open question with at least two options, their costs and a
-recommendation, and what was done meanwhile. A question about one feature that
-has a spec is in that spec, under `Not settled`, and not here. A last section,
-`Later`, has one line per topic nothing needs yet, with what makes it due.
-Remove a question when its answer is recorded.
+The `Covered` line comes first: each part, the packs scanned for it, and when. A
+part it does not name was never scanned, so setup writes the file even when
+nothing is open.
+
+Then each open question with at least two options, their costs and a
+recommendation, what was done meanwhile, and the work it blocks: whatever would
+settle it by being built. That work begins by asking it. A question about one
+feature that has a spec is in that spec, under `Not settled`, and not here. A
+last section, `Later`, holds only what nothing known needs yet: one line per
+thing that would make topics due, naming them. Remove a question when its answer
+is recorded.
 
 ## `AGENTS.md`: Read first
 

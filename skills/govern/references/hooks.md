@@ -1,9 +1,9 @@
-# Project Hooks (Claude Code)
+# Hooks and blocked actions (Claude Code)
 
 CI catches a violation after the agent has finished; the agent learns faster
 when the check runs while it works. Read this only when setting up or updating
-hooks in `.claude/settings.json` (each hook needs the owner's yes; other
-agents still rely on CI).
+hooks or blocked actions in `.claude/settings.json` (each needs the owner's
+yes; other agents still rely on CI).
 
 Write hooks from the current hooks docs:
 
@@ -25,3 +25,20 @@ Write hooks from the current hooks docs:
 
 The same check command runs in all three and in CI, so the agent never sees a
 rule CI does not hold.
+
+## Actions nothing can take back
+
+A check reads what was written. An action that destroys something is over before
+any check runs, and a sentence in `AGENTS.md` only asks. For each thing an agent
+can do in this project, ask: done once by mistake, can it be taken back?
+
+- **Yes** → a line with its reason is enough, or nothing.
+- **No** → offer the owner a block in the agent app's own permission settings,
+  which refuses before the action runs. Say what the block costs: it holds when
+  the owner asks for the action too, so the owner runs it by hand.
+
+Write a block on the owner's yes, and hold it to the two examples of any rule:
+on a throwaway copy, see it refuse the action in each way it is commonly
+written, and see the everyday work beside it still pass. Look first at what the
+project's own scripts, skills and past sessions really run: a block that stops
+harmless daily work gets switched off, and then it stops nothing.

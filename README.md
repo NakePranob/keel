@@ -119,7 +119,7 @@ keel calls any repeated piece of your project a **unit** — an API module, a we
 
 | Skill | When to use it |
 |---|---|
-| `govern` | Set up conventions once (`quick` or `small`), or record one decision later |
+| `govern` | Set up each part once (`quick` or `small`): conventions, and what it is built with; or record one decision later |
 | `correct` | Same mistake happened twice → turn it into a check, not a third fix |
 | `refactor` | Split oversized files, merge duplicates, or bring drifting code back in line |
 | `audit` | Sweep the whole repo for drift, bugs, security issues, or launch readiness |
