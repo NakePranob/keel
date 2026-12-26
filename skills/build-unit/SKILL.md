@@ -151,7 +151,9 @@ Skip `review` **only** when all three hold:
 If any fails or is uncertain → run `review` now (before reporting done,
 committing, or opening a PR). The last piece of a spec is always reviewed. Fix
 every `must` and re-run the check; re-review the fix only if the fix fails the
-three criteria.
+three criteria, and once. A `must` still open after that second review → stop,
+commit nothing, and give the owner what is left: another round rarely settles
+what two did not.
 
 ## Report
 

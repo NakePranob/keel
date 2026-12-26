@@ -141,5 +141,6 @@ in the report for the owner to delete. If the check itself looks wrong, say so
 and leave it to govern.
 
 Report: the spec's path, what moved where, every place found and which were
-left, the pinned tests, the check result, exceptions removed, and the bugs
-listed but not fixed.
+left, the pinned tests, the check result, exceptions removed, the bugs
+listed but not fixed, and what stops it coming back. Nothing does → `correct`
+is the next step.

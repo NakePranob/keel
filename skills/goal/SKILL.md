@@ -35,18 +35,19 @@ For the next unblocked ticket:
    `build-unit` step 9 owns the review gate.
 2. Require `build-unit` to finish with either a passing `review` verdict or a
    valid `Review: skipped` (all 3 criteria true).
-3. If checks or review fail, allow at most **2 fix cycles**.
+3. A check that fails gets at most **2 fix cycles**. `build-unit` step 9 says
+   when review stops.
 4. When done: confirm the ticket is closed (`Status: done` in `docs/issues/`,
    `Done` date in a `Plan` table, or `Closes #<n>`), and make **one commit**
    for that ticket before starting the next.
 
 ## 3. Handle blockers
 
-If a ticket still fails after 2 fix cycles or hits a decision needing the owner:
+If a ticket still fails then, or hits a decision needing the owner:
 
-1. Stash or revert the ticket's uncommitted edits so the working copy is clean
-   for later tickets.
-2. Record `Status: blocked` and the reason on the ticket.
+1. Stash the ticket's uncommitted edits, new files included, under the ticket's
+   name: the working copy is clean for later tickets and the work is kept.
+2. Record `Status: blocked`, the reason and the stash's name on the ticket.
 3. Put the open question in the spec's `Not settled` (when the ticket belongs
    to a spec) or `QUESTIONS.md` otherwise.
 4. Pause that ticket **and** anything that depends on it, then continue with
