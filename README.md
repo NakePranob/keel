@@ -22,55 +22,66 @@ Your coding agent builds every feature the way your project **decided** — not 
 
 ## Install
 
-### Claude Code (recommended)
+> **Install the full suite together.** keel skills link to sibling folders (`../govern/references/...`, `../audit/references/...`). Keep all **11 skills** in the same directory with their `references/` and `scripts/` intact.
+
+### 1. Claude Code (recommended)
 
 ```bash
 claude plugin marketplace add NakePranob/keel
 claude plugin install keel@keel
 ```
 
-### Any other agent (Codex, Gemini CLI, Cursor, Copilot, Antigravity)
+### 2. Local clone + `install.sh` (most reliable across agents)
 
-```bash
-npx skills add NakePranob/keel
-```
-
-<details>
-<summary>Manual copy or symlink paths per agent</summary>
-
-Clone once:
+No Node.js required. Uses **symlinks** by default so `git pull` updates every agent at once and avoids copy drift; pass `--copy` for team repos, Windows, or sandboxes that forbid symlinks.
 
 ```bash
 git clone https://github.com/NakePranob/keel ~/keel
+~/keel/install.sh <target>          # --link (default) | --copy | --force
 ```
 
-Then copy `~/keel/skills/*` into your agent's skills directory (from your project root):
+Common targets (run `~/keel/install.sh --help` for the full list):
 
-| Agent | This project | Every project |
-|---|---|---|
-| Codex | `.agents/skills/` | `~/.agents/skills/` |
-| Gemini CLI | `.gemini/skills/` | `~/.gemini/skills/` |
-| Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` |
-| Cursor | `.cursor/skills/` | `~/.cursor/skills/` |
-| GitHub Copilot | `.github/skills/` | `~/.copilot/skills/` |
+| Agent | Global target (every project) | Project target (this repo) | `AGENTS.md` note |
+|---|---|---|---|
+| Antigravity | `antigravity` → `~/.gemini/config/skills/` | `antigravity-project` → `.agents/skills/` | Reads `AGENTS.md` / `GEMINI.md` |
+| Codex | `codex` → `~/.codex/skills/` *(or `agents` → `~/.agents/skills/`)* | `codex-project` → `.agents/skills/` | Reads `AGENTS.md` natively |
+| Gemini CLI | `gemini` → `~/.gemini/skills/` *(or `gemini skills link ~/keel`)* | `gemini-project` → `.gemini/skills/` | Set `AGENTS.md` in `.gemini/settings.json` if needed |
+| Claude Code | `claude` → `~/.claude/skills/` *(if not using plugin)* | `claude-project` → `.claude/skills/` | Needs `CLAUDE.md` with `@AGENTS.md` |
+| Cursor | *Project-centric* | `cursor-project` → `.cursor/skills/` | Reads `AGENTS.md` / rules |
+| GitHub Copilot | `copilot` → `~/.copilot/skills/` | `copilot-project` → `.github/skills/` | Reads repo instructions |
 
-Example (Codex, current project):
+*Example (global Antigravity, symlinked):*
 
 ```bash
-mkdir -p .agents/skills && cp -R ~/keel/skills/* .agents/skills/
+~/keel/install.sh antigravity --force
 ```
 
-Gemini CLI can symlink instead of copy so `git pull` updates it:
+*Example (team repo, committed copy):*
 
 ```bash
-gemini skills link ~/keel
+~/keel/install.sh agents-project --copy
 ```
 
-*Paths change between agent releases; in Gemini CLI run `/skills list` to verify.*
+### 3. Quick install via `npx skills`
 
-</details>
+Requires Node.js 22.20+ and installs all 11 skills:
 
-**Requirements:** A shell for the agent. `audit` also uses `python3` (and `gh` to open issues when available). `govern` hooks exist on Claude Code only; elsewhere, CI and branch protection enforce the same checks.
+```bash
+npx skills add NakePranob/keel --skill '*'
+```
+
+*Heads-up:* `npx skills` symlinks by default; if you install with `--copy`, check `git status` after `npx skills update` (some releases convert copied folders back into symlinks).
+
+### Verify after install (and after any agent update)
+
+Agent updates can change discovery paths or **silently skip** a skill whose frontmatter fails stricter checks. Confirm in 3 steps:
+
+1. Run your agent's skill list command (e.g. `/skills list` in Gemini CLI) — confirm all **11 skills** appear: `audit`, `build-unit`, `correct`, `goal`, `govern`, `grill`, `parallel`, `refactor`, `review`, `tickets`, `tidy`.
+2. Verify scripts work: `python3 <skills_dir>/audit/scripts/test_scan.py`
+3. Confirm project rules load: ask `"what rules are in AGENTS.md?"`
+
+**Requirements:** A shell for the agent. `audit` and `tidy` use `python3` (`audit` also uses `gh` to open issues when available). `govern` hooks exist on Claude Code only; elsewhere, CI and branch protection enforce the same checks.
 
 ---
 
