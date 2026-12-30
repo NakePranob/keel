@@ -113,14 +113,16 @@ it: what nobody wrote down is exactly what this pass is for.
 
 ## 6. Run it, when a user can see it
 
-When the change is something a user or another system can see, launch the
-app, check it is healthy, drive each confirmed example from the spec,
-then try to break it, put the evidence in the report and clean up;
-`references/run.md` holds the steps. If the diff breaks app startup, that is a
-`must` finding; if the environment lacks prerequisites (Docker, cloud OAuth,
-secrets, simulator), report `not run (unproven)` and escalate to the owner
-instead of looping. A change no one can see (a rename, an
-internal helper) skips this and says so.
+Check `Review run:` in `AGENTS.md` (`off` | `changed-ui` | `always`, default
+`changed-ui`; the request overrides it). Skip on `off`. On `changed-ui`, run
+only for UI/flow diffs when `docs/verify/feature-map.md` or a `verify-<project>`
+skill exists; else report `not run (no verify recipe)` and offer to scaffold
+one. On `always`, drive every visible change.
+
+Follow `references/run.md` for only the changed rules: launch, health-check,
+drive, try to break, save evidence, clean up. Broken startup is a `must`;
+missing prerequisites are `not run (unproven)` (do not loop). Invisible changes
+skip and say why.
 
 ## 7. Blast radius, when the change is shared
 
@@ -151,24 +153,15 @@ you could not prove is one `unproven` line.
 
 ## 8. Keep the passes apart
 
-Run the passes in separate contexts when subagents are available: one gets the
-standards and the diff, one the spec and the diff, one the diff and the code
-around it. Keep each list as its pass wrote it. A finding raised in two lists
-stays in both: that is a signal.
+Run the passes in fresh subagents when available (never a fork of the writing
+context); `references/subagent-prompts.md` sets the split (1 for small diffs,
+3–4 for shared/security/spec-close), the second-review cap, and the `Dropped:`
+line for removed findings. Keep each list separate; an issue raised in two
+lists stays in both.
 
-Verify every finding against the code at the fixed point before reporting:
-read the line, trace the call, run a read-only command when it settles the
-question. Drop what does not survive. Never report a guess as a finding.
-
-Tag each finding with how far it was checked: `read` (the line or call was
-read), `ran` (a command showed the failure), `repro` (it failed in the
-running app). A `must` tagged `read` is still valid when the rule is
-textual, but say so; do not dress a reading up as a run.
-`references/subagent-prompts.md` holds the prompts.
-
-Report every finding that survives, worst first, one entry per cause: two
-causes on one line are two findings. The order and the `must` / `should` split
-are what keep a long review readable.
+Verify every finding at the fixed point before reporting (`read`, `ran`, or
+`repro`). Drop what does not survive, with a `Dropped:` line. Report every
+surviving finding worst first, one entry per cause.
 
 ## 9. Report
 
@@ -176,7 +169,8 @@ are what keep a long review readable.
 Reviewed: <ref>@<sha> (untracked: <n> files)
 Spec: <path> | intent (unwritten) | none
 Blast radius: not needed | <the fact> [ran] | unproven: <what settles it>
-Run: skipped (<why>) | <launch command> — Rule 1 pass | fail | not run …, evidence docs/verify/<date>-<slug>/
+Passes: <1 | 3 | 4> fresh subagent(s) | same context (self-review)
+Run: skipped (<why>) | not run (<reason>) | <launch command> — Rule 1 pass | fail | not run …, evidence docs/verify/<date>-<slug>/
 Standards
 - must: <file:line> [read|ran|repro] — <rule or judgement>: <trigger> → <shortest fix>
 - should: …
@@ -187,13 +181,15 @@ Bugs
 - must: <file:line> [read|ran|repro] — <what goes wrong, for whom>: <trigger> → <shortest fix>
 - should: …
 Could not check: <check not run, service unreachable, spec missing>
-Verdict: ready | changes requested
+Verdict: ready | ready (not run) | changes requested
 ```
 
 `must` means it breaks a rule, an ADR, an acceptance criterion or a caller, or
 harms a user, the data or the security of the system. `should` is worth fixing
 but harms nobody yet. `unproven` is a gap in the evidence: say what would
-settle it. The report says what to change, or that the diff is ready.
+settle it. For a visible change with `Run: not run` or `skipped`, use
+`ready (not run)` (under `always`, it blocks `ready`). The report says what to
+change, or that the diff is ready.
 
 **Close the spec** when the verdict is `ready`, every one of its rules is built
 and verified together (not only the final ticket's diff),

@@ -4,6 +4,15 @@ Use these when subagents are available. Start each one with a fresh context
 window: a fork that inherits this conversation carries the other passes with
 it, which is what the split exists to prevent.
 
+- **How many:** use **1 fresh subagent** (combined Standards + Bugs + Spec) for
+  small, contained diffs; use **3–4 separate fresh subagents** for shared
+  contracts, security, migrations, or closing a spec.
+- **Second review:** inspect only the fix diff and previously open `must`
+  items (1 fresh subagent), not the whole change again.
+- **Dropped findings:** when verification removes a subagent finding, record
+  one line in the report (`Dropped: <finding> — <evidence why>`) so nothing
+  real is silently dismissed.
+
 Paste the exact commands that fix the review point, the commit list, and the
 sources that subagent needs. The subagent has no other access to them.
 

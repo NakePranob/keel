@@ -49,6 +49,8 @@ record written after the code only describes it.
 | The repo holds several apps or packages | Read `references/monorepo.md` first, then Setup per package. |
 | One point is undecided (from `build-unit`, `audit`) | **Point** below. |
 | A check's tool was upgraded, or a check is doubted | **See it fail again** below. |
+| A check is added to CI, hooks, or branch protection | Read `references/ci.md` (all agents / GitHub) and `references/hooks.md` (Claude Code hooks, with the owner's yes). |
+| Writing or fixing a tool config or structure check | Read `references/checks.md`, `references/structure-checks.md`, and `references/tool-hints.md`. |
 
 What the record settles is not asked again. Asked for one rule or one point →
 do only that.

@@ -74,8 +74,9 @@ The owner answers "yes" or corrects line by line:
 The owner settles the examples now, before any check exists: the agent that
 writes a check does not also write its exam. Owner unreachable → a fresh
 subagent writes them from the structure statement, with one disguised
-violation per boundary; wait for it. No subagent → write them yourself and
-say so in the report.
+violation per boundary; wait for it. No subagent → write them yourself,
+mark each rule `unproven (self-tested)` in `QUESTIONS.md`, and say so in the
+report.
 
 ## 3. Ask what the code does not answer
 
@@ -110,7 +111,8 @@ for `grill`, which also owns the glossary.
 `references/record.md` and `references/record-templates.md` have the formats;
 `references/adr.md` has the ADR. Write each answer as it arrives, once. Only
 the owner accepts an ADR; until then it is `proposed`, with its question in
-`QUESTIONS.md`.
+`QUESTIONS.md`. Do not copy a `proposed` choice into a second unit before the
+owner answers it — ask first so it cannot harden into convention by default.
 
 ## 5. Build the checks
 

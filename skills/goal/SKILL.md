@@ -39,7 +39,8 @@ For the next unblocked ticket:
 2. Require `build-unit` to finish with either a passing `review` verdict or a
    valid `Review: skipped` (all 3 criteria true).
 3. A check that fails gets at most **2 fix cycles**. `build-unit` step 9 says
-   when review stops.
+   when review stops. Missing environment (`not run (unproven)` or
+   `no verify recipe`) does not re-loop review; list it under `Needs manual try:`.
 4. When done: confirm that what shows it done was seen, not only that the check
    is green, and that the ticket is closed (`Status: done` in `docs/issues/`,
    `Done` date in a `Plan` table, or `Closes #<n>`), and make **one commit**
@@ -62,6 +63,8 @@ If a ticket still fails then, or hits a decision needing the owner:
 When the queue is finished or every remaining ticket is blocked, report:
 
 - **Done:** tickets committed (with commit ref and review verdict / skip line).
+- **Needs manual try:** committed visible tickets whose `review` ended with
+  `Run: not run` or `skipped` (`ready (not run)`), and what to try.
 - **Blocked / Waiting:** paused tickets, dependent tickets held back, and
   where the open question lives (`Not settled` or `QUESTIONS.md`).
 - **Skipped:** any `Who: owner` tickets left for the owner.

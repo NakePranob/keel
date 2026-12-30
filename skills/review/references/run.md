@@ -5,10 +5,15 @@ rules, not that the screen loads or the endpoint answers. Drive the feature
 the way a user would and leave evidence someone else can open. This changes
 no product code; a bug found here is a `must` finding for `build-unit`.
 
-Run it only when there is something to launch that the tests do not
-already exercise: a server, a screen, a CLI, a job, a migration. When the
-feature is reachable only through the same function calls the tests make,
-the passing tests are the evidence: say so and stop here.
+Run it only when `review` step 6's `Review run:` gate allows it and there is
+something to launch that the tests do not already exercise: a server, a
+screen, a CLI, a job, a migration. If `AGENTS.md` sets `Review run: off`, skip
+immediately. If it is `changed-ui` (the default) and neither
+`docs/verify/feature-map.md` nor a `verify-<project>` skill exists, stop and
+report `not run (no verify recipe)` rather than spending tokens rediscovering
+startup steps. When the feature is reachable only through the same function
+calls the tests make, the passing tests are the evidence: say so and stop
+here. Drive only the rules and surfaces touched by the diff.
 
 Start from the spec's numbered rules and their examples, plus the
 feature map (`docs/verify/feature-map.md`) when it exists; no spec → the

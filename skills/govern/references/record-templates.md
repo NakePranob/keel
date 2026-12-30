@@ -20,6 +20,7 @@ Every skill reads these two headings, so keep them even when Rules says only
 - Built with: `package.json`, versions pinned there. A job a tool on it does is not written by hand. Chosen, not installed yet: <job>: <tool>
 - Check: `npm run check` (CI runs the same command); while writing: `npm run check:quick`
 - Run locally: `npm run dev`, needs `.env` from `.env.example`
+- Review run: `changed-ui` *(optional: `off` | `changed-ui` | `always`; `review` step 6)*
 
 ## Rules
 
